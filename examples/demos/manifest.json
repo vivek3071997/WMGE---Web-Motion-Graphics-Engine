@@ -1,5 +1,157 @@
 [
   {
+    "key": "aurora-fjord",
+    "category": "Master prompts",
+    "title": "AURORA FJORD / One day in sixty-four seconds",
+    "summary": "A procedural scenery time-lapse: a fjord turns from star-lit night through mist, high summer and golden hour into a moving aurora. Sky colour, sun and moon arcs, parallax ridges, water, mist, birds, a sailing boat, chimney smoke and fireflies all run continuously across five scenes.",
+    "tags": [
+      "Scenery",
+      "Time-lapse",
+      "Parallax",
+      "Water",
+      "Aurora",
+      "Prompt template"
+    ],
+    "scenes": 5,
+    "duration": 64,
+    "project": "examples/demos/projects/aurora-fjord.motion.json",
+    "poster": "examples/demos/posters/aurora-fjord.jpg",
+    "video": "examples/demos/renders/aurora-fjord.mp4",
+    "prompt": "docs/prompt-library/aurora-fjord.md",
+    "audio": true,
+    "spec": "examples/specs/aurora-fjord.spec.json"
+  },
+  {
+    "key": "flowbench-tour",
+    "category": "Master prompts",
+    "title": "FLOWBENCH / Software product tour",
+    "summary": "A 66-second SaaS product tour for a fictional visual pipeline tool: chaotic scripts and failing logs give way to a clean app window where a cursor builds a node graph, runs it live (status lights, progress bars, counters, chart, logs), collaborates with three teammates and deploys to three regions.",
+    "tags": [
+      "Software tour",
+      "UI",
+      "Cursor",
+      "Connectors",
+      "Counters",
+      "Prompt template"
+    ],
+    "scenes": 6,
+    "duration": 66,
+    "project": "examples/demos/projects/flowbench-tour.motion.json",
+    "poster": "examples/demos/posters/flowbench-tour.jpg",
+    "video": "examples/demos/renders/flowbench-tour.mp4",
+    "prompt": "docs/prompt-library/flowbench-tour.md",
+    "audio": true,
+    "spec": "examples/specs/flowbench-tour.spec.json"
+  },
+  {
+    "key": "neon-league",
+    "category": "Master prompts",
+    "title": "NEON LEAGUE / Esports tournament intro",
+    "summary": "A 62-second broadcast opening for a fictional esports final: a glitching countdown, a neon arena with a rotating 3D trophy and spotlights, four team cards, a versus clash with lightning and camera shake, an explosion into pixel blocks that build the title, and a schedule lower-third.",
+    "tags": [
+      "Intro",
+      "3D trophy",
+      "Explosion",
+      "Block title",
+      "Synthwave",
+      "Prompt template"
+    ],
+    "scenes": 6,
+    "duration": 62,
+    "project": "examples/demos/projects/neon-league.motion.json",
+    "poster": "examples/demos/posters/neon-league.jpg",
+    "video": "examples/demos/renders/neon-league.mp4",
+    "prompt": "docs/prompt-library/neon-league.md",
+    "audio": true,
+    "spec": "examples/specs/neon-league.spec.json"
+  },
+  {
+    "key": "pulse-visualizer",
+    "category": "Master prompts",
+    "title": "PULSE / Beat-synced music visualiser",
+    "summary": "A 64-second EDM visualiser locked to 120 bpm: 32-band equaliser, a 48-spoke spectrum ring, a 3D speaker whose cone pumps on every kick, a waveform ribbon, kinetic lyric words on the bar, strobes and particle bursts on two drops, a beat counter and a breakdown with a filter sweep.",
+    "tags": [
+      "Music",
+      "Beat-synced",
+      "3D speaker",
+      "EDM",
+      "Equaliser",
+      "Prompt template"
+    ],
+    "scenes": 7,
+    "duration": 64,
+    "project": "examples/demos/projects/pulse-visualizer.motion.json",
+    "poster": "examples/demos/posters/pulse-visualizer.jpg",
+    "video": "examples/demos/renders/pulse-visualizer.mp4",
+    "prompt": "docs/prompt-library/pulse-visualizer.md",
+    "audio": true,
+    "spec": "examples/specs/pulse-visualizer.spec.json"
+  },
+  {
+    "key": "swarm-particles",
+    "category": "Master prompts",
+    "title": "SWARM / Particle systems in motion",
+    "summary": "A 64-second particle showcase: one seed light becomes a 140-particle spiral galaxy, streams through a flow field with comet trails, links into a drifting constellation network with live connectors, converges into the word SWARM, orbits as a 3D glass-and-gas swarm, then bursts and reforms into a ring for the end card.",
+    "tags": [
+      "Particles",
+      "Generative",
+      "Network",
+      "3D swarm",
+      "Formation",
+      "Prompt template"
+    ],
+    "scenes": 6,
+    "duration": 64,
+    "project": "examples/demos/projects/swarm-particles.motion.json",
+    "poster": "examples/demos/posters/swarm-particles.jpg",
+    "video": "examples/demos/renders/swarm-particles.mp4",
+    "prompt": "docs/prompt-library/swarm-particles.md",
+    "audio": true,
+    "spec": "examples/specs/swarm-particles.spec.json"
+  },
+  {
+    "key": "product-film-laptop",
+    "category": "Product films",
+    "title": "AURORA 16 / Laptop product film (60 s)",
+    "summary": "A 60-second laptop presentation built from components: hook push-in, the lid springs open and the screen powers on, four feature cards pointing at parts, an anatomy shot with leader labels, a cooling hit with vent exhaust, illustrative performance bars and an end card.",
+    "tags": [
+      "3D laptop",
+      "Feature cards",
+      "Leader labels",
+      "Sound",
+      "16:9"
+    ],
+    "scenes": 7,
+    "duration": 60,
+    "project": "examples/demos/projects/product-film-laptop.motion.json",
+    "poster": "examples/demos/posters/product-film-laptop.jpg",
+    "video": "examples/demos/renders/product-film-laptop.mp4",
+    "prompt": "docs/PROMPT_LIBRARY.md#product-film-laptop",
+    "audio": true,
+    "spec": "examples/specs/product-film.spec.json"
+  },
+  {
+    "key": "product-film-phone",
+    "category": "Product films",
+    "title": "PIXEL ONE / Phone launch (30 s, 9:16)",
+    "summary": "A 30-second vertical phone launch: a dark hook, the screen powers on beside the product name, three feature cards pointing at the camera, screen and frame, then a clean end card.",
+    "tags": [
+      "3D phone",
+      "Feature cards",
+      "Sound",
+      "9:16"
+    ],
+    "scenes": 4,
+    "duration": 30,
+    "project": "examples/demos/projects/product-film-phone.motion.json",
+    "poster": "examples/demos/posters/product-film-phone.jpg",
+    "video": "examples/demos/renders/product-film-phone.mp4",
+    "prompt": "docs/PROMPT_LIBRARY.md#product-film-phone",
+    "audio": true,
+    "spec": "examples/specs/product-film-30.spec.json",
+    "orientation": "portrait"
+  },
+  {
     "key": "game-convo",
     "category": "Game intros",
     "title": "GAME CONVO / Arcade intro (16:9)",
@@ -46,9 +198,10 @@
     "key": "arm-architecture",
     "category": "Explainers",
     "title": "ARM Architecture",
-    "summary": "A 90-second technical film: a 3D chip assembles, then load/store, registers, pipelining, caches, the SoC and TrustZone explained step by step.",
+    "summary": "A 90-second neon technical film: a 3D chip drops together with real bounces and a spark burst, then load/store, registers, pipelining, caches, the SoC and TrustZone explained step by step.",
     "tags": [
       "3D",
+      "Physics",
       "Glass",
       "Liquid metal",
       "Diagrams"
@@ -68,7 +221,8 @@
     "tags": [
       "Technology",
       "Original story",
-      "Illustrated"
+      "Physics",
+      "Vivid palette"
     ],
     "scenes": 3,
     "duration": 18,
@@ -85,7 +239,8 @@
     "tags": [
       "Scenery",
       "Original story",
-      "Illustrated"
+      "Physics",
+      "Vivid palette"
     ],
     "scenes": 3,
     "duration": 18,
@@ -102,7 +257,8 @@
     "tags": [
       "Food / Recipe",
       "Original story",
-      "Illustrated"
+      "Physics",
+      "Vivid palette"
     ],
     "scenes": 3,
     "duration": 18,
@@ -119,7 +275,8 @@
     "tags": [
       "Meeting",
       "Original story",
-      "Illustrated"
+      "Physics",
+      "Vivid palette"
     ],
     "scenes": 3,
     "duration": 18,
@@ -136,7 +293,8 @@
     "tags": [
       "Social",
       "Original story",
-      "Illustrated"
+      "Physics",
+      "Vivid palette"
     ],
     "scenes": 3,
     "duration": 18,
@@ -184,10 +342,11 @@
     "key": "image-logo",
     "category": "Templates",
     "title": "Custom Logo Reveal",
-    "summary": "Brings your own image asset into an animated brand reveal.",
+    "summary": "Your own image drops onto a neon card, bounces to rest and sets off a shock ring, confetti and an orbiting ring of light.",
     "tags": [
       "Images",
-      "Branding"
+      "Branding",
+      "Physics"
     ],
     "scenes": 1,
     "duration": 10,
@@ -218,7 +377,8 @@
     "summary": "Product launch: a complete multi-scene film the Smart Director built from this one-line brief. Open it in the studio to add your local illustrations.",
     "tags": [
       "One-line brief",
-      "Product launch"
+      "Product launch",
+      "Physics finish"
     ],
     "scenes": 5,
     "duration": 30,
@@ -234,7 +394,8 @@
     "summary": "Recipe: a complete multi-scene film the Smart Director built from this one-line brief. Open it in the studio to add your local illustrations.",
     "tags": [
       "One-line brief",
-      "Recipe"
+      "Recipe",
+      "Physics finish"
     ],
     "scenes": 5,
     "duration": 30,
@@ -250,7 +411,8 @@
     "summary": "Travel: a complete multi-scene film the Smart Director built from this one-line brief. Open it in the studio to add your local illustrations.",
     "tags": [
       "One-line brief",
-      "Travel"
+      "Travel",
+      "Physics finish"
     ],
     "scenes": 5,
     "duration": 30,
@@ -266,7 +428,8 @@
     "summary": "Results: a complete multi-scene film the Smart Director built from this one-line brief. Open it in the studio to add your local illustrations.",
     "tags": [
       "One-line brief",
-      "Results"
+      "Results",
+      "Physics finish"
     ],
     "scenes": 6,
     "duration": 36,
@@ -282,7 +445,8 @@
     "summary": "Community: a complete multi-scene film the Smart Director built from this one-line brief. Open it in the studio to add your local illustrations.",
     "tags": [
       "One-line brief",
-      "Community"
+      "Community",
+      "Physics finish"
     ],
     "scenes": 5,
     "duration": 30,

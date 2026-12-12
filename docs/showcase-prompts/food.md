@@ -17,10 +17,13 @@ For final video render at 1280x720 or 1920x1080 with the deterministic exporter.
 
 ## Art direction
 
-Warm cookbook editorial. Cocoa background, terracotta-red produce, golden oil, pale ceramic, sage herbs. Macro-inspired framing with ample space, tactile shadows and one readable action per recipe card; never render fake food photography.
+Vivid cookbook pop. Deep paprika-burgundy background, tomato red, saffron amber, chilli pink and lime-green herbs, pale ceramic. Macro-inspired framing with tactile shadows, neon-warm glows and one readable action per recipe card; never render fake food photography.
 
-Palette: {"background":"#201515","surface":"#412a25","accent":"#ffbd72","secondary":"#b9d98a","text":"#fff2df","muted":"#d0b4a0","line":"#6b4636"}.
-Use the seven palette tokens, not scattered arbitrary colours. Headlines:
+Palette: {"background":"#2b0d12","surface":"#4d1a22","accent":"#ffab40","secondary":"#b2ff59","text":"#fff3e0","muted":"#ffccbc","line":"#863a35"}.
+Use the seven palette tokens for type, cards and rails; reserve the vivid
+Material spectrum (pink A200, violet A200, cyan A400, amber A200, light-green
+A200) for particles, glows and celebration bursts. Glow = shadowBlur 14-34
+with shadowX/Y 0 and shadowColor $accent. Headlines:
 72-82px, bold; hero metric: 120-150px; supporting copy: 24-30px; micro labels:
 18-22px. Keep live text within 80px safe margins. Limit body copy to two lines.
 Use explicit line breaks. Frame a left narrative column and right hero in the
@@ -32,19 +35,19 @@ bottom progress rail. No selection outlines in renders. Do not copy a brand.
 
 ### Shot 1 / food-market / global 0-6s
 
-Introduce the basket ingredients as glossy but illustrated procedural produce. Three staggered recipe cards establish cooked chickpeas, tomatoes, olive oil, garlic, lemon and herbs; state 2 servings without inventing health claims.
+Glossy procedural produce (vivid red tomato, sunflower squash, green stem, wooden spoon) falls into frame one piece at a time under gravity and bounces to rest on the ground. At 1.6s a spice-coloured confetti burst pops from the basket and settles on the floor line. Three spring-loaded recipe cards swing in from the left with a slight overshoot.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 2 / food-skillet / global 6-12s
 
-A stylized cream bowl/pan assembles from flattened sphere and torus geometry. Tomato/chickpea pieces descend on authored easeOut trajectories; herb shapes settle on top. Warm seeded steam lifts above, without obscuring recipe steps.
+A stylized cream bowl/pan assembles from flattened sphere and torus geometry. Nine tomato/chickpea pieces drop in under gravity with a small bounce in the sauce (restitution .42); herb slivers settle on top. Glowing steam bubbles rise in three waves on buoyancy with air drag, above the warm seeded gas, without obscuring recipe steps.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 3 / food-table / global 12-18s
 
-Present the completed dish with a slower overhead camera angle. A restrained warm halo frames the plate. The left column reveals finish instructions: lemon, herbs, share while warm. An original supplied image mark closes the editorial recipe.
+Present the completed dish with a slower overhead camera angle and a breathing amber halo. Two confetti cannons fire from the bottom corners at 1.2s and 1.35s; pieces arc, tumble and bounce to rest on the floor line. The left column reveals finish instructions: lemon, herbs, share while warm. An original supplied image mark closes the editorial recipe.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
@@ -66,14 +69,19 @@ Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introdu
    glass behind labels rather than lowering their contrast. 3D cast shadows
    require ground:true; planar mirror is one optional reflected-camera pass.
 7. Respect exact schema fields. Use no external URLs, CSS, executable
-   expressions, arbitrary mesh imports, sound/music tracks or unimplemented physics.
+   expressions, arbitrary mesh imports, sound/music tracks or live (unbaked) physics.
 
-## Materials, optics and physics-style effects
+## Materials, optics and physics
 
-Food geometry is a deliberately stylized composition of spheres, a torus rim, cone stem and cylinder tool. Ingredient drops are keyframed, not collision simulation. Steam uses the gas shader. Physical lighting and ceramic roughness create depth; no actual heat transfer or cooking simulation is implied.
+Food geometry is a deliberately stylized composition of spheres, a torus rim, cone stem and cylinder tool. Produce and ingredients are physics drops (gravity 14 world units/s², floor restitution) baked into keyframes. Steam bubbles use negative gravity (buoyancy) with drag; confetti cannons are ballistic bursts with floor bounce. Steam also uses the gas shader. No real heat transfer or cooking simulation is implied.
 
-These are deterministic shader/material treatments, not a gravity/collision
-solver, fluid dynamics, real volumetric smoke or recursive ray tracing.
+Physics is real but baked: drops, bounces, bursts, springs, pendulums and
+wandering motes are integrated by the deterministic solver (src/physics.js,
+fixed-step, gravity, floor restitution and friction, damped springs, impulses)
+through src/flair.js and stored as ordinary keyframes, so every frame is
+editable and identical on every render. There is no fluid dynamics, real
+volumetric smoke or recursive ray tracing: water, gas and glass are shader
+treatments.
 Glass transmission/IOR refracts other objects in its own 3D viewport, not an
 arbitrary video layer beneath it. Default geometry sizes are about 1 world unit.
 The mirror is a horizontal plane at Y=-1.6; frame subjects above it.
@@ -81,10 +89,10 @@ Do not promise audio: the engine does not mix source-video sound.
 
 ## Required editable details
 
-- Grouped ingredient and process cards with real Lucide salad/cooking-pot/leaf/flame/timer glyphs.
-- Procedural ingredients, shallow bowl, rim, garnish and staged falling motion.
-- Gas steam with fixed seed, cast shadows and warm environment reflections.
-- Editable recipe typography, halo circle and original supplied PNG seal.
+- Spring-loaded ingredient and process cards with real Lucide salad/cooking-pot/leaf/flame/timer glyphs.
+- Physics-dropped produce and ingredients, shallow bowl, rim and garnish.
+- Buoyant steam bubbles, gas steam with fixed seed, cast shadows and warm environment reflections.
+- Confetti cannons with floor bounce, aurora light, breathing halo, editable recipe typography and the original supplied PNG seal.
 
 ## Assets and references
 
@@ -112,7 +120,7 @@ and fit it inside the box, bottom-centred, without stretching. Rasterise each
 file at 2.4x its largest box so 4K exports stay crisp, and reuse one asset when
 a file appears twice.
 
-- **food-market** / `undraw_garden-harvest_r6yu.svg` / the harvest behind the basket, ghosted into the warm background. Box x640 y230 880x500; background plate at layer index 0, enters at 0s with a fade; opacity 0.16, no shadow; a slow linear parallax drift of 36px on x across the scene.
+- **food-market** / `undraw_garden-harvest_r6yu.svg` / the harvest behind the basket, ghosted into the warm background. Box x640 y230 880x500; background plate at layer index 3, enters at 0s with a fade; opacity 0.16, no shadow; a slow linear parallax drift of 36px on x across the scene.
 - **food-market** / `undraw_food-truck_my6o.svg` / a market stall pulling up with the day's produce. Box x1260 y610 270x160; foreground just beneath the chapter/title rails, enters at 1.8s with a slide; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).
 - **food-skillet** / `undraw_plants_md5c.svg` / fresh herbs waiting on the windowsill. Box x545 y610 260x150; foreground just beneath the chapter/title rails, enters at 1.2s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a still ellipse ground shadow (#0000002e); a gentle sway, rotation -1.6° → 1.6° → -1.6° (easeInOut).
 - **food-skillet** / `undraw_hot-cocoa_64a7.svg` / the cook leaning in, warmed by the steam. Box x1330 y520 200x250; foreground just beneath the chapter/title rails, enters at 2.2s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).

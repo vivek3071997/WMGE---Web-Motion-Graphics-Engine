@@ -892,12 +892,12 @@
     },
 
     ctaFinale: {
-      doc: "End card: brand slams in at `at`, then tagline and call to action rise, with sparkles around the brand. Clean flat type by default (flat:false = outline + glow). Positions default to brand/tagline in the top third and the CTA at the bottom (leave the middle for a device3D); override with brandAt/taglineAt/ctaAt [x,y] design px. Keep a still hold of 1.5 s after the last entrance.",
-      params: { id: "end", brand: null, tagline: null, cta: null, at: 0.4, flat: true, brandSize: null, color: "$text", accent: "$glow", brandAt: null, taglineAt: null, ctaAt: null, sparkles: true },
+      doc: "End card: brand slams in at `at`, then tagline and call to action rise, with sparkles around the brand. Clean flat type by default with a soft `shadow` (\"none\" to remove; use a light tint on light backgrounds; flat:false = outline + glow). Positions default to brand/tagline in the top third and the CTA at the bottom (leave the middle for a device3D); override with brandAt/taglineAt/ctaAt [x,y] design px. Keep a still hold of 1.5 s after the last entrance.",
+      params: { id: "end", brand: null, tagline: null, cta: null, at: 0.4, flat: true, shadow: "#00000059", brandSize: null, color: "$text", accent: "$glow", brandAt: null, taglineAt: null, ctaAt: null, sparkles: true },
       required: ["brand"],
       build(ctx, p) {
         const { g } = ctx, portrait = g.DH > g.DW * 1.2, W = g.DW, H = g.DH, tt = COMPONENTS.textTitle;
-        const style = p.flat ? { glow: TRANSPARENT, outline: TRANSPARENT, extrude: "#00000059" } : { glow: p.accent, outline: "#000000", extrude: "#000000" };
+        const style = p.flat ? { glow: TRANSPARENT, outline: TRANSPARENT, extrude: noneColor(p.shadow) } : { glow: p.accent, outline: "#000000", extrude: "#000000" };
         const bs = p.brandSize ?? Math.round(Math.min(Math.min(W, H) * (portrait ? 0.17 : 0.16), (W * 0.86) / Math.max(1, String(p.brand).length * 0.68)));
         const brandAt = p.brandAt || [W / 2, Math.round(H * (portrait ? 0.16 : 0.14))], tagAt = p.taglineAt || [W / 2, Math.round(brandAt[1] + bs * 0.85)];
         const ctaAt = p.ctaAt || [W / 2, Math.round(H * (portrait ? 0.88 : 0.925))];

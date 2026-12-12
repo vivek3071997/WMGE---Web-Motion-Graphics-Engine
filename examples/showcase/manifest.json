@@ -4,17 +4,18 @@
     "title": "LUMEN / The city wakes",
     "logline": "At dawn, a sleeping processor hears the first signal of a city and transforms isolated sensors into a living network.",
     "beats": [
-      "A suspended exploded chip descends into alignment. Fine cyan pins and transparent top layer catch reflected light; dust drifts behind the headline. A slow camera arc reveals the layered construction.",
-      "Cut from the assembled core to three wide cards: SENSE, DECIDE, RESPOND. Connectors draw left to right, travelling particles continue the signal and an original ECG-like path writes beneath the architecture.",
-      "The concept network comes online over a subtle synthetic moving plate. A reflective knot sits inside a glass orbital ring. A 0-100% illustrative counter and four-bar progression resolve, then hold."
+      "Five chip layers fall one after another under gravity and land with a small physical bounce (restitution .38) onto the stack; fine cyan pins and a transparent glass top catch reflected light. As the last layer lands, a ring of glowing sparks and a cyan shock ring release from the core while violet/cyan aurora pools and five sweeping light beams wake behind it.",
+      "Cut to three neon-edged cards, SENSE, DECIDE, RESPOND, each springing up from 55% scale with a slight overshoot. Glowing connectors draw left to right with eight travelling particles; each card it reaches throws a spark burst and a double shock ring, and an original ECG-like path writes beneath in glowing magenta.",
+      "The concept network comes online over a subtle synthetic moving plate, aurora pools and six coloured beams. A reflective knot sits inside a glass orbital ring. A glowing 0-100% illustrative counter and a four-colour bar progression resolve; at 100% a 46-piece confetti burst falls under gravity and bounces to rest on the floor line while a shock ring pulses from the knot."
     ],
-    "direction": "Premium technical editorial: midnight navy, ice-blue machined layers, restrained mint signal accents. Use spacious Swiss-style typography, thin schematic lines and reflected hero geometry; no cluttered dashboard wallpaper.",
-    "physics": "Use standard hard-surface boxes, a transparent glass top plate, reflective liquid-metal knot, torus glass refraction, soft procedural environment light and a single ground mirror. Keep shader amplitude subtle so the structure remains legible.",
+    "direction": "Electric neon editorial: deep violet-black space, magenta (Purple A200) and cyan (A400) signal light, with pink, violet and amber spectrum accents for particles. Spacious Swiss-style typography with neon glow on titles, thin glowing schematic lines and reflected hero geometry; colourful but never cluttered.",
+    "physics": "Use standard hard-surface boxes, a transparent glass top plate, reflective liquid-metal knot, torus glass refraction, soft procedural environment light and a single ground mirror. Chip layers are physics drops (gravity 14 world units/s², floor at each layer's rest height); sparks and confetti are ballistic bursts with gravity and floor bounce; nodes and cards enter on damped springs.",
     "checklist": [
       "Actual Material memory icon and Lucide cpu/radio/brain-circuit/zap glyphs.",
-      "Root linked connectors with six travelling particles, editable wave path.",
-      "Grouped caption card, text, rounded rectangles, circle particles, embedded video, counter and chart.",
-      "Physical glass/metal, procedural geometry, object tracks, camera tracks and planar mirror."
+      "Root linked connectors with eight travelling particles and neon glow, editable wave path.",
+      "Spring-loaded grouped cards and nodes, text, rounded rectangles, wandering glow motes, embedded video, counter and multicolour chart.",
+      "Physics-dropped chip layers, spark and confetti bursts with floor bounce, shock rings, aurora light, beams and sparkles.",
+      "Physical glass/metal, procedural geometry, camera tracks and planar mirror."
     ],
     "sceneIds": [
       "technology-awakening",
@@ -31,7 +32,7 @@
         "height": 530,
         "opacity": 0.12,
         "layer": "back",
-        "index": 0
+        "index": 8
       },
       {
         "scene": "technology-awakening",
@@ -42,7 +43,7 @@
         "height": 143,
         "start": 0.9,
         "layer": "front",
-        "index": 37
+        "index": 87
       },
       {
         "scene": "technology-awakening",
@@ -55,7 +56,7 @@
         "motion": "sway",
         "enter": "scale",
         "layer": "front",
-        "index": 37
+        "index": 87
       },
       {
         "scene": "technology-routing",
@@ -66,7 +67,7 @@
         "height": 540,
         "opacity": 0.13,
         "layer": "back",
-        "index": 0
+        "index": 3
       },
       {
         "scene": "technology-routing",
@@ -77,7 +78,7 @@
         "height": 152,
         "start": 1.2,
         "layer": "front",
-        "index": 33
+        "index": 88
       },
       {
         "scene": "technology-launch",
@@ -99,7 +100,7 @@
         "height": 250,
         "start": 1.8,
         "layer": "front",
-        "index": 6
+        "index": 84
       }
     ]
   },
@@ -108,16 +109,17 @@
     "title": "AER / The valley that remembers",
     "logline": "A paper bird follows the first light across a quiet valley and discovers an observatory floating above a luminous lake.",
     "beats": [
-      "Establish three layered mountain silhouettes, a pale sun and distant bird marks. The far ridge shifts 20px while the closer ridge shifts 30px oppositely: depth comes from measured parallax, not a random zoom. The title occupies sky, not the mountains.",
-      "A warmer sun settles above the lake. A small original paper-bird path travels on a curved route; a fine golden trail writes behind it. Low-opacity seeded gas creates mist while a separate water viewport ripples across the lower composition.",
-      "The camera reveals a cream circular platform, teal glass dome, gold orbital ring and beacon. Stars drift behind; glass and a horizontal mirror catch light. A left-aligned two-line statement resolves beside the artifact."
+      "Establish three layered violet mountain silhouettes under a purple-to-coral sunrise sky, a glowing gold sun, white bird marks and twinkling stars fading in the upper sky. The far ridge shifts 20px while the closer ridge shifts 30px oppositely: depth comes from measured parallax. Gold and mint fireflies wander on soft springs above the valley floor. The title glows softly in the sky, not over the mountains.",
+      "A warmer orange sun glows above a sky-blue lake. A glowing paper bird travels a curved route while a gold trail writes behind it. Pink, gold and lavender petals drift down under light gravity and air drag, spinning as they fall; low-opacity peach mist and a separate water viewport ripple across the lower composition with sparkles glinting on the water.",
+      "Night: green, violet and cyan aurora pools breathe behind 22 twinkling stars. The camera reveals a cream platform, teal glass dome, gold orbital ring and a pink beacon that releases a slow fountain of glowing embers which arc and fall back under gravity. A left-aligned two-line statement and a spring-loaded card resolve beside the artifact."
     ],
-    "direction": "Poetic illustrated travel film. Deep teal atmosphere, warm paper-gold sunrise, mint lake light. Prioritize a layered graphic landscape over photorealism. Keep mountain silhouettes clean; do not put text over busy wave detail.",
-    "physics": "Lake waves are deterministic vertex deformation on a horizontal water plane. Mist is a low-opacity seeded shader proxy, not volumetric simulation. The observatory uses cylinder/sphere/torus/cone geometry, glass transmission and one mirror pass; the bird follows authored keyframes rather than aerodynamics.",
+    "direction": "Vivid illustrated travel film. Deep indigo-violet ridges, purple-to-coral sunrise, gold sun, sky-blue lake, aurora greens and violets at night, with petal pinks and ambers. Prioritize a layered graphic landscape over photorealism. Keep mountain silhouettes clean; do not put text over busy wave detail.",
+    "physics": "Lake waves are deterministic vertex deformation on a horizontal water plane. Mist is a low-opacity seeded shader proxy, not volumetric simulation. The observatory uses cylinder/sphere/torus/cone geometry, glass transmission and one mirror pass; the bird follows authored keyframes. Petals use real gravity (120 px/s²) with air drag and spin; beacon embers are a ballistic burst; fireflies wander on damped springs nudged by seeded impulses.",
     "checklist": [
-      "Original landscape SVG paths with near/far parallax.",
-      "Circle sun, drifting firefly particles, authored paper-bird path and curved trail.",
-      "Standalone gas atmosphere and shared-scene water material.",
+      "Original landscape SVG paths with near/far parallax in a vivid violet range.",
+      "Glowing sun, spring-driven fireflies, twinkling sparkles, authored paper-bird path and glowing trail.",
+      "Physics petals (gravity, drag, spin) and a beacon ember fountain.",
+      "Standalone gas atmosphere, shared-scene water material and aurora light pools.",
       "Multi-part procedural observatory, glass dome, camera approach and mirror."
     ],
     "sceneIds": [
@@ -135,7 +137,7 @@
         "height": 190,
         "opacity": 0.45,
         "layer": "mid",
-        "index": 1,
+        "index": 31,
         "distant": true,
         "start": 0.6
       },
@@ -148,7 +150,7 @@
         "height": 330,
         "start": 1,
         "layer": "front",
-        "index": 37
+        "index": 78
       },
       {
         "scene": "scenery-crossing",
@@ -172,7 +174,7 @@
         "height": 300,
         "start": 2.4,
         "layer": "front",
-        "index": 18
+        "index": 64
       },
       {
         "scene": "scenery-observatory",
@@ -183,7 +185,7 @@
         "height": 300,
         "start": 1.2,
         "layer": "front",
-        "index": 42
+        "index": 109
       },
       {
         "scene": "scenery-observatory",
@@ -195,7 +197,7 @@
         "start": 2.2,
         "enter": "slide",
         "layer": "front",
-        "index": 42
+        "index": 109
       }
     ]
   },
@@ -204,17 +206,17 @@
     "title": "THE LITTLE TABLE / Golden-hour skillet",
     "logline": "Mira returns from an imagined evening market with one small basket and turns it into a warm tomato-chickpea skillet for a friend.",
     "beats": [
-      "Introduce the basket ingredients as glossy but illustrated procedural produce. Three staggered recipe cards establish cooked chickpeas, tomatoes, olive oil, garlic, lemon and herbs; state 2 servings without inventing health claims.",
-      "A stylized cream bowl/pan assembles from flattened sphere and torus geometry. Tomato/chickpea pieces descend on authored easeOut trajectories; herb shapes settle on top. Warm seeded steam lifts above, without obscuring recipe steps.",
-      "Present the completed dish with a slower overhead camera angle. A restrained warm halo frames the plate. The left column reveals finish instructions: lemon, herbs, share while warm. An original supplied image mark closes the editorial recipe."
+      "Glossy procedural produce (vivid red tomato, sunflower squash, green stem, wooden spoon) falls into frame one piece at a time under gravity and bounces to rest on the ground. At 1.6s a spice-coloured confetti burst pops from the basket and settles on the floor line. Three spring-loaded recipe cards swing in from the left with a slight overshoot.",
+      "A stylized cream bowl/pan assembles from flattened sphere and torus geometry. Nine tomato/chickpea pieces drop in under gravity with a small bounce in the sauce (restitution .42); herb slivers settle on top. Glowing steam bubbles rise in three waves on buoyancy with air drag, above the warm seeded gas, without obscuring recipe steps.",
+      "Present the completed dish with a slower overhead camera angle and a breathing amber halo. Two confetti cannons fire from the bottom corners at 1.2s and 1.35s; pieces arc, tumble and bounce to rest on the floor line. The left column reveals finish instructions: lemon, herbs, share while warm. An original supplied image mark closes the editorial recipe."
     ],
-    "direction": "Warm cookbook editorial. Cocoa background, terracotta-red produce, golden oil, pale ceramic, sage herbs. Macro-inspired framing with ample space, tactile shadows and one readable action per recipe card; never render fake food photography.",
-    "physics": "Food geometry is a deliberately stylized composition of spheres, a torus rim, cone stem and cylinder tool. Ingredient drops are keyframed, not collision simulation. Steam uses the gas shader. Physical lighting and ceramic roughness create depth; no actual heat transfer or cooking simulation is implied.",
+    "direction": "Vivid cookbook pop. Deep paprika-burgundy background, tomato red, saffron amber, chilli pink and lime-green herbs, pale ceramic. Macro-inspired framing with tactile shadows, neon-warm glows and one readable action per recipe card; never render fake food photography.",
+    "physics": "Food geometry is a deliberately stylized composition of spheres, a torus rim, cone stem and cylinder tool. Produce and ingredients are physics drops (gravity 14 world units/s², floor restitution) baked into keyframes. Steam bubbles use negative gravity (buoyancy) with drag; confetti cannons are ballistic bursts with floor bounce. Steam also uses the gas shader. No real heat transfer or cooking simulation is implied.",
     "checklist": [
-      "Grouped ingredient and process cards with real Lucide salad/cooking-pot/leaf/flame/timer glyphs.",
-      "Procedural ingredients, shallow bowl, rim, garnish and staged falling motion.",
-      "Gas steam with fixed seed, cast shadows and warm environment reflections.",
-      "Editable recipe typography, halo circle and original supplied PNG seal."
+      "Spring-loaded ingredient and process cards with real Lucide salad/cooking-pot/leaf/flame/timer glyphs.",
+      "Physics-dropped produce and ingredients, shallow bowl, rim and garnish.",
+      "Buoyant steam bubbles, gas steam with fixed seed, cast shadows and warm environment reflections.",
+      "Confetti cannons with floor bounce, aurora light, breathing halo, editable recipe typography and the original supplied PNG seal."
     ],
     "sceneIds": [
       "food-market",
@@ -231,7 +233,7 @@
         "height": 500,
         "opacity": 0.16,
         "layer": "back",
-        "index": 0
+        "index": 3
       },
       {
         "scene": "food-market",
@@ -243,7 +245,7 @@
         "start": 1.8,
         "enter": "slide",
         "layer": "front",
-        "index": 34
+        "index": 86
       },
       {
         "scene": "food-skillet",
@@ -255,7 +257,7 @@
         "start": 1.2,
         "motion": "sway",
         "layer": "front",
-        "index": 17
+        "index": 52
       },
       {
         "scene": "food-skillet",
@@ -266,7 +268,7 @@
         "height": 250,
         "start": 2.2,
         "layer": "front",
-        "index": 17
+        "index": 52
       },
       {
         "scene": "food-table",
@@ -277,7 +279,7 @@
         "height": 210,
         "start": 1.4,
         "layer": "front",
-        "index": 5
+        "index": 96
       },
       {
         "scene": "food-table",
@@ -288,7 +290,7 @@
         "height": 210,
         "start": 2.4,
         "layer": "front",
-        "index": 5
+        "index": 96
       }
     ]
   },
@@ -297,16 +299,17 @@
     "title": "ROOM 04 / One clear decision",
     "logline": "Four fictional teammates enter a meeting with separate ideas and leave with one visible decision, an owner and a next step.",
     "beats": [
-      "Reveal four abstract head-and-body figures around a transparent table. Differently coloured teammates share a camera frame, not separate fake video-call feeds. Left cards give each discipline a concrete question.",
-      "Replace the meeting room with a three-part decision map: question, constraint, decision. Step connectors draw first, cards appear in order and travelling dots imply thought moving toward action. Preserve legible long-form labels in 80px-safe framing.",
-      "A glass decision tile and a reflective ring become a quiet emblem of alignment. Three final cards state the decision, owner and learning goal. Stop the camera at 4.5s and hold the final hand-off through 6s."
+      "Four colourful bodies (violet, cyan, orange, green) stand around a lavender glass table; one by one their pink, cyan, gold and mint heads drop in under gravity and bounce into place (restitution .55), each landing popping a small spark burst. Aurora pools and four sweeping beams light the room; three spring-loaded cards give each discipline a concrete question.",
+      "Replace the meeting room with a three-part decision map: question, constraint, decision. Each card springs up from 60% scale with neon edges; glowing step connectors draw with travelling dots, and when the line reaches DECISION at 2s a cyan shock ring and a spark burst confirm the choice. Preserve legible long-form labels in 80px-safe framing.",
+      "A glass decision tile and a reflective ring become an emblem of alignment under five coloured beams. At 1.8s a 50-piece confetti shower falls from the top, tumbling under gravity and bouncing to rest on the floor line, while a shock ring pulses from the emblem. Three spring-loaded cards state the decision, owner and learning goal; hold through 6s."
     ],
-    "direction": "Refined strategy presentation, not a busy SaaS dashboard. Ink-violet space, lavender emphasis, mint completion. Use consistent card sizes, large readable editorial titles and a thin shared progress rail.",
-    "physics": "Abstract people use sphere/cylinder primitives. The table and final decision tile use transmission glass; the closing ring uses restrained liquidMetal reflection and a single mirror. All spatial motion is keyframed. No emotion recognition, real attendee analysis or real meeting recording is implied.",
+    "direction": "Vivid strategy presentation, not a busy SaaS dashboard. Ultraviolet space, hot-pink and electric-cyan emphasis, gold and mint highlights. Consistent card sizes with neon edges, large readable glowing titles and a thin glowing progress rail.",
+    "physics": "Abstract people use sphere/cylinder primitives; heads are physics drops with floor bounce. The table and final decision tile use transmission glass; the closing ring uses restrained liquidMetal reflection and a single mirror. Cards spring in (damped springs); sparks and confetti are ballistic bursts with gravity and floor restitution. No emotion recognition, real attendee analysis or real meeting recording is implied.",
     "checklist": [
-      "Eight-part procedural team plus glass table with shared 3D lighting.",
-      "Groups, text and rectangular decision cards; root step connectors and travelling particles.",
+      "Eight-part procedural team with physics-dropped heads, plus glass table with shared 3D lighting.",
+      "Spring-loaded groups, text and decision cards; glowing root step connectors and travelling particles.",
       "Real Lucide team/question/controls/check/owner/target symbols.",
+      "Spark pops, shock rings, confetti shower with floor bounce, aurora light and beams.",
       "Glass tile, reflective ring, camera orbit, cast shadows and mirror."
     ],
     "sceneIds": [
@@ -324,7 +327,7 @@
         "height": 157,
         "start": 0.8,
         "layer": "front",
-        "index": 36
+        "index": 74
       },
       {
         "scene": "meeting-arrival",
@@ -335,7 +338,7 @@
         "height": 230,
         "start": 1.9,
         "layer": "front",
-        "index": 36
+        "index": 74
       },
       {
         "scene": "meeting-decision",
@@ -346,7 +349,7 @@
         "height": 240,
         "start": 1.6,
         "layer": "front",
-        "index": 14
+        "index": 56
       },
       {
         "scene": "meeting-decision",
@@ -357,7 +360,7 @@
         "height": 150,
         "start": 2.4,
         "layer": "front",
-        "index": 14
+        "index": 56
       },
       {
         "scene": "meeting-action",
@@ -370,7 +373,7 @@
         "enter": "scale",
         "motion": "none",
         "layer": "front",
-        "index": 16
+        "index": 80
       },
       {
         "scene": "meeting-action",
@@ -381,7 +384,7 @@
         "height": 210,
         "start": 2,
         "layer": "front",
-        "index": 16
+        "index": 80
       },
       {
         "scene": "meeting-action",
@@ -392,7 +395,7 @@
         "height": 210,
         "start": 1.2,
         "layer": "front",
-        "index": 16
+        "index": 80
       }
     ]
   },
@@ -401,16 +404,17 @@
     "title": "THE LONG TABLE / A small kindness travels",
     "logline": "A handwritten invitation in an imaginary neighborhood travels from one doorway to the next until strangers build a shared evening table.",
     "beats": [
-      "Show a warmly lit note floating over a geometric neighborhood silhouette. The paper rotates slowly into place, with a large dark invitation headline. Keep the handwritten-story feeling without requiring external fonts.",
-      "The invitation moves into a wide social graph of four contrasting circular nodes. Draw connections in three phases; each node carries a real local symbol for care, conversation, growth or home. Use measured travelling particles and meaningful labels.",
-      "Reveal a stylized shared table and six abstract neighbors arriving at staggered times. A small refractive lantern marks the centre, warm particles suggest evening, and the final line holds: There is room for one more."
+      "A cream invitation with a hot-pink header hangs over a purple skyline whose windows twinkle gold, pink and cyan. The note swings in on a damped pendulum (start -16?, period 1.9 s) and settles at -4?; at 2.4s a confetti burst pops from it, arcs and bounces to rest on the floor line.",
+      "The invitation becomes a social graph of four vivid circular nodes (pink, mint, gold, sky blue), each springing up from 30% scale with overshoot. Glowing Bezier connections draw in three phases with travelling dots; as each connection arrives, the next node releases a small glowing dot burst. Each node carries a real local symbol for care, conversation, growth or home.",
+      "Six colourful neighbours drop into their seats around a shared table and bounce to rest; a glass lantern hangs from a rigid pivot group and swings on a damped pendulum, while twelve festoon bulbs sway on their own pendulums along a glowing wire. Confetti cannons fire from both bottom corners at 2.4s; the final line holds: There is room for one more."
     ],
-    "direction": "Warm community editorial. Forest-green ink, cream paper, honey-gold light and fresh mint. Use human-scale objects, gentle easing and generous breathing room; no fake platform metrics, notification spam or political advocacy.",
-    "physics": "Paper movement and seating arrivals are authored transforms, not rigid-body simulation. A shared 3D scene supplies physical light, a glass lantern and cast shadows. Connection dots and warm motes are deterministic visual metaphors, not a real social-network simulation.",
+    "direction": "Vivid block-party editorial. Deep plum night, purple skyline with twinkling windows, cream paper, sunshine-gold, hot-pink, mint and sky-blue lights. Human-scale objects, playful physics and generous breathing room; no fake platform metrics, notification spam or political advocacy.",
+    "physics": "The invitation and every festoon bulb swing on damped pendulums; neighbours are physics drops with floor bounce; the 3D lantern is a rigid assembly parented to a geometry:\"group\" pivot whose rotationZ follows a damped pendulum. A shared 3D scene supplies physical light, a glass lantern and cast shadows. Connection dots and motes are deterministic visual metaphors, not a real social-network simulation.",
     "checklist": [
-      "Original vector skyline, rotating invitation card and oversized editable text.",
-      "Circle nodes, Lucide heart-handshake/message-circle/sprout/house glyphs and linked Bezier paths.",
-      "Multi-part 3D table/people/lantern, group cards and warm particle atmosphere.",
+      "Original vector skyline with twinkling glow windows, pendulum invitation group and oversized editable text.",
+      "Spring-loaded glowing circle nodes, Lucide heart-handshake/message-circle/sprout/house glyphs and glowing linked Bezier paths.",
+      "Multi-part 3D table with physics-dropped neighbours and a rigid pendulum lantern group.",
+      "Festoon bulbs on pendulums, confetti cannons with floor bounce, aurora light and sparkles.",
       "Fiction labels and a final hold preserve narrative clarity without fabricated impact claims."
     ],
     "sceneIds": [
@@ -431,7 +435,7 @@
         "drift": 60,
         "enter": "slide",
         "layer": "front",
-        "index": 36
+        "index": 123
       },
       {
         "scene": "social-invitation",
@@ -442,7 +446,7 @@
         "height": 190,
         "start": 1.6,
         "layer": "front",
-        "index": 36
+        "index": 123
       },
       {
         "scene": "social-invitation",
@@ -453,7 +457,7 @@
         "height": 230,
         "start": 1.5,
         "layer": "front",
-        "index": 36
+        "index": 123
       },
       {
         "scene": "social-ripple",
@@ -464,7 +468,7 @@
         "height": 164,
         "start": 1.8,
         "layer": "front",
-        "index": 40
+        "index": 79
       },
       {
         "scene": "social-ripple",
@@ -476,7 +480,7 @@
         "start": 1,
         "motion": "sway",
         "layer": "front",
-        "index": 40
+        "index": 79
       },
       {
         "scene": "social-ripple",
@@ -488,7 +492,7 @@
         "start": 1.6,
         "motion": "sway",
         "layer": "front",
-        "index": 40
+        "index": 79
       },
       {
         "scene": "social-ripple",
@@ -500,7 +504,7 @@
         "start": 2.2,
         "motion": "sway",
         "layer": "front",
-        "index": 40
+        "index": 79
       },
       {
         "scene": "social-ripple",
@@ -512,7 +516,7 @@
         "start": 2.8,
         "motion": "sway",
         "layer": "front",
-        "index": 40
+        "index": 79
       },
       {
         "scene": "social-table",
@@ -523,7 +527,7 @@
         "height": 156,
         "start": 1.4,
         "layer": "front",
-        "index": 49
+        "index": 202
       },
       {
         "scene": "social-table",
@@ -535,7 +539,7 @@
         "start": 2.4,
         "motion": "sway",
         "layer": "front",
-        "index": 49
+        "index": 202
       },
       {
         "scene": "social-table",
@@ -546,7 +550,7 @@
         "height": 290,
         "start": 1.8,
         "layer": "front",
-        "index": 49
+        "index": 202
       }
     ]
   }

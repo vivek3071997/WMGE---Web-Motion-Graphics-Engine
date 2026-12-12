@@ -1,5 +1,7 @@
 # Starting briefs
 
+**More templates:** [docs/PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) has quick templates for 15 clip types and five 60+ s master prompts (scenery, software tour, intro, music visualiser, particles). Each master prompt has a per-second shot sheet and a matching demo in **▶ Demos**.
+
 Use these with the editor's **Smart director** (**✦ Build it for me** or **Copy smart prompt**), or attach the system prompt, scene reference and a valid example.
 
 ## One-line briefs (the director fills in the rest)

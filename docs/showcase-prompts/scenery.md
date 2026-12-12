@@ -17,10 +17,13 @@ For final video render at 1280x720 or 1920x1080 with the deterministic exporter.
 
 ## Art direction
 
-Poetic illustrated travel film. Deep teal atmosphere, warm paper-gold sunrise, mint lake light. Prioritize a layered graphic landscape over photorealism. Keep mountain silhouettes clean; do not put text over busy wave detail.
+Vivid illustrated travel film. Deep indigo-violet ridges, purple-to-coral sunrise, gold sun, sky-blue lake, aurora greens and violets at night, with petal pinks and ambers. Prioritize a layered graphic landscape over photorealism. Keep mountain silhouettes clean; do not put text over busy wave detail.
 
-Palette: {"background":"#081c2c","surface":"#153e50","accent":"#f7c882","secondary":"#6de3cf","text":"#edfbff","muted":"#a7c7c9","line":"#32606c"}.
-Use the seven palette tokens, not scattered arbitrary colours. Headlines:
+Palette: {"background":"#0c0f38","surface":"#1d2a78","accent":"#ffab40","secondary":"#64ffda","text":"#fff8f0","muted":"#bcc6f2","line":"#3a4fa8"}.
+Use the seven palette tokens for type, cards and rails; reserve the vivid
+Material spectrum (pink A200, violet A200, cyan A400, amber A200, light-green
+A200) for particles, glows and celebration bursts. Glow = shadowBlur 14-34
+with shadowX/Y 0 and shadowColor $accent. Headlines:
 72-82px, bold; hero metric: 120-150px; supporting copy: 24-30px; micro labels:
 18-22px. Keep live text within 80px safe margins. Limit body copy to two lines.
 Use explicit line breaks. Frame a left narrative column and right hero in the
@@ -32,19 +35,19 @@ bottom progress rail. No selection outlines in renders. Do not copy a brand.
 
 ### Shot 1 / scenery-dawn / global 0-6s
 
-Establish three layered mountain silhouettes, a pale sun and distant bird marks. The far ridge shifts 20px while the closer ridge shifts 30px oppositely: depth comes from measured parallax, not a random zoom. The title occupies sky, not the mountains.
+Establish three layered violet mountain silhouettes under a purple-to-coral sunrise sky, a glowing gold sun, white bird marks and twinkling stars fading in the upper sky. The far ridge shifts 20px while the closer ridge shifts 30px oppositely: depth comes from measured parallax. Gold and mint fireflies wander on soft springs above the valley floor. The title glows softly in the sky, not over the mountains.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 2 / scenery-crossing / global 6-12s
 
-A warmer sun settles above the lake. A small original paper-bird path travels on a curved route; a fine golden trail writes behind it. Low-opacity seeded gas creates mist while a separate water viewport ripples across the lower composition.
+A warmer orange sun glows above a sky-blue lake. A glowing paper bird travels a curved route while a gold trail writes behind it. Pink, gold and lavender petals drift down under light gravity and air drag, spinning as they fall; low-opacity peach mist and a separate water viewport ripple across the lower composition with sparkles glinting on the water.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 3 / scenery-observatory / global 12-18s
 
-The camera reveals a cream circular platform, teal glass dome, gold orbital ring and beacon. Stars drift behind; glass and a horizontal mirror catch light. A left-aligned two-line statement resolves beside the artifact.
+Night: green, violet and cyan aurora pools breathe behind 22 twinkling stars. The camera reveals a cream platform, teal glass dome, gold orbital ring and a pink beacon that releases a slow fountain of glowing embers which arc and fall back under gravity. A left-aligned two-line statement and a spring-loaded card resolve beside the artifact.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
@@ -66,14 +69,19 @@ Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introdu
    glass behind labels rather than lowering their contrast. 3D cast shadows
    require ground:true; planar mirror is one optional reflected-camera pass.
 7. Respect exact schema fields. Use no external URLs, CSS, executable
-   expressions, arbitrary mesh imports, sound/music tracks or unimplemented physics.
+   expressions, arbitrary mesh imports, sound/music tracks or live (unbaked) physics.
 
-## Materials, optics and physics-style effects
+## Materials, optics and physics
 
-Lake waves are deterministic vertex deformation on a horizontal water plane. Mist is a low-opacity seeded shader proxy, not volumetric simulation. The observatory uses cylinder/sphere/torus/cone geometry, glass transmission and one mirror pass; the bird follows authored keyframes rather than aerodynamics.
+Lake waves are deterministic vertex deformation on a horizontal water plane. Mist is a low-opacity seeded shader proxy, not volumetric simulation. The observatory uses cylinder/sphere/torus/cone geometry, glass transmission and one mirror pass; the bird follows authored keyframes. Petals use real gravity (120 px/s²) with air drag and spin; beacon embers are a ballistic burst; fireflies wander on damped springs nudged by seeded impulses.
 
-These are deterministic shader/material treatments, not a gravity/collision
-solver, fluid dynamics, real volumetric smoke or recursive ray tracing.
+Physics is real but baked: drops, bounces, bursts, springs, pendulums and
+wandering motes are integrated by the deterministic solver (src/physics.js,
+fixed-step, gravity, floor restitution and friction, damped springs, impulses)
+through src/flair.js and stored as ordinary keyframes, so every frame is
+editable and identical on every render. There is no fluid dynamics, real
+volumetric smoke or recursive ray tracing: water, gas and glass are shader
+treatments.
 Glass transmission/IOR refracts other objects in its own 3D viewport, not an
 arbitrary video layer beneath it. Default geometry sizes are about 1 world unit.
 The mirror is a horizontal plane at Y=-1.6; frame subjects above it.
@@ -81,9 +89,10 @@ Do not promise audio: the engine does not mix source-video sound.
 
 ## Required editable details
 
-- Original landscape SVG paths with near/far parallax.
-- Circle sun, drifting firefly particles, authored paper-bird path and curved trail.
-- Standalone gas atmosphere and shared-scene water material.
+- Original landscape SVG paths with near/far parallax in a vivid violet range.
+- Glowing sun, spring-driven fireflies, twinkling sparkles, authored paper-bird path and glowing trail.
+- Physics petals (gravity, drag, spin) and a beacon ember fountain.
+- Standalone gas atmosphere, shared-scene water material and aurora light pools.
 - Multi-part procedural observatory, glass dome, camera approach and mirror.
 
 ## Assets and references
@@ -112,7 +121,7 @@ and fit it inside the box, bottom-centred, without stretching. Rasterise each
 file at 2.4x its largest box so 4K exports stay crisp, and reuse one asset when
 a file appears twice.
 
-- **scenery-dawn** / `undraw_wind-turbines_sq2c.svg` / turbines turning on a far ridge, half hidden by the mountains for atmospheric depth. Box x820 y290 230x190; mid-ground at layer index 1, enters at 0.6s with a fade; opacity 0.45, no shadow; a slow linear parallax drift of 22px on x across the scene.
+- **scenery-dawn** / `undraw_wind-turbines_sq2c.svg` / turbines turning on a far ridge, half hidden by the mountains for atmospheric depth. Box x820 y290 230x190; mid-ground at layer index 31, enters at 0.6s with a fade; opacity 0.45, no shadow; a slow linear parallax drift of 22px on x across the scene.
 - **scenery-dawn** / `undraw_autumn-walk_x17u.svg` / a walker on the near ridge giving the valley human scale. Box x1150 y440 370x330; foreground just beneath the chapter/title rails, enters at 1s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).
 - **scenery-crossing** / `undraw_travel-destination_d2a9.svg` / the far shore: a village and pin across the water. Box x90 y400 360x140; mid-ground at layer index 14, enters at 1.2s with a fade; opacity 0.55, no shadow; a slow linear parallax drift of 22px on x across the scene.
 - **scenery-crossing** / `undraw_exploring_d1vd.svg` / an explorer on the far shore where the paper bird lands. Box x1200 y470 330x300; foreground just beneath the chapter/title rails, enters at 2.4s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).

@@ -4,9 +4,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const M = require("../src/engine.js");
+const P = require("../src/physics.js");
+const F = require("../src/flair.js");
 
 const W = 1600, H = 900;
-const theme = { background: "#060f1a", surface: "#0e1d2c", accent: "#13c8e6", secondary: "#ffb547", text: "#eef6fb", muted: "#8aa3b8", line: "#25405a" };
+// Vivid "cyber teal" Material palette (Cyan A400 + Orange A200), with a particle spectrum for glows and bursts.
+const theme = F.tokens("cyberteal"), SPECTRUM = F.PALETTES.cyberteal.spectrum, FPS = 30;
 const COMMON = ["name", "start", "end", "enter", "enterDuration", "exitDuration", "opacity", "tracks", "parentId", "shadowBlur", "shadowX",
   "shadowY", "shadowColor", "rotation", "scale", "stroke", "strokeWidth", "radius", "align", "lineHeight", "fontFamily", "hidden"];
 let seq = 0;
@@ -37,25 +40,19 @@ const pathL = (d, x, y, w, h, o = {}) => ({ id: o.id || uid("path"), type: "path
 // Card = group + panel; children use local coordinates.
 function card(id, x, y, w, h, o = {}) {
   return [group(id, x, y, w, h, { start: o.start ?? 0.4, enter: o.enter ?? "rise", enterDuration: 0.7, name: o.name || id }),
-    rect(0, 0, w, h, o.fill ?? "$surface", { parentId: id, stroke: o.stroke ?? "$line", strokeWidth: o.strokeWidth ?? 1.5, radius: o.radius ?? 16,
-      shadowBlur: 24, shadowY: 12, shadowColor: "#00000066", enter: "none", name: `${o.name || id} panel` })];
+    rect(0, 0, w, h, o.fill ?? "$surface", { parentId: id, stroke: o.stroke ?? "$accent", strokeWidth: o.strokeWidth ?? 1.5, radius: o.radius ?? 16,
+      shadowBlur: 20, shadowX: 0, shadowY: 0, shadowColor: o.glow ?? "$accent", enter: "none", name: `${o.name || id} panel` })];
 }
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 const CHAPTERS = ["INTRODUCTION", "BUSINESS MODEL", "LOAD / STORE", "REGISTERS", "PIPELINE", "MEMORY HIERARCHY", "SYSTEM ON CHIP", "PRIVILEGE & SECURITY", "SUMMARY"];
+// Aurora light pools, spring-wandering glow motes and twinkling sparkles (all deterministic, seeded per scene).
 function atmosphere(i, d) {
-  const rand = rng(97 + i * 31), side = i % 2;
-  const out = [
-    circle(-220 + side * 1150, 360, 760, "$accent", { name: "Glow", opacity: 0.05, enter: "fade", enterDuration: 1.5,
-      tracks: [track("x", [[0, -220 + side * 1150], [d, -160 + side * 1150]], )] }),
-    circle(980 - side * 900, -300, 620, "$secondary", { name: "Warm glow", opacity: 0.035, enter: "fade", enterDuration: 1.5 }),
+  return [
+    ...F.aurora({ d, colors: ["$accent", "#7c4dff", "#ff4081"], opacity: 0.12, seed: 97 + i * 31, prefix: `aurora${i}` }),
+    ...F.fireflies({ d, fps: FPS, count: 16, box: { x: 60, y: 140, width: 1480, height: 660 }, colors: ["$accent", "$secondary", "#b388ff"], size: [3, 7], seed: 98 + i * 31, prefix: `mote${i}` }),
+    ...F.sparkles({ d, count: 6, box: { x: 80, y: 120, width: 1440, height: 680 }, colors: ["#ffffff", "$accent", "$secondary"], size: 13, seed: 99 + i * 31, prefix: `spark${i}` }),
   ];
-  for (let k = 0; k < 14; k++) {
-    const x = Math.round(60 + rand() * 1480), y = Math.round(140 + rand() * 660), s = 3 + Math.round(rand() * 4);
-    out.push(circle(x, y, s, k % 3 ? "$accent" : "$secondary", { name: "Particle", opacity: 0.35, enter: "fade", enterDuration: 1.2, start: r3(rand() * 1.2),
-      tracks: [track("y", [[0, y], [d / 2, y - 26 - Math.round(rand() * 30), "easeInOut"], [d, y, "easeInOut"]])] }));
-  }
-  return out;
 }
 function rails(i, d, total) {
   const out = [
@@ -63,14 +60,14 @@ function rails(i, d, total) {
     text(`${String(i + 1).padStart(2, "0")} · ${CHAPTERS[i]}`, 140, 40, 17, { weight: 700, fill: "$accent", name: "Chapter", enter: "fade" }),
     text(`${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`, 1400, 40, 16, { width: 100, align: "right", fill: "$muted", fontFamily: "mono", name: "Counter", enter: "fade" }),
     rect(100, 840, 1400, 2, "$line", { name: "Timeline", radius: 1, enter: "none" }),
-    rect(100, 840, 0, 2, "$accent", { name: "Progress", radius: 1, enter: "none", tracks: [track("width", [[0, 0], [d, 1400]], )] }),
+    F.glow(rect(100, 839, 0, 3, "$accent", { name: "Progress", radius: 1, enter: "none", tracks: [track("width", [[0, 0], [d, 1400]], )] }), "$accent", 14),
   ];
   if (i) out.push(rect(0, 0, W, H, "$accent", { name: "Wipe", radius: 0, enter: "none", end: 0.7,
     tracks: [track("x", [[0, 0], [0.6, W, "easeInOut"]])] }));
   return out;
 }
 const heading = (title, sub) => [
-  text(title, 100, 84, 54, { weight: 800, name: "Heading", enter: "rise", start: 0.25, shadowBlur: 18, shadowY: 6, shadowColor: "#00000080" }),
+  text(title, 100, 84, 54, { weight: 800, name: "Heading", enter: "rise", start: 0.25, shadowBlur: 26, shadowX: 0, shadowY: 0, shadowColor: "$accent" }),
   ...(sub ? [text(sub, 102, 156, 23, { fill: "$muted", name: "Subheading", enter: "fade", start: 0.55 })] : []),
 ];
 function chip(label, x, y, o = {}) {
@@ -93,10 +90,16 @@ function chip3d(d, opts = {}) {
   const a = opts.assemble ?? 0.4;
   return [
     { id: "pcb", geometry: "box", material: "standard", color: "#10283c", y: -0.2, scaleX: 2.6, scaleY: 0.16, scaleZ: 2.6, roughness: 0.6 },
-    { id: "die", geometry: "box", material: "liquidMetal", color: "$accent", y: -0.04, scaleX: 1.3, scaleY: 0.14, scaleZ: 1.3,
-      ...(a < 0 ? {} : { tracks: [track("y", [[0, 1.6], [a + 1.4, -0.04, "easeOut"]])] }) },
-    { id: "lid", geometry: "box", material: "glass", color: "#dff6ff", y: 0.12, scaleX: 1.75, scaleY: 0.1, scaleZ: 1.75,
-      ...(a < 0 ? {} : { tracks: [track("y", [[0, 2.6], [a + 0.8, 2.6], [a + 2.4, 0.12, "easeOut"]]), track("opacity", [[0, 0], [a + 0.8, 0], [a + 1.6, 1]])] }) },
+    ...(a < 0 ? [
+      { id: "die", geometry: "box", material: "liquidMetal", color: "$accent", y: -0.04, scaleX: 1.3, scaleY: 0.14, scaleZ: 1.3 },
+      { id: "lid", geometry: "box", material: "glass", color: "#e0f7fa", y: 0.12, scaleX: 1.75, scaleY: 0.1, scaleZ: 1.75 },
+    ] : P.bakeObjects([
+      { id: "die", geometry: "box", material: "liquidMetal", color: "$accent", y: 1.6, scaleX: 1.3, scaleY: 0.14, scaleZ: 1.3,
+        physics: { start: a, end: a + 3, gravity: 9, floor: { y: -0.04, restitution: 0.4, friction: 0.3 } } },
+      { id: "lid", geometry: "box", material: "glass", color: "#e0f7fa", y: 2.6, scaleX: 1.75, scaleY: 0.1, scaleZ: 1.75,
+        tracks: [track("opacity", [[0, 0], [a + 0.8, 0], [a + 1.3, 1]])],
+        physics: { start: a + 0.8, end: a + 3.8, gravity: 9, floor: { y: 0.12, restitution: 0.35, friction: 0.3 } } },
+    ], { fps: FPS, duration: d })),
     ...pins,
     ...(opts.orbs ? [0, 1, 2, 3].map((k) => ({ id: `orb${k}`, geometry: "sphere", material: k % 2 ? "glass" : "liquidMetal", color: k % 2 ? "#e6fbff" : "$secondary",
       x: [-1.9, 1.9, 1.7, -1.7][k], z: [1.2, -1.2, 1.4, -1.4][k], y: 0.9, scaleX: 0.28, scaleY: 0.28, scaleZ: 0.28,
@@ -106,10 +109,23 @@ function chip3d(d, opts = {}) {
 
 const scenes = [];
 const TOTAL = 9;
-const BG = { type: "linear", color: "#050d17", color2: "#0b2236", angle: 35, grid: true, gridSize: 40, gridOpacity: 0.045 };
+const BG = { type: "linear", color: "#03121f", color2: "#1d0b45", angle: 35, grid: true, gridSize: 40, gridOpacity: 0.05 };
+// Per-scene creative finish placed above the content and below the rails.
+const FX = {
+  intro: (d) => [
+    ...F.burst({ x: 1140, y: 470, t0: 1.95, d, fps: FPS, count: 26, shape: "spark", size: [4, 8], speed: [320, 820], angle: [-175, -5], gravity: 1400, life: 1.5, glowBlur: 12, colors: ["#ffffff", ...SPECTRUM], seed: 501 }),
+    ...F.shockwave({ x: 1140, y: 470, t0: 1.95, d, size: 820, color: "$accent" }),
+  ],
+  summary: (d) => [
+    ...F.burst({ x: 140, y: 830, t0: 1.2, d, fps: FPS, count: 34, colors: SPECTRUM, speed: [950, 1400], angle: [-82, -50], gravity: 1500, floorY: 832, restitution: 0.35, seed: 509, prefix: "cannon-l" }),
+    ...F.burst({ x: 1460, y: 830, t0: 1.35, d, fps: FPS, count: 34, colors: SPECTRUM, speed: [950, 1400], angle: [-130, -98], gravity: 1500, floorY: 832, restitution: 0.35, seed: 510, prefix: "cannon-r" }),
+    ...F.shockwave({ x: 1210, y: 440, t0: 1.2, d, size: 760, color: "$secondary" }),
+  ],
+};
 function scene(id, name, d, content) {
   const i = scenes.length;
-  scenes.push({ id, name: `${String(i + 1).padStart(2, "0")} ${name}`, duration: d, background: BG, layers: [...atmosphere(i, d), ...content, ...rails(i, d, TOTAL)] });
+  scenes.push({ id, name: `${String(i + 1).padStart(2, "0")} ${name}`, duration: d, background: BG,
+    layers: [...atmosphere(i, d), ...content, ...(FX[id] ? FX[id](d) : []), ...rails(i, d, TOTAL)] });
 }
 
 // 1. Introduction: a chip assembles in 3D while the title builds.

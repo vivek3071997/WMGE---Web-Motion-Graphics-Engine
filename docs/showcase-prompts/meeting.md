@@ -17,10 +17,13 @@ For final video render at 1280x720 or 1920x1080 with the deterministic exporter.
 
 ## Art direction
 
-Refined strategy presentation, not a busy SaaS dashboard. Ink-violet space, lavender emphasis, mint completion. Use consistent card sizes, large readable editorial titles and a thin shared progress rail.
+Vivid strategy presentation, not a busy SaaS dashboard. Ultraviolet space, hot-pink and electric-cyan emphasis, gold and mint highlights. Consistent card sizes with neon edges, large readable glowing titles and a thin glowing progress rail.
 
-Palette: {"background":"#111326","surface":"#222741","accent":"#b6a2ff","secondary":"#77e3d8","text":"#f7f4ff","muted":"#acb4d2","line":"#45496b"}.
-Use the seven palette tokens, not scattered arbitrary colours. Headlines:
+Palette: {"background":"#120a2e","surface":"#2a1b62","accent":"#ff4081","secondary":"#18ffff","text":"#ffffff","muted":"#c9c0f2","line":"#4c3ca0"}.
+Use the seven palette tokens for type, cards and rails; reserve the vivid
+Material spectrum (pink A200, violet A200, cyan A400, amber A200, light-green
+A200) for particles, glows and celebration bursts. Glow = shadowBlur 14-34
+with shadowX/Y 0 and shadowColor $accent. Headlines:
 72-82px, bold; hero metric: 120-150px; supporting copy: 24-30px; micro labels:
 18-22px. Keep live text within 80px safe margins. Limit body copy to two lines.
 Use explicit line breaks. Frame a left narrative column and right hero in the
@@ -32,19 +35,19 @@ bottom progress rail. No selection outlines in renders. Do not copy a brand.
 
 ### Shot 1 / meeting-arrival / global 0-6s
 
-Reveal four abstract head-and-body figures around a transparent table. Differently coloured teammates share a camera frame, not separate fake video-call feeds. Left cards give each discipline a concrete question.
+Four colourful bodies (violet, cyan, orange, green) stand around a lavender glass table; one by one their pink, cyan, gold and mint heads drop in under gravity and bounce into place (restitution .55), each landing popping a small spark burst. Aurora pools and four sweeping beams light the room; three spring-loaded cards give each discipline a concrete question.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 2 / meeting-decision / global 6-12s
 
-Replace the meeting room with a three-part decision map: question, constraint, decision. Step connectors draw first, cards appear in order and travelling dots imply thought moving toward action. Preserve legible long-form labels in 80px-safe framing.
+Replace the meeting room with a three-part decision map: question, constraint, decision. Each card springs up from 60% scale with neon edges; glowing step connectors draw with travelling dots, and when the line reaches DECISION at 2s a cyan shock ring and a spark burst confirm the choice. Preserve legible long-form labels in 80px-safe framing.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 3 / meeting-action / global 12-18s
 
-A glass decision tile and a reflective ring become a quiet emblem of alignment. Three final cards state the decision, owner and learning goal. Stop the camera at 4.5s and hold the final hand-off through 6s.
+A glass decision tile and a reflective ring become an emblem of alignment under five coloured beams. At 1.8s a 50-piece confetti shower falls from the top, tumbling under gravity and bouncing to rest on the floor line, while a shock ring pulses from the emblem. Three spring-loaded cards state the decision, owner and learning goal; hold through 6s.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
@@ -66,14 +69,19 @@ Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introdu
    glass behind labels rather than lowering their contrast. 3D cast shadows
    require ground:true; planar mirror is one optional reflected-camera pass.
 7. Respect exact schema fields. Use no external URLs, CSS, executable
-   expressions, arbitrary mesh imports, sound/music tracks or unimplemented physics.
+   expressions, arbitrary mesh imports, sound/music tracks or live (unbaked) physics.
 
-## Materials, optics and physics-style effects
+## Materials, optics and physics
 
-Abstract people use sphere/cylinder primitives. The table and final decision tile use transmission glass; the closing ring uses restrained liquidMetal reflection and a single mirror. All spatial motion is keyframed. No emotion recognition, real attendee analysis or real meeting recording is implied.
+Abstract people use sphere/cylinder primitives; heads are physics drops with floor bounce. The table and final decision tile use transmission glass; the closing ring uses restrained liquidMetal reflection and a single mirror. Cards spring in (damped springs); sparks and confetti are ballistic bursts with gravity and floor restitution. No emotion recognition, real attendee analysis or real meeting recording is implied.
 
-These are deterministic shader/material treatments, not a gravity/collision
-solver, fluid dynamics, real volumetric smoke or recursive ray tracing.
+Physics is real but baked: drops, bounces, bursts, springs, pendulums and
+wandering motes are integrated by the deterministic solver (src/physics.js,
+fixed-step, gravity, floor restitution and friction, damped springs, impulses)
+through src/flair.js and stored as ordinary keyframes, so every frame is
+editable and identical on every render. There is no fluid dynamics, real
+volumetric smoke or recursive ray tracing: water, gas and glass are shader
+treatments.
 Glass transmission/IOR refracts other objects in its own 3D viewport, not an
 arbitrary video layer beneath it. Default geometry sizes are about 1 world unit.
 The mirror is a horizontal plane at Y=-1.6; frame subjects above it.
@@ -81,9 +89,10 @@ Do not promise audio: the engine does not mix source-video sound.
 
 ## Required editable details
 
-- Eight-part procedural team plus glass table with shared 3D lighting.
-- Groups, text and rectangular decision cards; root step connectors and travelling particles.
+- Eight-part procedural team with physics-dropped heads, plus glass table with shared 3D lighting.
+- Spring-loaded groups, text and decision cards; glowing root step connectors and travelling particles.
 - Real Lucide team/question/controls/check/owner/target symbols.
+- Spark pops, shock rings, confetti shower with floor bounce, aurora light and beams.
 - Glass tile, reflective ring, camera orbit, cast shadows and mirror.
 
 ## Assets and references

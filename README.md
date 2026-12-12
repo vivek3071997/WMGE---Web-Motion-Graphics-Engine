@@ -70,6 +70,8 @@ or `index.html?demo=<key>&play=1` (add `&loop=1` to repeat). Rebuild the gallery
 `examples/demos/renders/` folder. Demos whose project has a soundtrack render and play with sound.
 Without a video, a card plays in the live engine.
 
+**Prompt library and master prompts.** [docs/PROMPT_LIBRARY.md](docs/PROMPT_LIBRARY.md) collects copy-ready templates for 15 clip types, plus two product films (a 60 s laptop and a 30 s phone). It also has five 60+ s **master prompts** (scenery time-lapse, software product tour, esports intro, beat-synced music visualiser, particle systems). Each master prompt has a full brief and a per-second shot sheet listing at least 15 animating layers per second, sampled from a demo in the gallery. Regenerate them with `npm run prompt-demos` (generators in `examples/prompt-demos/`), then `node scripts/build-demos.cjs`.
+
 1. Open `index.html`. Six original technical templates are already loaded.
 2. Select a scene. Open **Scene & theme** to try palettes and backgrounds.
 3. Click a layer, or pick it in the layer list. Edit its text, position, colour and motion. Drag on the stage; hold **Alt** while dragging a child to move its immediate group.
@@ -126,13 +128,13 @@ Rendering advances to exact timestamps independently of playback speed. See [exp
 
 | Folder / file | Purpose |
 | --- | --- |
-| `index.html`, `src/` | Standalone editor, SVG engine, example scene builders, smart director (`src/director.js`), motion composer (`src/composer.js`), soundtrack synthesiser (`src/soundtrack.js`), music director (`src/music.js`), bundled icon registry |
+| `index.html`, `src/` | Standalone editor (vivid-dark Material UI in `src/styles.css`), SVG engine, example scene builders, smart director (`src/director.js`), motion composer (`src/composer.js`), rigid-body physics (`src/physics.js`), creative-finish kit (`src/flair.js`: vivid Material palettes, aurora light, beams, sparkles, neon glow and physics-baked bursts, drops, springs, fireflies and pendulums), soundtrack synthesiser (`src/soundtrack.js`), music director (`src/music.js`), bundled icon registry |
 | `assets/material-icons/` | Original SVGs, pinned upstream provenance and Apache license |
 | `assets/vendor/`, `src/elements.js` | Local Three.js build, Lucide paths and original licenses; reproduce with `npm run build:vendor` |
 | `agent/motion-forge/` | Portable agent skill, system prompt and reusable creative briefs |
 | `references/` | Scene format and machine-readable JSON Schema |
 | `examples/` | Complete, editable project files; original demonstration image |
-| `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis, the music creator CLI (`music.cjs`) and the game-intro generator |
+| `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis, the music creator CLI (`music.cjs`), the game-intro generator and the demo builders (`npm run build:showcase`, `build:arm`, `build:logo`) |
 | `tests/` | Renderer, validation, browser interaction, image and export checks |
 | `docs/` | User guide, export instructions and verified capability notes |
 

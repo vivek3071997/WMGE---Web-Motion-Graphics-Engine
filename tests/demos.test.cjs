@@ -19,7 +19,7 @@ test("demos manifest lists unique, complete entries", () => {
     for (const field of ["category", "title", "summary", "project", "poster"]) assert.ok(d[field], `${d.key}.${field}`);
     assert.ok(Array.isArray(d.tags), `${d.key}.tags`);
     for (const rel of [d.project, d.poster, d.prompt].filter(Boolean))
-      assert.ok(fs.existsSync(path.join(root, rel)), `${d.key}: missing ${rel}`);
+      assert.ok(fs.existsSync(path.join(root, rel.split("#")[0])), `${d.key}: missing ${rel}`);
   }
 });
 
@@ -46,6 +46,22 @@ test("generated director demos carry no third-party images", () => {
   for (const d of manifest.filter((x) => x.brief)) {
     const p = JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8"));
     assert.ok(!p.scenes.some((s) => s.layers.some((l) => l.type === "image")), d.key);
+  }
+});
+
+test("master-prompt demos are 60+ s and their prompts list at least 15 animating layers every second", () => {
+  const C = require("../src/composer.js"), masters = manifest.filter((d) => d.category === "Master prompts");
+  assert.ok(masters.length >= 5);
+  for (const d of masters) {
+    assert.ok(d.duration >= 60, `${d.key} is ${d.duration} s`);
+    const spec = JSON.parse(fs.readFileSync(path.join(root, d.spec), "utf8"));
+    assert.equal(JSON.stringify(C.compose(spec, { format: "16:9" }).project), fs.readFileSync(path.join(root, d.project), "utf8").trim(), `${d.key}: project is stale; run npm run prompt-demos`);
+    const sections = fs.readFileSync(path.join(root, d.prompt), "utf8").split(/^#### /m).slice(1);
+    assert.equal(sections.length, Math.ceil(d.duration), `${d.key}: one shot-sheet entry per second`);
+    sections.forEach((s, i) => {
+      const items = s.split("\n").filter((l) => /^\d+\. \*\*/.test(l) && !/\*\*(Music|Sound effects)\*\*/.test(l));
+      assert.ok(items.length >= 15, `${d.key} second ${i}: ${items.length} activities`);
+    });
   }
 });
 

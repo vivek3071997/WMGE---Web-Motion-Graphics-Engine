@@ -17,10 +17,13 @@ For final video render at 1280x720 or 1920x1080 with the deterministic exporter.
 
 ## Art direction
 
-Premium technical editorial: midnight navy, ice-blue machined layers, restrained mint signal accents. Use spacious Swiss-style typography, thin schematic lines and reflected hero geometry; no cluttered dashboard wallpaper.
+Electric neon editorial: deep violet-black space, magenta (Purple A200) and cyan (A400) signal light, with pink, violet and amber spectrum accents for particles. Spacious Swiss-style typography with neon glow on titles, thin glowing schematic lines and reflected hero geometry; colourful but never cluttered.
 
-Palette: {"background":"#070d1d","surface":"#13223b","accent":"#8da9ff","secondary":"#43edcc","text":"#f4f6ff","muted":"#91a0b8","line":"#28415c"}.
-Use the seven palette tokens, not scattered arbitrary colours. Headlines:
+Palette: {"background":"#0a0520","surface":"#1e1452","accent":"#e040fb","secondary":"#00e5ff","text":"#ffffff","muted":"#bdb4ec","line":"#3d2f8a"}.
+Use the seven palette tokens for type, cards and rails; reserve the vivid
+Material spectrum (pink A200, violet A200, cyan A400, amber A200, light-green
+A200) for particles, glows and celebration bursts. Glow = shadowBlur 14-34
+with shadowX/Y 0 and shadowColor $accent. Headlines:
 72-82px, bold; hero metric: 120-150px; supporting copy: 24-30px; micro labels:
 18-22px. Keep live text within 80px safe margins. Limit body copy to two lines.
 Use explicit line breaks. Frame a left narrative column and right hero in the
@@ -32,19 +35,19 @@ bottom progress rail. No selection outlines in renders. Do not copy a brand.
 
 ### Shot 1 / technology-awakening / global 0-6s
 
-A suspended exploded chip descends into alignment. Fine cyan pins and transparent top layer catch reflected light; dust drifts behind the headline. A slow camera arc reveals the layered construction.
+Five chip layers fall one after another under gravity and land with a small physical bounce (restitution .38) onto the stack; fine cyan pins and a transparent glass top catch reflected light. As the last layer lands, a ring of glowing sparks and a cyan shock ring release from the core while violet/cyan aurora pools and five sweeping light beams wake behind it.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 2 / technology-routing / global 6-12s
 
-Cut from the assembled core to three wide cards: SENSE, DECIDE, RESPOND. Connectors draw left to right, travelling particles continue the signal and an original ECG-like path writes beneath the architecture.
+Cut to three neon-edged cards, SENSE, DECIDE, RESPOND, each springing up from 55% scale with a slight overshoot. Glowing connectors draw left to right with eight travelling particles; each card it reaches throws a spark burst and a double shock ring, and an original ECG-like path writes beneath in glowing magenta.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 3 / technology-launch / global 12-18s
 
-The concept network comes online over a subtle synthetic moving plate. A reflective knot sits inside a glass orbital ring. A 0-100% illustrative counter and four-bar progression resolve, then hold.
+The concept network comes online over a subtle synthetic moving plate, aurora pools and six coloured beams. A reflective knot sits inside a glass orbital ring. A glowing 0-100% illustrative counter and a four-colour bar progression resolve; at 100% a 46-piece confetti burst falls under gravity and bounces to rest on the floor line while a shock ring pulses from the knot.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
@@ -66,14 +69,19 @@ Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introdu
    glass behind labels rather than lowering their contrast. 3D cast shadows
    require ground:true; planar mirror is one optional reflected-camera pass.
 7. Respect exact schema fields. Use no external URLs, CSS, executable
-   expressions, arbitrary mesh imports, sound/music tracks or unimplemented physics.
+   expressions, arbitrary mesh imports, sound/music tracks or live (unbaked) physics.
 
-## Materials, optics and physics-style effects
+## Materials, optics and physics
 
-Use standard hard-surface boxes, a transparent glass top plate, reflective liquid-metal knot, torus glass refraction, soft procedural environment light and a single ground mirror. Keep shader amplitude subtle so the structure remains legible.
+Use standard hard-surface boxes, a transparent glass top plate, reflective liquid-metal knot, torus glass refraction, soft procedural environment light and a single ground mirror. Chip layers are physics drops (gravity 14 world units/s², floor at each layer's rest height); sparks and confetti are ballistic bursts with gravity and floor bounce; nodes and cards enter on damped springs.
 
-These are deterministic shader/material treatments, not a gravity/collision
-solver, fluid dynamics, real volumetric smoke or recursive ray tracing.
+Physics is real but baked: drops, bounces, bursts, springs, pendulums and
+wandering motes are integrated by the deterministic solver (src/physics.js,
+fixed-step, gravity, floor restitution and friction, damped springs, impulses)
+through src/flair.js and stored as ordinary keyframes, so every frame is
+editable and identical on every render. There is no fluid dynamics, real
+volumetric smoke or recursive ray tracing: water, gas and glass are shader
+treatments.
 Glass transmission/IOR refracts other objects in its own 3D viewport, not an
 arbitrary video layer beneath it. Default geometry sizes are about 1 world unit.
 The mirror is a horizontal plane at Y=-1.6; frame subjects above it.
@@ -82,9 +90,10 @@ Do not promise audio: the engine does not mix source-video sound.
 ## Required editable details
 
 - Actual Material memory icon and Lucide cpu/radio/brain-circuit/zap glyphs.
-- Root linked connectors with six travelling particles, editable wave path.
-- Grouped caption card, text, rounded rectangles, circle particles, embedded video, counter and chart.
-- Physical glass/metal, procedural geometry, object tracks, camera tracks and planar mirror.
+- Root linked connectors with eight travelling particles and neon glow, editable wave path.
+- Spring-loaded grouped cards and nodes, text, rounded rectangles, wandering glow motes, embedded video, counter and multicolour chart.
+- Physics-dropped chip layers, spark and confetti bursts with floor bounce, shock rings, aurora light, beams and sparkles.
+- Physical glass/metal, procedural geometry, camera tracks and planar mirror.
 
 ## Assets and references
 
@@ -112,10 +121,10 @@ and fit it inside the box, bottom-centred, without stretching. Rasterise each
 file at 2.4x its largest box so 4K exports stay crisp, and reuse one asset when
 a file appears twice.
 
-- **technology-awakening** / `undraw_starry-window_yiga.svg` / a figure at a night window, ghosted behind the waking core. Box x600 y240 300x530; background plate at layer index 0, enters at 0s with a fade; opacity 0.12, no shadow; a slow linear parallax drift of 36px on x across the scene.
+- **technology-awakening** / `undraw_starry-window_yiga.svg` / a figure at a night window, ghosted behind the waking core. Box x600 y240 300x530; background plate at layer index 8, enters at 0s with a fade; opacity 0.12, no shadow; a slow linear parallax drift of 36px on x across the scene.
 - **technology-awakening** / `undraw_morning-work_v5jo.svg` / a person starting the day at a desk: the human beside the waking city. Box x1080 y60 370x143; foreground just beneath the chapter/title rails, enters at 0.9s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).
 - **technology-awakening** / `undraw_notify_drs8.svg` / the first signal arrives as a giant notification beside the core. Box x1300 y470 220x290; foreground just beneath the chapter/title rails, enters at 2.2s with a scale; soft drop shadow (blur 28, Y 18, #00000040) and a still ellipse ground shadow (#0000002e); a gentle sway, rotation -1.6° → 1.6° → -1.6° (easeInOut).
-- **technology-routing** / `undraw_agentic-network_02v5.svg` / a faint network schematic that deepens the SENSE / DECIDE / RESPOND map. Box x330 y240 940x540; background plate at layer index 0, enters at 0s with a fade; opacity 0.13, no shadow; a slow linear parallax drift of 36px on x across the scene.
+- **technology-routing** / `undraw_agentic-network_02v5.svg` / a faint network schematic that deepens the SENSE / DECIDE / RESPOND map. Box x330 y240 940x540; background plate at layer index 3, enters at 0s with a fade; opacity 0.13, no shadow; a slow linear parallax drift of 36px on x across the scene.
 - **technology-routing** / `undraw_connect-the-dots_4p4i.svg` / a person joining points of light, echoing the routed signal. Box x1230 y60 220x152; foreground just beneath the chapter/title rails, enters at 1.2s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).
 - **technology-launch** / `undraw_deploy-globally_2k9s.svg` / a global rollout scene ghosted behind the reflective knot. Box x760 y220 780x540; background plate at layer index 2, enters at 0s with a fade; opacity 0.22, no shadow; a slow linear parallax drift of 36px on x across the scene.
 - **technology-launch** / `undraw_around-the-world_1p8h.svg` / someone sending the signal around the globe: the shared future. Box x570 y520 300x250; foreground just beneath the chapter/title rails, enters at 1.8s with a rise; soft drop shadow (blur 28, Y 18, #00000040) and a breathing ellipse ground shadow (#0000002e, scale 1 → .86 → 1); a 3.5% height float on y (0 → mid-scene → 6s, easeInOut).

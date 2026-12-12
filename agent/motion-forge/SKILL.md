@@ -14,6 +14,7 @@ description: Design and edit Motion Forge motion graphics as portable JSON. Use 
 | A one-line idea for a 24–36 s illustrated explainer (recipe, lesson, data story, travel) in the studio | The studio's **✦ AI workspace → Build it for me** (`src/director.js`) | The user's sentence |
 | Diagrams, architecture, timelines, data charts, evidence boards or exact layouts | **Full workflow**: hand-written project JSON | `examples/*.motion.json` |
 | An existing project that needs music | `node scripts/music.cjs suggest|apply`, or **♫ Music** in the studio | The project or spec |
+| A long, detailed clip (scenery, software tour, broadcast intro, music visualiser, particles) | Adapt a **master prompt**: a per-second template with a matching demo | [docs/PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) and `examples/prompt-demos/*.cjs` |
 
 Specs can also carry raw `layers` and `backLayers` (including your own `scene3d` models). Mixing components with raw layers beats switching to the full workflow.
 
@@ -89,6 +90,8 @@ Use physical `glass` transmission/IOR, reflective `liquidMetal`, rippling `water
 For video overlays, embed the supplied MP4/WebM as an asset and place a root `video` layer **before** its graphics. Set `fit`, source `trim`, `playbackRate` and `loop` deliberately. Non-looped clips hold their final frame; source audio is not mixed. Never fabricate video bytes or remote asset links. Preserve existing media markers and IDs in editor prompts.
 
 Layer `shadowBlur`, `shadowX`, `shadowY` and `shadowColor` provide editable drop shadows; the first three can be keyframed. Avoid excessive blur and low-contrast glass behind body text. Prefer readable holds over continuous camera movement.
+
+For colour and life in hand-authored projects, use `src/flair.js` (`MotionFlair` in the browser) instead of hand-writing particle keyframes. It has vivid Material palettes (`F.tokens("electric" | "dusk" | "paprika" | "ultraviolet" | "blockparty" | "cyberteal" | "candy")`, each with a `spectrum` for particles); neon glow (`F.glow(layer, "$accent", 24)`, which sets shadowX/Y 0); and deterministic finish layers: `aurora`, `beams`, `sparkles`, `fireflies` (spring wander), `burst` (ballistic confetti or sparks with gravity, drag and floor bounce; negative gravity for buoyant bubbles), `drops` (fall and bounce to rest; `upright:true` levels them), `spring` (overshoot then settle on any numeric property), `pendulum` (damped swing on a group pivot) and `shockwave`. All motion is integrated by `src/physics.js` and baked into ordinary keyframes; simulations are capped at about 3 s so every frame is keyed. For `scene3d` objects, bake drops with `MotionPhysics.bakeObjects` (gravity plus a `floor` at the rest height), and hang swinging parts from a `geometry:"group"` pivot. Rebuilt references: `scripts/build-showcase.cjs`, `scripts/build-arm-architecture.cjs`, `scripts/build-image-logo.cjs`.
 
 ## Short-form clips with sound: the motion composer
 

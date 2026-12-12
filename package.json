@@ -9,11 +9,13 @@
     "start": "node scripts/serve.cjs",
     "index:illustrations": "node scripts/index-local-illustrations.cjs",
     "import:illustrations": "node scripts/import-local-illustrations.cjs",
-    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs",
+    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs tests/flair.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "test:advanced": "node tests/advanced-browser.cjs",
     "test:catalog": "node tests/catalog-browser.cjs",
     "build:showcase": "node scripts/build-showcase.cjs",
+    "build:arm": "node scripts/build-arm-architecture.cjs",
+    "build:logo": "node scripts/build-image-logo.cjs",
     "test:showcase": "node scripts/preview-showcase.cjs",
     "test:showcase:gallery": "node tests/showcase-browser.cjs",
     "build:vendor": "node scripts/build-vendor.cjs",
@@ -22,7 +24,8 @@
     "intro": "node scripts/build-game-intro.cjs",
     "compose": "node scripts/compose.cjs",
     "soundtrack": "node scripts/soundtrack.cjs",
-    "music": "node scripts/music.cjs"
+    "music": "node scripts/music.cjs",
+    "prompt-demos": "node scripts/build-prompt-demos.cjs"
   },
   "engines": {
     "node": ">=20"

@@ -23,7 +23,7 @@ In the studio, open **AI workspace → Import**, or load
 
 | # | Scene | Length | What animates |
 | --- | --- | --- | --- |
-| 1 | ARM architecture | 9 s | A 3D chip assembles: a liquid-metal die drops onto the PCB and a glass lid settles, with mirror reflections and an orbiting camera. The title builds with feature chips (RISC, Load / Store, 64-bit AArch64, Energy-efficient) and floating device icons. |
+| 1 | ARM architecture | 9 s | A 3D chip assembles under real physics: a liquid-metal die falls onto the PCB and bounces, then a glass lid drops and settles, releasing a spark burst and a cyan shock ring, with mirror reflections and an orbiting camera. The title builds with feature chips (RISC, Load / Store, 64-bit AArch64, Energy-efficient) and floating device icons. |
 | 2 | Licensing model | 10 s | Arm (ISA + core IP) → Licence (architecture vs core licence) → four device classes: phones, PCs, Neoverse servers, Cortex-R/M cars and IoT. Connectors carry particles. |
 | 3 | Load / store | 10 s | A data token runs memory → X1 → ALU → X1 → memory. The `LDR / ADD / STR` code card highlights each line, and the register and memory counters tick from 41 to 42. |
 | 4 | Registers | 10 s | A grid of X0–X30 and SP/XZR, colour-coded by AAPCS64 role, plus a 32-bar V0–V31 NEON bank that rises and pulses. Note on SVE/SVE2 128–2048-bit vectors. |
@@ -31,9 +31,9 @@ In the studio, open **AI workspace → Import**, or load
 | 6 | Memory hierarchy | 10 s | A pyramid: registers, split L1 I/D, L2, shared L3/SLC, DRAM. A miss packet climbs from DRAM; then an L1 hit returns almost immediately. |
 | 7 | System on chip | 11 s | A DynamIQ cluster (2 big + 4 LITTLE cores, shared L3/DSU), GPU, NPU, ISP and media engines, a security enclave, the AMBA AXI/CHI interconnect, I/O, and a memory controller linked to DRAM. A task migrates from a LITTLE core to a big core. |
 | 8 | Privilege & TrustZone | 11 s | EL0–EL2 in the Normal and Secure worlds, with EL3 spanning both. A request travels SVC → SMC → world switch → S-EL1, with captions for each step. |
-| 9 | Summary | 9 s | The finished chip turns among glass and liquid-metal orbs while six checklist points and the closing line appear. |
+| 9 | Summary | 9 s | The finished chip turns among glass and liquid-metal orbs while confetti cannons fire from both corners and bounce to rest, a shock ring pulses, and six checklist points and the closing line appear. |
 
-Every scene shares chapter rails, a progress bar, an accent wipe transition, drifting glow orbs and seeded particles.
+Every scene shares chapter rails, a glowing progress bar, an accent wipe transition, breathing aurora light (cyan, violet, pink), spring-wandering glow motes and twinkling sparkles from `src/flair.js`. Cards have neon cyan edges and headings glow.
 
 ## Detailed prompt
 
@@ -41,14 +41,18 @@ Use this with the Motion Forge agent (`agent/motion-forge/SYSTEM_PROMPT.txt`) to
 
 ```text
 Create a 90-second, 9-scene technical explainer titled "ARM Architecture" at 1600×900, 30 fps.
-Theme: deep navy background #060f1a, surface #0e1d2c, cyan accent #13c8e6, amber secondary #ffb547,
-text #eef6fb, muted #8aa3b8, line #25405a. Every scene: linear navy gradient with a faint 40 px grid,
-two slow drifting glow orbs, ~14 seeded floating particles, a chapter label "0N · CHAPTER" top-left,
+Theme (vivid "cyber teal", Material Cyan A400 + Orange A200): background #03121f, surface #0b2a44, accent #00e5ff,
+secondary #ffab40, text #f1fbff, muted #9cc3d9, line #1c4d70. Every scene: linear teal-to-violet gradient
+(#03121f → #1d0b45) with a faint 40 px grid, three breathing aurora pools (cyan, violet, pink), 16 glow motes
+that wander on soft springs, six twinkling sparkles, neon-edged cards (shadowColor $accent, shadowX/Y 0),
+glowing headings, a chapter label "0N · CHAPTER" top-left,
 "0N / 09" top-right, a bottom timeline whose accent bar fills over the scene, and a full-frame accent
 wipe on entry (except scene 1). Use no images; only vectors, icons and scene3d.
 
 1 Intro (9 s): right half, scene3d with mirror + ground and the camera orbiting azimuth -32→24: a dark PCB box,
-  a liquidMetal cyan die that drops into place, a glass lid that settles after it, and 16 liquid-metal pins.
+  a liquidMetal cyan die that falls under gravity (physics, restitution .4) and bounces onto the PCB, a glass lid
+  that drops after it and settles (~1.95 s), and 16 liquid-metal pins. On the lid's landing a 26-spark glowing
+  burst and a cyan shock ring release from the chip.
   Left: "ARM" (124 px, cyan glow) and "Architecture" (84 px), an amber underline that draws in, a subtitle about
   billions of phones, laptops, cars and servers, and pill chips RISC / Load / Store / 64-bit AArch64 /
   Energy-efficient. Add floating cpu, smartphone, laptop, server and car icons, plus a note:
@@ -75,7 +79,9 @@ wipe on entry (except scene 1). Use no images; only vectors, icons and scene3d.
 8 Privilege (11 s): Normal world EL0/EL1/EL2 and Secure world S-EL0/S-EL1/S-EL2 (v8.4-A+), with EL3 secure
   monitor spanning both; SVC, HVC and SMC arrows. A white request token goes EL0→EL1→EL3→S-EL1 with three
   timed captions.
-9 Summary (9 s): the assembled chip spins among glass and liquid-metal orbs; "Simple instructions. / Efficient
-  by design."; six circle-check bullets; closing line "From microcontrollers to supercomputers."
+9 Summary (9 s): the assembled chip spins among glass and liquid-metal orbs; confetti cannons fire from both
+  bottom corners at 1.2 s / 1.35 s and the pieces tumble and bounce to rest on the timeline; an amber shock ring
+  pulses from the chip; "Simple instructions. / Efficient by design."; six circle-check bullets; closing line
+  "From microcontrollers to supercomputers."
 Keep all facts qualitative: do not invent performance numbers or market statistics.
 ```

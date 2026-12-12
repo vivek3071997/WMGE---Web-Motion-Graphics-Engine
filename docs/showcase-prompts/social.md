@@ -17,10 +17,13 @@ For final video render at 1280x720 or 1920x1080 with the deterministic exporter.
 
 ## Art direction
 
-Warm community editorial. Forest-green ink, cream paper, honey-gold light and fresh mint. Use human-scale objects, gentle easing and generous breathing room; no fake platform metrics, notification spam or political advocacy.
+Vivid block-party editorial. Deep plum night, purple skyline with twinkling windows, cream paper, sunshine-gold, hot-pink, mint and sky-blue lights. Human-scale objects, playful physics and generous breathing room; no fake platform metrics, notification spam or political advocacy.
 
-Palette: {"background":"#0f2022","surface":"#20383a","accent":"#ffe08a","secondary":"#92e6c6","text":"#fff9e9","muted":"#b6ccc2","line":"#42605b"}.
-Use the seven palette tokens, not scattered arbitrary colours. Headlines:
+Palette: {"background":"#1d0a2e","surface":"#3e1a5c","accent":"#ffd740","secondary":"#69f0ae","text":"#fff8e1","muted":"#f8bbd0","line":"#6d2c84"}.
+Use the seven palette tokens for type, cards and rails; reserve the vivid
+Material spectrum (pink A200, violet A200, cyan A400, amber A200, light-green
+A200) for particles, glows and celebration bursts. Glow = shadowBlur 14-34
+with shadowX/Y 0 and shadowColor $accent. Headlines:
 72-82px, bold; hero metric: 120-150px; supporting copy: 24-30px; micro labels:
 18-22px. Keep live text within 80px safe margins. Limit body copy to two lines.
 Use explicit line breaks. Frame a left narrative column and right hero in the
@@ -32,19 +35,19 @@ bottom progress rail. No selection outlines in renders. Do not copy a brand.
 
 ### Shot 1 / social-invitation / global 0-6s
 
-Show a warmly lit note floating over a geometric neighborhood silhouette. The paper rotates slowly into place, with a large dark invitation headline. Keep the handwritten-story feeling without requiring external fonts.
+A cream invitation with a hot-pink header hangs over a purple skyline whose windows twinkle gold, pink and cyan. The note swings in on a damped pendulum (start -16?, period 1.9 s) and settles at -4?; at 2.4s a confetti burst pops from it, arcs and bounces to rest on the floor line.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 2 / social-ripple / global 6-12s
 
-The invitation moves into a wide social graph of four contrasting circular nodes. Draw connections in three phases; each node carries a real local symbol for care, conversation, growth or home. Use measured travelling particles and meaningful labels.
+The invitation becomes a social graph of four vivid circular nodes (pink, mint, gold, sky blue), each springing up from 30% scale with overshoot. Glowing Bezier connections draw in three phases with travelling dots; as each connection arrives, the next node releases a small glowing dot burst. Each node carries a real local symbol for care, conversation, growth or home.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
 ### Shot 3 / social-table / global 12-18s
 
-Reveal a stylized shared table and six abstract neighbors arriving at staggered times. A small refractive lantern marks the centre, warm particles suggest evening, and the final line holds: There is room for one more.
+Six colourful neighbours drop into their seats around a shared table and bounce to rest; a glass lantern hangs from a rigid pivot group and swings on a damped pendulum, while twelve festoon bulbs sway on their own pendulums along a glowing wire. Confetti cannons fire from both bottom corners at 2.4s; the final line holds: There is room for one more.
 
 Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introduce the title; 1.2-3.8s reveal supporting details in staggered groups; 3.8-4.8s complete the camera/material/metric change; 4.8-6s hold the final readable composition. Every animation resets at the next scene. Use a motivated storyboard cut between shots, not an unsupported cross-scene transition.
 
@@ -66,14 +69,19 @@ Local timing: 0-.8s establish atmosphere and settle the subject; .5-1.6s introdu
    glass behind labels rather than lowering their contrast. 3D cast shadows
    require ground:true; planar mirror is one optional reflected-camera pass.
 7. Respect exact schema fields. Use no external URLs, CSS, executable
-   expressions, arbitrary mesh imports, sound/music tracks or unimplemented physics.
+   expressions, arbitrary mesh imports, sound/music tracks or live (unbaked) physics.
 
-## Materials, optics and physics-style effects
+## Materials, optics and physics
 
-Paper movement and seating arrivals are authored transforms, not rigid-body simulation. A shared 3D scene supplies physical light, a glass lantern and cast shadows. Connection dots and warm motes are deterministic visual metaphors, not a real social-network simulation.
+The invitation and every festoon bulb swing on damped pendulums; neighbours are physics drops with floor bounce; the 3D lantern is a rigid assembly parented to a geometry:"group" pivot whose rotationZ follows a damped pendulum. A shared 3D scene supplies physical light, a glass lantern and cast shadows. Connection dots and motes are deterministic visual metaphors, not a real social-network simulation.
 
-These are deterministic shader/material treatments, not a gravity/collision
-solver, fluid dynamics, real volumetric smoke or recursive ray tracing.
+Physics is real but baked: drops, bounces, bursts, springs, pendulums and
+wandering motes are integrated by the deterministic solver (src/physics.js,
+fixed-step, gravity, floor restitution and friction, damped springs, impulses)
+through src/flair.js and stored as ordinary keyframes, so every frame is
+editable and identical on every render. There is no fluid dynamics, real
+volumetric smoke or recursive ray tracing: water, gas and glass are shader
+treatments.
 Glass transmission/IOR refracts other objects in its own 3D viewport, not an
 arbitrary video layer beneath it. Default geometry sizes are about 1 world unit.
 The mirror is a horizontal plane at Y=-1.6; frame subjects above it.
@@ -81,9 +89,10 @@ Do not promise audio: the engine does not mix source-video sound.
 
 ## Required editable details
 
-- Original vector skyline, rotating invitation card and oversized editable text.
-- Circle nodes, Lucide heart-handshake/message-circle/sprout/house glyphs and linked Bezier paths.
-- Multi-part 3D table/people/lantern, group cards and warm particle atmosphere.
+- Original vector skyline with twinkling glow windows, pendulum invitation group and oversized editable text.
+- Spring-loaded glowing circle nodes, Lucide heart-handshake/message-circle/sprout/house glyphs and glowing linked Bezier paths.
+- Multi-part 3D table with physics-dropped neighbours and a rigid pendulum lantern group.
+- Festoon bulbs on pendulums, confetti cannons with floor bounce, aurora light and sparkles.
 - Fiction labels and a final hold preserve narrative clarity without fabricated impact claims.
 
 ## Assets and references

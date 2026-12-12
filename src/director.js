@@ -1,12 +1,11 @@
 /* Motion Forge Smart Director - MIT. Turns a one-line brief into a complete, valid project plus an
    illustration depth plan, and plans depth for existing projects. Pure and deterministic; no DOM or network. */
 (function (root, factory) {
-  const api = factory(
-    typeof module === "object" && module.exports ? require("./engine.js") : root.MotionForge,
-  );
-  if (typeof module === "object" && module.exports) module.exports = api;
+  const node = typeof module === "object" && module.exports;
+  const api = factory(node ? require("./engine.js") : root.MotionForge, node ? require("./flair.js") : root.MotionFlair);
+  if (node) module.exports = api;
   else root.MotionDirector = api;
-})(globalThis, function (M) {
+})(globalThis, function (M, F) {
   "use strict";
   const W = 1600, H = 900;
   const STOP = new Set(
@@ -56,7 +55,7 @@
   // Genre knowledge: detection words, art direction, beat structure, copy and illustration vocabulary.
   const GENRES = {
     technology: {
-      label: "Technology / product", theme: "midnight", atmosphere: "particles",
+      label: "Technology / product", theme: "electric", atmosphere: "particles",
       detect: "app software ai platform api cloud device code coding developer tech saas product feature launch startup robot chip digital automation server agent model machine learning gadget smartphone phone laptop web website plugin tool dashboard",
       beats: ["hook", "cards", "flow", "hero3d", "stats", "closing"],
       eyebrow: "PRODUCT STORY", tagline: (s) => `A clear look at how ${s} works, from the first click to full scale.`,
@@ -70,7 +69,7 @@
       model: [{ geometry: "knot", material: "glass", x: -0.9, s: 0.8 }, { geometry: "sphere", material: "liquidMetal", x: 1.2, y: -0.35, s: 0.62 }], mirror: true,
     },
     data: {
-      label: "Data / finance", theme: "ocean", atmosphere: "grid",
+      label: "Data / finance", theme: "cyberteal", atmosphere: "grid",
       detect: "data analytics chart charts metric metrics kpi revenue growth finance financial budget money saving savings invest investment investor portfolio report quarterly sales profit stock crypto bank banking payment payments wallet market",
       beats: ["hook", "stats", "flow", "cards", "hero3d", "closing"],
       eyebrow: "THE NUMBERS", tagline: (s) => `${s}: the signal behind the numbers, made easy to read.`,
@@ -84,7 +83,7 @@
       model: [{ geometry: "cylinder", material: "glass", x: -1.3, y: -0.4, s: 0.45, sy: 0.6 }, { geometry: "cylinder", material: "glass", x: 0, y: -0.1, s: 0.45, sy: 1 }, { geometry: "cylinder", material: "liquidMetal", x: 1.3, y: 0.25, s: 0.45, sy: 1.4 }], mirror: true,
     },
     food: {
-      label: "Food / recipe", theme: "ember", atmosphere: "steam",
+      label: "Food / recipe", theme: "paprika", atmosphere: "steam",
       detect: "food recipe recipes cook cooking kitchen chef bake baking bakery cafe café brunch cuisine menu meal dish breakfast lunch dinner pasta pizza cake dessert soup salad coffee tea restaurant ingredient ingredients delicious taste flavour flavor grill vegan bread cookie",
       beats: ["hook", "steps", "cards", "hero3d", "closing"],
       eyebrow: "FROM THE KITCHEN", tagline: (s) => `${s}, step by step, with every flavour in its place.`,
@@ -98,7 +97,7 @@
       model: [{ geometry: "cylinder", material: "standard", color: "$surface", y: -0.7, s: 1.6, sy: 0.08 }, { geometry: "sphere", material: "standard", color: "$accent", y: -0.25, s: 0.55, sy: 0.4 }, { geometry: "sphere", material: "gas", color: "$secondary", y: 0.9, s: 0.9, sy: 1.1 }],
     },
     meeting: {
-      label: "Meeting / business", theme: "graphite", atmosphere: "particles",
+      label: "Meeting / business", theme: "ultraviolet", atmosphere: "particles",
       detect: "meeting meetings team teams agenda standup stand-up workshop conference call quarterly review kickoff kick-off onboarding hr company business strategy plan planning presentation pitch board update all-hands office client project roadmap",
       beats: ["hook", "cards", "flow", "stats", "closing"],
       eyebrow: "TEAM BRIEFING", tagline: (s) => `${s}: what we cover, what we decide and who owns the next step.`,
@@ -112,7 +111,7 @@
       model: [{ geometry: "cylinder", material: "glass", y: -0.5, s: 1.5, sy: 0.08 }, { geometry: "sphere", material: "liquidMetal", x: -0.9, y: 0, s: 0.3 }, { geometry: "sphere", material: "standard", color: "$secondary", x: 0, y: 0, s: 0.3 }, { geometry: "sphere", material: "standard", color: "$accent", x: 0.9, y: 0, s: 0.3 }], mirror: true,
     },
     social: {
-      label: "Social / community", theme: "ember", atmosphere: "particles",
+      label: "Social / community", theme: "blockparty", atmosphere: "particles",
       detect: "social media instagram tiktok youtube twitter post posts follower followers like likes share sharing community friends influencer creator viral campaign brand story stories selfie party celebrate celebration birthday wedding event",
       beats: ["hook", "quote", "cards", "stats", "closing"],
       eyebrow: "COMMUNITY", tagline: (s) => `${s}: real people, shared moments, one conversation.`,
@@ -126,7 +125,7 @@
       model: [{ geometry: "sphere", material: "glass", x: -1, s: 0.6 }, { geometry: "sphere", material: "glass", x: 0.4, y: 0.5, s: 0.42 }, { geometry: "sphere", material: "liquidMetal", x: 1.1, y: -0.4, s: 0.35 }],
     },
     travel: {
-      label: "Travel / scenery", theme: "ocean", atmosphere: "mist",
+      label: "Travel / scenery", theme: "dusk", atmosphere: "mist",
       detect: "travel trip journey destination adventure holiday vacation tour tourism beach mountain mountains ocean sea lake river forest nature landscape scenery scenic city island hike hiking camping road sunset sunrise explore exploring world flight",
       beats: ["hook", "cards", "hero3d", "steps", "closing"],
       eyebrow: "THE JOURNEY", tagline: (s) => `${s}: slow mornings, wide horizons and the road in between.`,
@@ -154,7 +153,7 @@
       model: [{ geometry: "torus", material: "glass", s: 0.9 }, { geometry: "sphere", material: "liquidMetal", s: 0.38 }],
     },
     health: {
-      label: "Health / fitness", theme: "graphite", atmosphere: "particles",
+      label: "Health / fitness", theme: "candy", atmosphere: "particles",
       detect: "health healthy fitness workout exercise gym run running yoga meditation wellness sleep diet nutrition doctor medical care heart training habit habits mindfulness",
       beats: ["hook", "steps", "stats", "cards", "closing"],
       eyebrow: "WELLBEING", tagline: (s) => `${s}: small habits, steady progress.`,
@@ -168,7 +167,7 @@
       model: [{ geometry: "torus", material: "liquidMetal", s: 0.8 }, { geometry: "sphere", material: "glass", x: 1.3, s: 0.45 }],
     },
     security: {
-      label: "Security / privacy", theme: "midnight", atmosphere: "grid",
+      label: "Security / privacy", theme: "cyberteal", atmosphere: "grid",
       detect: "security secure privacy private password passwords encryption encrypt cyber cybersecurity hacker hack attack protect protection shield safe safety login authentication auth identity fraud compliance vault",
       beats: ["hook", "flow", "hero3d", "cards", "closing"],
       eyebrow: "SECURITY", tagline: (s) => `${s}: protection that works quietly in the background.`,
@@ -182,7 +181,7 @@
       model: [{ geometry: "box", material: "glass", s: 1.1 }, { geometry: "sphere", material: "liquidMetal", s: 0.45 }], mirror: true,
     },
     explainer: {
-      label: "General explainer", theme: "midnight", atmosphere: "particles",
+      label: "General explainer", theme: "electric", atmosphere: "particles",
       detect: "",
       beats: ["hook", "cards", "flow", "hero3d", "closing"],
       eyebrow: "THE STORY", tagline: (s) => `${s}, told simply.`,
@@ -217,10 +216,11 @@
   };
   const MOODS = [
     [/\b(light (?:theme|mode|background|look|palette)|bright|white background|paper|minimal|airy|pastel)\b/i, "paper"],
-    [/\b(warm|sunset|cozy|cosy|ember|autumn)\b/i, "ember"],
-    [/\b(ocean|sea|calm|aqua|underwater)\b/i, "ocean"],
-    [/\b(neon|night|futuristic|sci-?fi|space|cyber)\b/i, "midnight"],
-    [/\b(dark|moody|premium|luxury|elegant|noir)\b/i, "graphite"],
+    [/\b(warm|sunset|cozy|cosy|ember|autumn)\b/i, "paprika"],
+    [/\b(ocean|sea|calm|aqua|underwater)\b/i, "cyberteal"],
+    [/\b(neon|night|futuristic|sci-?fi|space|cyber)\b/i, "electric"],
+    [/\b(playful|fun|party|colou?rful|vibrant|candy|pop)\b/i, "candy"],
+    [/\b(dark|moody|premium|luxury|elegant|noir)\b/i, "ultraviolet"],
   ];
 
   function titleCase(s) {
@@ -293,7 +293,8 @@
   function pickTheme(brief, genre) {
     let name = genre.theme;
     for (const [re, theme] of MOODS) if (re.test(brief)) { name = theme; break; }
-    const theme = { ...M.THEMES[name] }, light = name === "paper";
+    // Vivid Material palettes (src/flair.js) for every genre; the light "paper" theme stays for bright/minimal briefs.
+    const theme = F.PALETTES[name] ? F.tokens(name) : { ...M.THEMES[name] }, light = name === "paper";
     const found = [];
     const re = new RegExp(`\\b(${Object.keys(COLOURS).join("|")})\\b`, "gi");
     let m;
@@ -412,35 +413,32 @@
     const { text, rect, circle, symbol, group, track } = b;
     const atmosphere = [], content = [], slots = [];
     const sym = (i) => g.symbols[i % g.symbols.length];
-    // Background atmosphere: drifting light orbs, particles and an optional procedural effect.
-    atmosphere.push(
-      circle(-160 + (index % 2) * 1100, 380, 760, "$accent", { name: "Light orb", opacity: 0.05, enter: "fade", enterDuration: 1.4,
-        tracks: [track("x", [[0, -160 + (index % 2) * 1100], [d, -100 + (index % 2) * 1040]], "linear"), track("scale", [[0, 0.92], [d / 2, 1.06], [d, 0.92]])] }),
-      circle(980 - (index % 2) * 900, -220, 620, "$secondary", { name: "Fill light", opacity: 0.04, enter: "fade", enterDuration: 1.4,
-        tracks: [track("y", [[0, -220], [d, -170]], "linear")] }),
-    );
+    const light = a.themeName === "paper", spectrum = (F.PALETTES[a.themeName] || {}).spectrum || ["$accent", "$secondary"];
+    const seed = 7 + index * 13 + a.title.length;
+    const glowText = light ? { shadowBlur: 18, shadowY: 6, shadowColor: "#00000033" } : { shadowBlur: 30, shadowX: 0, shadowY: 0, shadowColor: "$accent" };
+    // Background atmosphere: breathing aurora light, spring-wandering glow motes and an optional procedural effect.
+    atmosphere.push(...F.aurora({ d, colors: ["$accent", "$secondary", spectrum[2] || "$accent"], opacity: light ? 0.08 : 0.11, seed, prefix: `aurora-${index + 1}` }));
+    if (beat === "hook" || beat === "closing")
+      atmosphere.push(...F.beams({ d, x: beat === "hook" ? 1180 : 800, y: -60, count: 5, colors: ["$accent", "$secondary"], opacity: light ? 0.04 : 0.055, seed: seed + 1, prefix: `beam-${index + 1}` }));
     if (g.atmosphere === "steam" || g.atmosphere === "mist") {
       atmosphere.push({ id: b.id("effect"), type: "effect", name: g.atmosphere === "steam" ? "Rising steam" : "Drifting mist", effect: "gas",
         x: 0, y: g.atmosphere === "steam" ? 0 : 420, width: W, height: g.atmosphere === "steam" ? H : 480, fill: "$secondary",
         intensity: 0.32, speed: 0.4, seed: 100 + index, opacity: 0.28, enter: "fade", enterDuration: 1.5 });
     }
-    for (let i = 0; i < 14; i++) {
-      const x = 90 + (i * 211 + index * 67) % 1420, y = 160 + (i * 149 + index * 31) % 560;
-      atmosphere.push(circle(x, y, 3 + (i % 4), i % 3 ? "$secondary" : "$accent", { name: "Particle", enter: "none", opacity: 0.3,
-        tracks: [track("y", [[0, y + 18], [d, y - 30]], "linear"), track("opacity", [[0, 0.08], [Math.min(d, 1 + (i % 3)), 0.55], [d, 0.12]])] }));
-    }
+    atmosphere.push(...F.fireflies({ d, fps: 30, count: 14, box: { x: 90, y: 150, width: 1420, height: 580 }, colors: ["$accent", "$secondary", spectrum[3] || "$accent"],
+      size: [3, 8], seed: seed + 2, prefix: `mote-${index + 1}` }));
+    // Foreground finish (above content, below the rails): bursts, rings and sparkles timed to each beat.
+    const finish = [];
     const heading = (value, maxWidth = 980) => {
       const f = fit(value, maxWidth, 62, 2);
-      content.push(text(f.text, 70, 112, f.size, { name: "Heading", fontWeight: 700, width: maxWidth, height: f.height,
-        shadowBlur: 18, shadowY: 6, shadowColor: "#00000055" }));
+      content.push(text(f.text, 70, 112, f.size, { name: "Heading", fontWeight: 700, width: maxWidth, height: f.height, ...glowText }));
       return 112 + f.height;
     };
     const item = (i) => a.items[i % a.items.length];
     if (beat === "hook") {
       const t = fit(a.title, 760, 96, 3, true, 44);
       const top = t.lines === 1 ? 300 : t.lines === 2 ? 250 : 200;
-      content.push(text(t.text, 76, top, t.size, { name: "Title", fontWeight: 800, width: 780, height: t.height, enterDuration: 1,
-        shadowBlur: 24, shadowY: 10, shadowColor: "#00000066" }));
+      content.push(text(t.text, 76, top, t.size, { name: "Title", fontWeight: 800, width: 780, height: t.height, enterDuration: 1, ...glowText }));
       const under = top + t.height + 18;
       content.push(rect(80, under, 0, 6, "$accent", { name: "Accent underline", radius: 3, enter: "none", start: 0.6,
         tracks: [track("width", [[0.6, 0], [1.6, 220]], "easeOut")] }));
@@ -456,22 +454,24 @@
           text(fit(label, w - 36, 18, 1).text, 18, 11, 18, { parentId: chip.id, width: w - 30, enter: "none", fontWeight: 600 }));
         cx += w + 14;
       });
-      content.push(circle(930, 180, 560, "$accent", { name: "Halo", opacity: 0.12, enter: "fade", enterDuration: 1.2,
+      content.push(circle(930, 180, 560, "$accent", { name: "Halo", opacity: 0.07, enter: "fade", enterDuration: 1.2,
         tracks: [track("scale", [[0, 0.9], [d / 2, 1.04], [d, 0.9]])] }));
       [[905, 200], [1468, 330], [930, 690]].forEach(([x, y], i) =>
         content.push(symbol(sym(i), x, y, 44, { name: "Floating element", start: 0.8 + i * 0.25, opacity: 0.9, fill: i % 2 ? "$secondary" : "$accent",
           tracks: [track("y", [[0, y], [d / 2, y - 16], [d, y]])] })));
+      finish.push(...F.shockwave({ x: 1210, y: 460, t0: 0.5, d, size: 720, color: "$accent", prefix: `ring-${index + 1}` }),
+        ...F.sparkles({ d, count: 9, box: { x: 900, y: 170, width: 620, height: 580 }, colors: ["#ffffff", ...spectrum], seed: seed + 3, prefix: `spark-${index + 1}`, start: 0.6 }));
       slots.push({ layer: "front", box: { x: 960, y: 220, width: 500, height: 500 }, motion: "float", start: 0.3, words: `${BEAT_WORDS.hook} ${a.title}` });
     } else if (beat === "cards") {
       const after = heading(g.cards, 900);
       const n = Math.min(4, Math.max(3, a.items.length)), h = n === 4 ? 92 : 104, gap = 18;
       const y0 = Math.max(after + 30, 290);
       for (let i = 0; i < n; i++) {
-        const y = y0 + i * (h + gap), card = group(80, y, 600, h, { name: `Card ${item(i)}`, start: 0.5 + i * 0.3,
-          tracks: [track("x", [[0, 50], [0.5 + i * 0.3 + 0.8, 80]], "easeOut")] });
+        const y = y0 + i * (h + gap), card = F.spring(group(80, y, 600, h, { name: `Card ${item(i)}`, start: 0.5 + i * 0.3, enter: "fade", enterDuration: 0.35 }),
+          { property: "x", from: -80, to: 80, t0: 0.5 + i * 0.3, d, fps: 30, k: 120, c: 10 });
         const label = fit(item(i), 430, 28, 1);
         content.push(card,
-          rect(0, 0, 600, h, "$surface", { parentId: card.id, stroke: "$line", strokeWidth: 1, enter: "none", shadowBlur: 22, shadowY: 10, shadowColor: "#00000040" }),
+          rect(0, 0, 600, h, "$surface", { parentId: card.id, stroke: light ? "$line" : "$accent", strokeWidth: 1.5, enter: "none", ...(light ? { shadowBlur: 22, shadowY: 10, shadowColor: "#00000040" } : { shadowBlur: 18, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) }),
           rect(0, 18, 5, h - 36, "$accent", { parentId: card.id, radius: 3, enter: "none" }),
           circle(28, (h - 56) / 2, 56, "$accent", { parentId: card.id, opacity: 0.16, enter: "none" }),
           symbol(sym(i), 42, (h - 28) / 2, 28, { parentId: card.id, enter: "none" }),
@@ -483,23 +483,27 @@
       heading(g.flow, 900);
       const n = clamp(a.items.length, 3, 4), w = 260, gap = (1440 - n * w) / (n - 1), ids = [];
       for (let i = 0; i < n; i++) {
-        const x = 80 + i * (w + gap), node = group(x, 600, w, 150, { name: `Node ${item(i)}`, start: 0.5 + i * 0.45, enter: "scale" });
+        const x = 80 + i * (w + gap), node = F.spring(group(x, 600, w, 150, { name: `Node ${item(i)}`, start: 0.5 + i * 0.45, enter: "fade", enterDuration: 0.3 }),
+          { property: "scale", from: 0.4, to: 1, t0: 0.5 + i * 0.45, d, fps: 30, k: 170, c: 10 });
+        if (i) finish.push(...F.burst({ x: x + w / 2, y: 640, t0: 0.5 + i * 0.45, d, fps: 30, count: 10, shape: "spark", size: [4, 7], speed: [200, 480], angle: [-170, -10],
+          gravity: 900, life: 1.1, glowBlur: 10, colors: ["#ffffff", spectrum[i % spectrum.length]], seed: seed + 10 + i, prefix: `node-spark-${index + 1}-${i}` }));
         const label = fit(item(i), w - 40, 24, 2);
         ids.push(node.id);
         content.push(node,
-          rect(0, 0, w, 150, "$surface", { parentId: node.id, stroke: "$line", strokeWidth: 1, enter: "none", radius: 22, shadowBlur: 20, shadowY: 8, shadowColor: "#00000040" }),
+          rect(0, 0, w, 150, "$surface", { parentId: node.id, stroke: light ? "$line" : "$accent", strokeWidth: 1.5, enter: "none", radius: 22, ...(light ? { shadowBlur: 20, shadowY: 8, shadowColor: "#00000040" } : { shadowBlur: 18, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) }),
           circle(w / 2 - 26, 16, 52, "$accent", { parentId: node.id, opacity: 0.18, enter: "none" }),
           symbol(sym(i), w / 2 - 14, 28, 28, { parentId: node.id, enter: "none" }),
           text(label.text, 20, 82, label.size, { parentId: node.id, width: w - 40, align: "center", fontWeight: 700, enter: "none" }));
       }
       for (let i = 0; i < n - 1; i++)
         content.push({ id: b.id("link"), type: "line", name: "Connector", from: ids[i], to: ids[i + 1], fromAnchor: "right", toAnchor: "left",
-          curve: "bezier", arrow: true, particles: 3, stroke: "$accent", strokeWidth: 3, enter: "draw", start: 0.9 + i * 0.45, enterDuration: 0.6 });
+          curve: "bezier", arrow: true, particles: 5, stroke: "$accent", strokeWidth: 3, enter: "draw", start: 0.9 + i * 0.45, enterDuration: 0.6,
+          ...(light ? {} : { shadowBlur: 12, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) });
       slots.push({ layer: "front", box: { x: 560, y: 270, width: 480, height: 300 }, motion: "float", start: 0.3, words: `${BEAT_WORDS.flow} ${a.items.join(" ")}` });
       slots.push({ layer: "back", box: { x: 1150, y: 120, width: 330, height: 250 }, opacity: 0.16, words: g.illus });
     } else if (beat === "hero3d") {
       const t = fit(g.hero, 600, 60, 3);
-      content.push(text(t.text, 70, 112, t.size, { name: "Heading", fontWeight: 700, width: 620, height: t.height, shadowBlur: 18, shadowY: 6, shadowColor: "#00000055" }));
+      content.push(text(t.text, 70, 112, t.size, { name: "Heading", fontWeight: 700, width: 620, height: t.height, ...glowText }));
       const cap = fit(g.heroCaption, 560, 24, 4, false);
       content.push(text(cap.text, 74, 112 + t.height + 22, cap.size, { name: "Caption", fill: "$muted", width: 580, height: cap.height, enter: "fade", start: 0.5 }));
       const f = a.features, spec = g.model.map((o) => ({ ...o }));
@@ -532,9 +536,10 @@
       nums.forEach((n, i) => {
         const x = 80 + i * step, label = fit(n.label, cw - 40, 22, 2, false);
         const digits = `${n.prefix}${n.value.toFixed(n.decimals)}${n.suffix}`.length, fs = Math.min(70, Math.floor((cw - 44) / (digits * 0.62)));
-        content.push(rect(x, 330, cw, 250, "$surface", { name: "Stat card", stroke: "$line", strokeWidth: 1, start: 0.4 + i * 0.3, enter: "rise", shadowBlur: 22, shadowY: 10, shadowColor: "#00000040" }),
+        content.push(rect(x, 330, cw, 250, "$surface", { name: "Stat card", stroke: light ? "$line" : "$accent", strokeWidth: 1.5, start: 0.4 + i * 0.3, enter: "rise",
+          ...(light ? { shadowBlur: 22, shadowY: 10, shadowColor: "#00000040" } : { shadowBlur: 18, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) }),
           { id: b.id("counter"), type: "counter", name: `Counter ${n.label}`, x: x + 24, y: 360, width: cw - 40, height: 100, valueFrom: 0, valueTo: n.value,
-            decimals: n.decimals, prefix: n.prefix, suffix: n.suffix, fontSize: fs, fontWeight: 800, fill: "$accent",
+            decimals: n.decimals, prefix: n.prefix, suffix: n.suffix, fontSize: fs, fontWeight: 800, fill: "$accent", ...(light ? {} : { shadowBlur: 22, shadowX: 0, shadowY: 0, shadowColor: "$accent" }),
             start: 0.5 + i * 0.3, enter: "fade", tracks: [track("progress", [[0.5 + i * 0.3, 0], [2.6 + i * 0.3, 1]], "easeOut")] },
           rect(x + 24, 470, 60, 4, "$secondary", { radius: 2, start: 0.8 + i * 0.3 }),
           text(label.text, x + 24, 490, label.size, { width: cw - 40, fill: "$muted", height: label.height, start: 0.9 + i * 0.3, enter: "fade" }));
@@ -543,6 +548,8 @@
         content.push({ id: b.id("chart"), type: "chart", name: "Comparison", x: 80, y: 610, width: 860, height: 150, values: nums.map((n) => n.value),
           labels: nums.map((n) => n.label.slice(0, 20)), fontSize: 16, fill: "$accent", start: 1.4, enter: "fade",
           tracks: [track("progress", [[1.4, 0], [3.2, 1]], "easeOut")] });
+      if (nums.length) finish.push(...F.burst({ x: 80 + ((nums.length - 1) * step + cw) / 2, y: 330, t0: Math.min(d - 0.5, 2.6 + (nums.length - 1) * 0.3), d, fps: 30, count: 36, colors: spectrum,
+        speed: [450, 950], angle: [-160, -20], gravity: 1600, floorY: 790, restitution: 0.38, seed: seed + 20, prefix: `stat-confetti-${index + 1}` }));
       slots.push({ layer: "front", box: { x: 1000, y: 240, width: 520, height: 510 }, motion: "float", start: 0.4, words: `${BEAT_WORDS.stats} ${nums.map((n) => n.label).join(" ")}` });
     } else if (beat === "steps") {
       const after = heading(g.steps, 900);
@@ -551,8 +558,9 @@
         tracks: [track("height", [[0.3, 0], [0.3 + n * 0.5, (n - 1) * row]], "linear")] }));
       for (let i = 0; i < n; i++) {
         const y = y0 + i * row, at = 0.4 + i * 0.5, label = fit(item(i), 520, 28, 1);
-        content.push(circle(80, y, 52, "$accent", { name: `Step ${i + 1}`, start: at, shadowBlur: 16, shadowY: 6, shadowColor: "#00000050" }),
-          text(String(i + 1), 80, y + 12, 22, { width: 52, align: "center", fill: "$background", fontWeight: 800, start: at, enter: "fade" }),
+        content.push(...F.drops({ items: [circle(80, y, 52, "$accent", { name: `Step ${i + 1}`, start: at, ...(light ? { shadowBlur: 16, shadowY: 6, shadowColor: "#00000050" } : { shadowBlur: 18, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) })],
+            floorY: y + 52, t0: at, d, fps: 30, gravity: 2600, restitution: 0.45, height: 220, spin: 0, seed: seed + 30 + i }),
+          text(String(i + 1), 80, y + 12, 22, { width: 52, align: "center", fill: "$background", fontWeight: 800, start: at + 0.45, enter: "fade" }),
           text(label.text, 156, y + 10, label.size, { width: 540, fontWeight: 700, start: at + 0.1, enter: "slide" }),
           symbol("circle-check", 700, y + 12, 28, { name: "Done", fill: "$secondary", start: at + 1.2 }));
       }
@@ -570,17 +578,20 @@
         content.push(symbol(s, x, y0, 34, { name: "Reaction", enter: "none", fill: i % 2 ? "$secondary" : "$accent", start: 1 + i * 0.5,
           tracks: [track("y", [[1 + i * 0.5, y0], [Math.min(d, 3 + i * 0.5), y0 - 380]], "easeOut"), track("opacity", [[1 + i * 0.5, 1], [Math.min(d, 3 + i * 0.5), 0]], "easeIn")] }));
       });
+      finish.push(...F.sparkles({ d, count: 8, box: { x: 80, y: 280, width: 780, height: 420 }, colors: ["#ffffff", ...spectrum], seed: seed + 50, prefix: `quote-spark-${index + 1}`, start: 0.8 }));
       slots.push({ layer: "front", box: { x: 900, y: 230, width: 620, height: 520 }, motion: "sway", start: 0.4, words: `${BEAT_WORDS.quote} ${g.illus}` });
     } else {
       const cta = fit(g.cta, 1200, 92, 2, true, 48);
-      content.push(text(cta.text, 200, 140, cta.size, { name: "Call to action", width: 1200, height: cta.height, align: "center", fontWeight: 800, enterDuration: 1,
-        shadowBlur: 26, shadowY: 10, shadowColor: "#00000066" }));
+      content.push(text(cta.text, 200, 140, cta.size, { name: "Call to action", width: 1200, height: cta.height, align: "center", fontWeight: 800, enterDuration: 1, ...glowText }));
       const sub = fit(g.ctaSub(a.title), 1000, 28, 1, false, 20), subY = 140 + cta.height + 18;
       content.push(text(sub.text, 300, subY, sub.size, { name: "Sign-off", width: 1000, align: "center", fill: "$muted", start: 0.6, enter: "fade" }));
       const bw = Math.max(220, Math.round(g.button.length * 22 * 0.56 + 80)), by = subY + sub.height + 26;
       const button = group(800 - bw / 2, by, bw, 60, { name: "Button", start: 1.1, enter: "scale",
         tracks: [track("scale", [[1.8, 1], [2.4, 1.06], [3, 1]])] });
-      content.push(button, rect(0, 0, bw, 60, "$accent", { parentId: button.id, radius: 30, enter: "none", shadowBlur: 24, shadowY: 8, shadowColor: "#00000055" }),
+      finish.push(...F.shockwave({ x: 800, y: by + 30, t0: 1.1, d, size: 640, color: "$accent", prefix: `cta-ring-${index + 1}` }),
+        ...F.burst({ x: 140, y: 790, t0: 1.3, d, fps: 30, count: 30, colors: spectrum, speed: [900, 1350], angle: [-82, -50], gravity: 1500, floorY: 792, restitution: 0.35, seed: seed + 40, prefix: `cannon-l-${index + 1}` }),
+        ...F.burst({ x: 1460, y: 790, t0: 1.45, d, fps: 30, count: 30, colors: spectrum, speed: [900, 1350], angle: [-130, -98], gravity: 1500, floorY: 792, restitution: 0.35, seed: seed + 41, prefix: `cannon-r-${index + 1}` }));
+      content.push(button, rect(0, 0, bw, 60, "$accent", { parentId: button.id, radius: 30, enter: "none", ...(light ? { shadowBlur: 24, shadowY: 8, shadowColor: "#00000055" } : { shadowBlur: 28, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) }),
         text(g.button, 0, 17, 22, { parentId: button.id, width: bw, align: "center", fill: "$background", fontWeight: 800, enter: "none" }));
       const top = by + 60 + 26;
       slots.push({ layer: "front", box: { x: 560, y: top, width: 480, height: 770 - top }, motion: "float", start: 0.8, words: `${BEAT_WORDS.closing} ${a.title}` });
@@ -594,7 +605,7 @@
       text((index === 0 ? g.eyebrow : chapter).toUpperCase(), 122, 41, 17, { name: "Chapter", fill: "$accent", fontWeight: 700, width: 900, enter: "fade" }),
       text(`${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`, 1450, 43, 17, { name: "Counter", fill: "$muted", width: 80, fontFamily: "mono", align: "right", enter: "fade" }),
       rect(74, 800, 1452, 1, "$line", { name: "Timeline rule", radius: 0, opacity: 0.7 }),
-      rect(74, 799, 0, 3, "$accent", { name: "Progress", radius: 0, enter: "none", tracks: [track("width", [[0, 0], [d, 1452]], "linear")] }),
+      rect(74, 799, 0, 3, "$accent", { name: "Progress", radius: 0, enter: "none", tracks: [track("width", [[0, 0], [d, 1452]], "linear")], ...(light ? {} : { shadowBlur: 12, shadowX: 0, shadowY: 0, shadowColor: "$accent" }) }),
       rect(0, 0, W, H, "$accent", { name: "Transition wipe", radius: 0, enter: "none", end: Math.min(d, 0.6), exitDuration: 0,
         tracks: [track("x", [[0, 0], [0.55, W]], "easeIn")] }),
     ];
@@ -602,7 +613,7 @@
     return {
       scene: { id: `scene-${index + 1}`, name: `${String(index + 1).padStart(2, "0")} ${CHAPTERS[beat] || beat}`, duration: d,
         background: { type: "radial", color: "$background", color2: "$surface", grid: g.atmosphere === "grid", gridSize: 48, gridOpacity: 0.05 },
-        layers: [...atmosphere, ...content, ...rails] },
+        layers: [...atmosphere, ...content, ...finish, ...rails] },
       backIndex: atmosphere.length,
       slots,
     };
@@ -711,7 +722,7 @@
     const { analysis: a, plan } = build(brief, opts), g = GENRES[a.genre];
     const lines = [
       `Genre: ${a.genreLabel}. Working title: "${a.title}". Total ${a.duration}s in ${a.beats.length} scenes of ${a.sceneDuration}s, 1600x900 at 30 fps.`,
-      `Art direction: ${a.themeName} theme${a.colours.length ? ` with ${a.colours.join(" and ")} accents` : ""}; layered depth (background light orbs and particles${g.atmosphere === "steam" ? ", rising steam" : g.atmosphere === "mist" ? ", drifting mist" : ""}; midground illustrations with float and ground shadows; foreground type with soft drop shadows); one accent transition wipe between scenes.`,
+      `Art direction: ${a.themeName} theme${a.colours.length ? ` with ${a.colours.join(" and ")} accents` : ""}; layered depth (breathing aurora light, spring-wandering glow motes and light beams${g.atmosphere === "steam" ? ", rising steam" : g.atmosphere === "mist" ? ", drifting mist" : ""}; midground illustrations with float and ground shadows; foreground type with neon glow); physics finish (spring-loaded cards and nodes, bouncing step dots, spark and confetti bursts with gravity and floor bounce, shock rings); one accent transition wipe between scenes.`,
       `Key items: ${a.items.join(", ")}${a.itemsFromBrief ? "" : " (genre defaults; replace with real ones if known)"}.`,
       a.numbers.length ? `Figures supplied by the user (use exactly, never invent others): ${a.numbers.map((n) => `${n.prefix}${n.value}${n.suffix} ${n.label}`).join("; ")}.` : "No figures supplied: do not invent statistics.",
       "Beat sheet:",
