@@ -4398,6 +4398,41 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 2
+              },
+              "pad": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "energy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "style": {
+                "enum": [
+                  "chiptune",
+                  "cinematic-tech",
+                  "synthwave",
+                  "epic-trailer",
+                  "corporate-uplift",
+                  "lofi-chill",
+                  "ambient-calm",
+                  "edm-drop",
+                  "hiphop-trap",
+                  "acoustic-warm",
+                  "data-minimal"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "intro",
+                  "build",
+                  "main",
+                  "drop",
+                  "break",
+                  "outro"
+                ]
               }
             },
             "required": [
@@ -4405,6 +4440,44 @@
               "to"
             ]
           }
+        },
+        "bed": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 260
+            },
+            "gain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "offset": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 36000
+            },
+            "from": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+            },
+            "fadeIn": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "fadeOut": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "name"
+          ]
         },
         "cues": {
           "type": "array",

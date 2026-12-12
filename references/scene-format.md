@@ -165,13 +165,13 @@ A project may include an optional, data-only `soundtrack`. It is synthesised loc
 ```json
 "soundtrack": {
   "version": 1, "seed": 1212, "volume": 1, "fadeOut": 0.08,
-  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120 }],
+  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120, "style": "synthwave", "role": "drop" }],
   "cues":  [{ "time": 0.8, "sound": "jump" }, { "time": 3.5, "sound": "explosion", "pan": 0 }],
   "duck":  [{ "time": 3.5, "depth": 0.5, "length": 0.3 }]
 }
 ```
 
-All times are **absolute video seconds** across the storyboard, not scene-relative. The scenes set the soundtrack's length, so a project soundtrack has no `duration`, and cues after the end are simply not heard. Field ranges, the music grammar and the sound list are in [EXPORT.md](../docs/EXPORT.md#soundtracks-music-and-sound-effects). Sounds: `whoosh`, `whooshUp`, `powerOn`, `gameStart`, `pop`, `click`, `jump`, `land`, `coin`, `bonk`, `failNotes`, `fall`, `glitch`, `explosion`, `tick`, `logoHit`, `chime`, `hum`, `arpRiser`, `drumFill`, `kick`, `snare`, `hat`.
+All times are **absolute video seconds** across the storyboard, not scene-relative. The scenes set the soundtrack's length, so a project soundtrack has no `duration`, and cues after the end are simply not heard. Music sections take an optional `style` (`chiptune` when omitted, or `cinematic-tech`, `synthwave`, `epic-trailer`, `corporate-uplift`, `lofi-chill`, `ambient-calm`, `edm-drop`, `hiphop-trap`, `acoustic-warm`, `data-minimal`), a `role` (`intro`, `build`, `main`, `drop`, `break`, `outro`), `energy` 0–1 and `pad` 0–2. An optional `bed` names the user's own music file (plain file name; its audio is supplied at render or in the studio, never embedded). `src/music.js` (`MotionMusic.suggest`, `arrange`) and `node scripts/music.cjs` choose and arrange music for a clip. Field ranges, the music grammar and the sound list are in [EXPORT.md](../docs/EXPORT.md#soundtracks-music-and-sound-effects). Sounds: `whoosh`, `whooshUp`, `powerOn`, `gameStart`, `pop`, `click`, `jump`, `land`, `coin`, `bonk`, `failNotes`, `fall`, `glitch`, `explosion`, `tick`, `logoHit`, `chime`, `hum`, `arpRiser`, `drumFill`, `kick`, `snare`, `hat`.
 
 Motion specs (`{"spec": 1, ...}`, see [COMPOSER.md](../agent/motion-forge/COMPOSER.md)) compile to projects whose soundtrack the components fill in automatically.
 

@@ -12,7 +12,7 @@ const PRESETS = [
 ];
 const OPTIONS = new Set([
   "project", "out", "scene", "fps", "width", "height", "browser",
-  "format", "ffmpeg", "crf", "preset", "audio", "workers", "gpu",
+  "format", "ffmpeg", "crf", "preset", "audio", "workers", "gpu", "music-dir",
 ]);
 // Hardware WebGL for headless Chromium (the default headless shell renders WebGL on the CPU).
 // Chromium falls back to software rendering by itself when no usable GPU exists.
@@ -33,7 +33,7 @@ function args(argv = process.argv.slice(2)) {
     result[name] = argv[i + 1];
   }
   if (!result.project || !result.out)
-    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium] [--audio soundtrack.wav|none] [--workers 1-16] [--gpu on|off]");
+    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium] [--audio soundtrack.wav|none] [--music-dir folder] [--workers 1-16] [--gpu on|off]");
   return result;
 }
 
@@ -163,9 +163,17 @@ async function main(argv = process.argv.slice(2)) {
       fs.chmodSync(privateDir, 0o700);
       framesDir = privateDir;
       // A project soundtrack is synthesised and muxed automatically unless --audio was given.
+      // A soundtrack `bed` (the user's music file) is looked up in --music-dir, next to the project, then assets/music-local.
       if (a.audio === undefined && project.soundtrack) {
+        const S = require("../src/soundtrack.js"), io = require("./audio-io.cjs");
+        let bed = null;
+        if (project.soundtrack.bed) {
+          const file = io.findBed(project.soundtrack.bed.name, [a["music-dir"], path.dirname(path.resolve(a.project)), io.DEFAULT_LIBRARY]);
+          if (!file) throw new Error(`Music bed "${project.soundtrack.bed.name}" not found. Put it next to the project or pass --music-dir.`);
+          bed = io.decodeAudio(a.ffmpeg || "ffmpeg", file, { sampleRate: project.soundtrack.sampleRate || 48000 });
+        }
         config.audio = path.join(privateDir, "soundtrack.wav");
-        fs.writeFileSync(config.audio, require("../src/soundtrack.js").toWav(require("../src/soundtrack.js").synthesize(project)), { flag: "wx" });
+        fs.writeFileSync(config.audio, S.toWav(S.synthesize(project, { bed })), { flag: "wx" });
       }
       if (config.audio) {
         const first = project.scenes.indexOf(scenes[0]);

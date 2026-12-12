@@ -11,10 +11,12 @@ author engine layers directly, or add them to a spec through a scene's `layers`.
 ## Workflow (any LLM)
 
 1. Ask the user to choose a format and a palette from options (`node scripts/compose.cjs --options` lists them).
-2. Copy the nearest starter: [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json)
-   or [level-up](../../examples/specs/level-up.spec.json). Change the copy, times and components; keep colours as `$tokens`.
-3. `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills` writes the opening and final frames in one
-   small PNG. Get the user's approval and iterate on stills only.
+2. Copy the nearest starter: [product-film](../../examples/specs/product-film.spec.json) (60 s laptop) or [product-film-30](../../examples/specs/product-film-30.spec.json) (30 s phone) for product presentations,
+   [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json)
+   or [level-up](../../examples/specs/level-up.spec.json) for short clips. Change the copy, times and components; keep colours as `$tokens`.
+   Choose music with `node scripts/music.cjs suggest|apply` (it fits the arrangement to your scenes).
+3. `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills` writes approval frames in one small PNG
+   (opening + final, or one per scene for clips over 15 s). Get the user's approval and iterate on stills only.
 4. Same command with `--video`: one MP4 with the synthesised soundtrack (GPU, parallel workers), checked once at the end.
 5. Chat-only models: paste the spec into the studio's **AI workspace → Validate/Apply**. The studio compiles it,
    previews it with sound and records it.
@@ -28,8 +30,8 @@ Quality bar: a hook in the first 0.5 s (camera push or burst), one clear story b
 
 ```text
 MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
-{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: "royal-blue"|"arcade-pink"|"midnight-neon"|"sunset-warm"|"fresh-mint"|"mono-luxe" | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
- theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,bpm?,transpose?,drums?,lead?,bass?}] (absolute s; "to" is a hard cut),
+{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: "royal-blue"|"arcade-pink"|"midnight-neon"|"sunset-warm"|"fresh-mint"|"mono-luxe"|"material-dark"|"material-light" | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
+ theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,style?:chiptune|cinematic-tech|synthwave|epic-trailer|corporate-uplift|lofi-chill|ambient-calm|edm-drop|hiphop-trap|acoustic-warm|data-minimal,role?:intro|build|main|drop|break|outro,bpm?,energy?:0-1,transpose?,drums?,lead?,bass?,pad?}] (absolute s; "to" is a hard cut; no style = 8-bit chiptune; easiest: node scripts/music.cjs apply spec.json --style auto --write picks, arranges and fits it to the scenes), bed?:{name,gain?,offset?,fadeIn?,fadeOut?} (user music file next to the spec instead of music),
  sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), duck?:[{time,depth,length}] (extra music dips), autoSound?:true, volume?:0-1,
  scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
    camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
@@ -45,7 +47,7 @@ COMPONENTS (* required)
   params: id="boom", at=0, source=null, center=null, region=null, fragments=34, sparks=22, cubes=28, rings=["#18e0ff","#ffe81a","#8a3bff"], colors=null, screenFlash=true
 - blockTitle: Exact chunky pixel-block title (A-Z 0-9 ! ? - . & ', ≤24 chars, auto 1-3 lines) with dark outline, 2-step extrusion, neon glow pulse, slam ring, sparkles and rising bits. from:'explosion' blocks scatter from the latest explosion then assemble left→right at `at`; from:'edges' they fly in from off-frame. Emits whooshUp, arpRiser, drumFill, a panned tick per block, logoHit, chimes, hum.
   params: id="title", text*=null, at=0.95, from="explosion", center=null, maxCell=30, maxWidth=null, maxHeight=null, palettes=[["#8a3bff","#18e0ff","#ff3ff0","#ffe81a"],["#18e0ff","#ffe81a","#ff3ff0","#8a3bff"],["#ff3ff0","#ffe81a","#18e0ff","#8a3bff"]], outline="#1b0336", extrude=["#4d1590","#2a0650"], glow="#18e0ff", finale=true
-- textTitle: Bold system-font title (any text, \n for lines) centred on `center` with dark outline, extrusion and glow; entrance slam|rise|pop at `at`; optional `end` with an `exit` fade. Emits logoHit (slam/pop) or whoosh (rise).
+- textTitle: Bold system-font title (any text, \n for lines) centred on `center` with dark outline, extrusion and glow; entrance slam|rise|pop at `at`; optional `end` with an `exit` fade. glow/outline/extrude "none" gives clean flat type (extrude "#00000059" = soft drop shadow). Emits logoHit (slam/pop) or whoosh (rise).
   params: id="text", text*=null, at=0.3, end=null, exit=0.3, center=null, fontSize=150, weight=900, color="#ffffff", outline="#1b0336", extrude="#2a0650", glow="#18e0ff", entrance="slam", font="sans"
 - sparkles: Twinkling 4-point stars inside `area` [x,y,w,h] (design px) from `at`, with chime cues.
   params: id="sparkles", area*=null, at=0, count=10, colors=["#ffffff","#ffe81a"], size=30, spread=1.2
@@ -53,6 +55,16 @@ COMPONENTS (* required)
   params: id="flash", at=0, dur=0.3, color="#ffffff", opacity=0.8
 - mist: Soft drifting gas mist behind everything (full stage, WebGL).
   params: id="mist", color="$muted", opacity=0.3, intensity=0.18, speed=0.3, seed=4
+- device3D: Original procedural 3D product behind the camera rig: kind laptop (lid opening on a damped spring, screen power-on, RGB keyboard sweep, rear vents with optional gas exhaust) or phone (upright, camera bump, buttons). center [x,y] = stage px where the device sits; size scales the 3D viewport (bigger = larger device). distance/azimuth/elevation are numbers or keys [[t,v,ease?],...] (camera orbits the device; azimuth 0 = front, 90 = right side, 180 = back). shakeAt jitters the camera on a hit. Parts for specCard/leaderLabels: laptop screen, lid, keyboard, trackpad, hinge, vents, ports, front, base; phone screen, camera, island, buttons, frame, port, back. Emits click+hum (lid), powerOn (screen), arpRiser (RGB).
+  params: id="hero", kind="laptop", center=null, size=1.3, lid="open", openAt=0.5, screenOn=true, rgbAt=null, exhaust=false, shakeAt=null, distance=8, azimuth=25, elevation=14, fov=40, light=3.5, mirror=true, body="#14161f", screen="$accent", screenTop="$highlight", screenLow="$glow", trim="$muted", keys=["$highlight","$accent","$accent","$glow","$glow"]
+- specCard: Glass feature card (Material icon + one line of text) that slides in at `at` from left|right|bottom and holds until `end` (fade). Optional connector + pulsing dot to the device: device (device3D/scene3d id) with part or point:[x,y,z], or target:[x,y] stage px. x/y/width default to a left card (landscape) or a full-width card near the bottom (portrait). Stage px. Emits a tick when the line lands.
+  params: id="card", text*=null, icon=null, at=0.2, end=null, x=null, y=null, width=null, from=null, device=null, part=null, point=null, target=null, fontSize=42, fill="$surface", border="$glow", textColor="$text", iconColor="$glow"
+- leaderLabels: Callout labels pointing at parts of a 3D product (exploded views, anatomy, feature tours). items: [{text, part | point:[x,y,z] | target:[x,y] stage px, side?: L|R, t?}] with device = device3D/scene3d id. Landscape: two side columns with leader lines, rows follow their anchors; portrait (mode auto): numbered markers on the parts plus a numbered legend below. Labels appear from `at`, `stagger` apart; hold the camera still while they show. Emits a tick per label.
+  params: id="labels", device=null, items*=null, at=1, stagger=0.22, end=null, mode="auto", fontSize=30, color="$text", line="$glow", fill="$surface", legendY=null
+- barCompare: Animated horizontal bar comparison WITHOUT invented numbers: rows [{label, values:[...]}] (one value per series), series [{label, color}], and a required `note` shown above the bars (e.g. "Illustrative – not measured data. Higher is better." or a real source). Bars grow from zero from `at`, rows `stagger` apart; legend below. area [x,y,w,h] stage px (defaults fill the frame under a title). Emits ticks per row and a chime.
+  params: id="bars", rows*=null, series=[{"label":"Before","color":"$muted"},{"label":"After","color":"$glow"}], note*=null, at=0.8, stagger=0.35, area=null, max=null, fontSize=38, labelColor="$text", noteColor="$highlight"
+- ctaFinale: End card: brand slams in at `at`, then tagline and call to action rise, with sparkles around the brand. Clean flat type by default (flat:false = outline + glow). Positions default to brand/tagline in the top third and the CTA at the bottom (leave the middle for a device3D); override with brandAt/taglineAt/ctaAt [x,y] design px. Keep a still hold of 1.5 s after the last entrance.
+  params: id="end", brand*=null, tagline=null, cta=null, at=0.4, flat=true, brandSize=null, color="$text", accent="$glow", brandAt=null, taglineAt=null, ctaAt=null, sparkles=true
 - productJar: Original 3D cosmetic jar behind the camera rig: glass body, coloured fill, threaded neck and a rigid cap assembly (lid + metal lip + top inset, hinged on its back edge) on a mirror floor, slow spin, camera push-in + orbit. openAt pops the cap open with real physics (impulse, hinge spin, damped-spring settle to a hover) plus a warm glow and pop/chime sounds; open:true starts with the cap hovering. area [x,y,w,h] is a STAGE-px viewport.
   params: id="jar", area=null, body="#f2f8ff", fill="$highlight", lid="$accent", rim="$muted", glow="$highlight", thread="#dfe8f5", openAt=null, open=false, distance=[7,5.6], orbit=[-35,20], elevation=[20,10], mirror=true, spin=0.25
 PHYSICS LAYER (scene3d objects in raw layers/backLayers): add "physics" to an object and the composer simulates it at build time and bakes keyframe tracks (deterministic):

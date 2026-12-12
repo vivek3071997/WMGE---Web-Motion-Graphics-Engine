@@ -926,6 +926,83 @@ dialog::backdrop {
   color: var(--accent);
   font-weight: 600;
 }
+.music-heading {
+  margin-top: 16px;
+}
+.music-heading span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.music-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.music-card {
+  background: #141a26;
+  border: 1px solid #323c52;
+  border-radius: 10px;
+  padding: 11px 12px 4px;
+  font-size: 12px;
+  color: #c4cce0;
+}
+.music-card:first-child {
+  border-color: var(--accent);
+}
+.music-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.music-card-head strong {
+  flex: 1;
+  color: #eef2fb;
+  font-size: 13px;
+}
+.music-card-head em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 22px;
+  text-align: right;
+}
+.music-score {
+  width: 60px;
+  height: 5px;
+  border-radius: 3px;
+  background: #2a3346;
+  overflow: hidden;
+}
+.music-score i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.music-card p {
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.music-card ul {
+  margin: 4px 0 6px;
+  padding-left: 16px;
+  line-height: 1.45;
+}
+.music-card .micro {
+  color: var(--muted);
+}
+.music-card .button-row {
+  margin: 8px 0;
+  gap: 6px;
+}
+.music-card .button-row button {
+  font-size: 11px;
+  padding: 4px 10px;
+}
+.music-card button.playing {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .inline-check {
   display: inline-flex;
   align-items: center;

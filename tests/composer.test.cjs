@@ -103,6 +103,30 @@ test("productJar and mist render behind the camera rig, and the lid opening is h
   assert.ok(project.soundtrack.cues.some((c) => c.sound === "pop" && Math.abs(c.time - 1.05) < 1e-9));
 });
 
+test("product components: devices expose parts, cards and labels point at them, bars need an honesty note", () => {
+  const base = (components, format = "16:9") => C.compose({ spec: 1, format, palette: "material-dark", "@9:16": { design: [1080, 1920] }, scenes: [{ id: "s", duration: 6, components }] }, { format }).project;
+  const dev = { use: "device3D", id: "hero", lid: "opening", openAt: 0.5, screenOn: 1.2, rgbAt: 1.5, center: [1200, 560] };
+  const p = base([dev, { use: "specCard", id: "c", icon: "memory", text: "Processor", at: 2, end: 5, device: "hero", part: "keyboard" },
+    { use: "textTitle", id: "t", text: "Flat", glow: "none", outline: "none" }]);
+  const layers = p.scenes[0].layers, view = layers.find((l) => l.id === "hero"), dot = layers.find((l) => l.id === "c-dot");
+  assert.equal(view.type, "scene3d");
+  assert.ok(view.objects.find((o) => o.id === "lid").tracks?.length, "lid spring is baked into keyframes");
+  assert.ok(dot.x > view.x && dot.x < view.x + view.width && dot.y > view.y && dot.y < view.y + view.height, "connector lands inside the device view");
+  assert.equal(layers.find((l) => l.id === "c-ln").from, "c-g");
+  assert.equal(layers.find((l) => l.id === "t-glow").shadowColor, "#00000000");
+  for (const s of ["click", "hum", "powerOn", "arpRiser", "tick"]) assert.ok(p.soundtrack.cues.some((c) => c.sound === s), s);
+  assert.throws(() => base([dev, { use: "specCard", text: "x", device: "hero", part: "gpu" }]), /unknown part "gpu".*keyboard/);
+  assert.throws(() => base([{ use: "specCard", text: "x", device: "nope", part: "screen" }]), /must be a device3D/);
+  assert.throws(() => base([{ use: "barCompare", rows: [{ label: "A", values: [1, 2] }] }]), /requires "note"/);
+  const items = [{ text: "Display", part: "screen" }, { text: "Keys", part: "keyboard" }, { text: "Ports", part: "ports" }];
+  const wide = base([{ ...dev, lid: "open" }, { use: "leaderLabels", device: "hero", items }]).scenes[0].layers;
+  assert.ok(wide.some((l) => l.id === "labels-l0" && l.type === "line"), "landscape: leader lines");
+  const tall = base([{ ...dev, lid: "open", center: [540, 800] }, { use: "leaderLabels", device: "hero", items }], "9:16").scenes[0].layers;
+  assert.ok(tall.some((l) => l.id === "labels-n0") && !tall.some((l) => l.id === "labels-l0"), "portrait: numbered markers");
+  const phone = base([{ use: "device3D", kind: "phone" }, { use: "ctaFinale", brand: "PIXEL ONE", tagline: "Hi", cta: "Soon" }], "9:16");
+  assert.ok(phone.scenes[0].layers.some((l) => l.id === "end-brand-t") && phone.soundtrack.cues.some((c) => c.sound === "logoHit"));
+});
+
 test("COMPOSER.md is generated from the current component registry", () => {
   const doc = fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8");
   assert.equal(doc, composerDoc(), "run node scripts/compose.cjs --docs");

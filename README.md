@@ -25,8 +25,9 @@ Open **`index.html`** in a current Chrome or Edge browser. No installation, acco
 - Timed entrances, exit fades, numeric and colour keyframes, 6 easing modes, looping tracks, moving data particles and connectors that follow animated nodes.
 - A storyboard, layer inspector, drag positioning, keyboard nudging, undo/redo, timeline seeking and safe-area overlay.
 - Portable JSON, vector SVG for 2D scenes, composited PNG, browser MP4/WebM when supported, and deterministic up-to-4K MP4/WebM through local FFmpeg.
-- **Motion composer:** describe a clip as a ~1–2 KB **motion spec** of high-level components (camera, burst background, device, platformer, explosion, block or text title, sparkles, flash). It compiles into a full project with synced sound, in any aspect from one file: `node scripts/compose.cjs spec.json --format all --preview --video`. Any LLM can write specs ([COMPOSER.md](agent/motion-forge/COMPOSER.md)), and the studio's AI workspace accepts them directly.
-- **Sound:** projects can carry a data-only `soundtrack` of 8-bit music and 23 synced sound effects. A dependency-free synthesiser builds it, the studio previews it (**♪ Sound**), browser recording includes it, and the CLI muxes it automatically. You can also mux your own file with `--audio`.
+- **Motion composer:** describe a clip as a ~1–2 KB **motion spec** of high-level components (camera, burst background, device, platformer, explosion, block or text title, sparkles, flash). Product films add `device3D` (procedural laptop or phone), `specCard`, `leaderLabels`, `barCompare` and `ctaFinale`; start from the 60 s [product-film](examples/specs/product-film.spec.json) or 30 s [product-film-30](examples/specs/product-film-30.spec.json) starters. A spec compiles into a full project with synced sound, in any aspect from one file: `node scripts/compose.cjs spec.json --format all --preview --video`. Any LLM can write specs ([COMPOSER.md](agent/motion-forge/COMPOSER.md)), and the studio's AI workspace accepts them directly.
+- **Sound:** projects can carry a data-only `soundtrack` of arranged music and 23 synced sound effects. A dependency-free synthesiser builds it, the studio previews it (**♪ Sound**), browser recording includes it, and the CLI muxes it automatically. You can also mux your own file with `--audio`.
+- **Music creator:** **♫ Music** in the studio, or `npm run music -- suggest clip.spec.json`, analyses a clip (genre words, pacing, big hits, palette and scene energy). It ranks 11 synthesised, royalty-free styles (cinematic tech, synthwave, epic trailer, corporate, lo-fi, ambient, EDM, trap, acoustic, minimal data and chiptune) with reasons. It then arranges the one you pick to your scenes: intro, build, drop, outro and hard stops on hits, with the bpm fitted to your cuts. It can also rank your own licensed tracks and line their drop up with your biggest moment. See [the music creator](docs/EXPORT.md#music-creator-suggestions-that-fit-the-clip).
 - A model-independent authoring agent: guidelines, schema, examples, prompts, asset embedding and validation tools. Use your preferred LLM; no model service is included or contacted.
 
 ## Five-minute start
@@ -125,13 +126,13 @@ Rendering advances to exact timestamps independently of playback speed. See [exp
 
 | Folder / file | Purpose |
 | --- | --- |
-| `index.html`, `src/` | Standalone editor, SVG engine, example scene builders, smart director (`src/director.js`), motion composer (`src/composer.js`), soundtrack synthesiser (`src/soundtrack.js`), bundled icon registry |
+| `index.html`, `src/` | Standalone editor, SVG engine, example scene builders, smart director (`src/director.js`), motion composer (`src/composer.js`), soundtrack synthesiser (`src/soundtrack.js`), music director (`src/music.js`), bundled icon registry |
 | `assets/material-icons/` | Original SVGs, pinned upstream provenance and Apache license |
 | `assets/vendor/`, `src/elements.js` | Local Three.js build, Lucide paths and original licenses; reproduce with `npm run build:vendor` |
 | `agent/motion-forge/` | Portable agent skill, system prompt and reusable creative briefs |
 | `references/` | Scene format and machine-readable JSON Schema |
 | `examples/` | Complete, editable project files; original demonstration image |
-| `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis and the game-intro generator |
+| `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis, the music creator CLI (`music.cjs`) and the game-intro generator |
 | `tests/` | Renderer, validation, browser interaction, image and export checks |
 | `docs/` | User guide, export instructions and verified capability notes |
 
@@ -139,7 +140,7 @@ Rendering advances to exact timestamps independently of playback speed. See [exp
 
 This is a **hybrid SVG/WebGL motion graphics engine**. 3D modeling means procedural primitive composition, not a full vertex/face editor or external mesh importer. Gas/water/liquid-metal animations are deterministic stylized shaders, not fluid dynamics. Glass uses Three.js physical transmission and a local procedural reflection environment; the optional mirror is one planar reflection, not recursive ray tracing. Transparent glass refracts other objects within its own 3D viewport, not an arbitrary video behind that viewport. WebGL support is required only for 3D/effect scenes.
 
-Video compositing does not mix source-video audio, and the editor has no audio mixer, full video editing timeline, After Effects import or automatic reconstruction of reference footage. A project's synthesised soundtrack makes stylised 8-bit music and effects, not recorded or realistic sound; replace it with your own file using `--audio`. Browser MP4 depends on codec support and browser recording is real-time; deterministic final MP4/WebM requires a separately installed local FFmpeg. Existing version-1 SVG projects remain compatible and usable without WebGL.
+Video compositing does not mix source-video audio, and the editor has no audio mixer, full video editing timeline, After Effects import or automatic reconstruction of reference footage. A project's synthesised soundtrack makes stylised, synthesised music and effects, not recorded instruments or realistic sound; for a recorded score, use your own licensed track as a `bed` (**♫ Music** or `--music-file`) or replace the whole soundtrack with `--audio`. Browser MP4 depends on codec support and browser recording is real-time; deterministic final MP4/WebM requires a separately installed local FFmpeg. Existing version-1 SVG projects remain compatible and usable without WebGL.
 
 Text uses system fonts and explicit line breaks. `width` is a layout/selection box, not an automatic text-wrap rule. Check exported frames on the machine used for final rendering. SVG imports intentionally exclude text, scripts, filters, styles and external references; convert a complex logo to PNG first. Only local raster data is used in project image layers, avoiding network dependencies and canvas cross-origin failures.
 

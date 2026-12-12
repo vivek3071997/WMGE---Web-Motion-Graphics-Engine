@@ -8,4 +8,6 @@ projects/
 .env.*
 # Personal unDraw downloads: local use only, never commit or redistribute (unDraw License)
 assets/undraw-local/
+# Your own licensed music for the music creator: local use only, never commit
+assets/music-local/
 motion.config.local.json

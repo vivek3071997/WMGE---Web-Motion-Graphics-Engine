@@ -1,0 +1,964 @@
+{
+ "spec": 1,
+ "name": "Product film – laptop (60 s starter)",
+ "format": "16:9",
+ "palette": "material-dark",
+ "seed": 1616,
+ "volume": 0.85,
+ "@9:16": {
+  "design": [
+   1080,
+   1920
+  ]
+ },
+ "duck": [
+  {
+   "time": 42.5,
+   "depth": 0.6,
+   "length": 0.5
+  }
+ ],
+ "sounds": [
+  {
+   "time": 0.3,
+   "sound": "whoosh",
+   "duration": 1
+  },
+  {
+   "time": 42.5,
+   "sound": "explosion"
+  },
+  {
+   "time": 42.5,
+   "sound": "kick"
+  },
+  {
+   "time": 54,
+   "sound": "whoosh",
+   "duration": 0.5
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "duration": 4,
+   "background": {
+    "type": "burst",
+    "color": "$background",
+    "rays": 14,
+    "spin": 6,
+    "confetti": 0
+   },
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "zoom": 1.15
+     },
+     {
+      "t": 1.2,
+      "zoom": 1,
+      "ease": "easeOut"
+     }
+    ]
+   },
+   "components": [
+    {
+     "use": "mist",
+     "color": "$glow",
+     "opacity": 0.18
+    },
+    {
+     "use": "device3D",
+     "lid": "closed",
+     "screenOn": false,
+     "distance": [
+      [
+       0,
+       20
+      ],
+      [
+       1.3,
+       9.4,
+       "easeOut"
+      ],
+      [
+       4,
+       8.4,
+       "linear"
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       -55
+      ],
+      [
+       4,
+       -25,
+       "easeOut"
+      ]
+     ],
+     "elevation": [
+      [
+       0,
+       4
+      ],
+      [
+       4,
+       14
+      ]
+     ],
+     "light": [
+      [
+       0,
+       0.4
+      ],
+      [
+       1.2,
+       1.6,
+       "easeOut"
+      ],
+      [
+       4,
+       2.6
+      ]
+     ],
+     "center": [
+      960,
+      600
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       1000
+      ],
+      "distance": [
+       [
+        0,
+        30
+       ],
+       [
+        1.3,
+        15,
+        "easeOut"
+       ],
+       [
+        4,
+        13.4,
+        "linear"
+       ]
+      ]
+     }
+    },
+    {
+     "use": "flash",
+     "at": 0.35,
+     "dur": 0.45,
+     "color": "$glow",
+     "opacity": 0.85
+    },
+    {
+     "use": "sparkles",
+     "area": [
+      260,
+      160,
+      1400,
+      760
+     ],
+     "at": 0.6,
+     "count": 12,
+     "colors": [
+      "$glow",
+      "$text"
+     ],
+     "size": 22,
+     "@9:16": {
+      "area": [
+       80,
+       300,
+       920,
+       1300
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "duration": 6,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$line"
+   },
+   "components": [
+    {
+     "use": "mist",
+     "color": "$accent",
+     "opacity": 0.18
+    },
+    {
+     "use": "device3D",
+     "lid": "opening",
+     "openAt": 0.5,
+     "screenOn": 1.4,
+     "rgbAt": 1.8,
+     "distance": [
+      [
+       0,
+       10.5
+      ],
+      [
+       6,
+       9.6
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       -30
+      ],
+      [
+       6,
+       28
+      ]
+     ],
+     "elevation": [
+      [
+       0,
+       16
+      ],
+      [
+       6,
+       12
+      ]
+     ],
+     "center": [
+      960,
+      600
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       1080
+      ],
+      "distance": [
+       [
+        0,
+        14.4
+       ],
+       [
+        6,
+        13
+       ]
+      ]
+     }
+    },
+    {
+     "use": "textTitle",
+     "id": "name",
+     "text": "AURORA 16",
+     "at": 2,
+     "entrance": "rise",
+     "fontSize": 104,
+     "weight": 800,
+     "color": "$text",
+     "glow": "none",
+     "outline": "none",
+     "extrude": "#00000059",
+     "center": [
+      960,
+      130
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       330
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "features",
+   "duration": 16,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$line"
+   },
+   "components": [
+    {
+     "use": "mist",
+     "color": "$accent",
+     "opacity": 0.14
+    },
+    {
+     "use": "device3D",
+     "distance": [
+      [
+       0,
+       9.6
+      ],
+      [
+       3.4,
+       9.3,
+       "linear"
+      ],
+      [
+       4,
+       7.6
+      ],
+      [
+       7.4,
+       7.3,
+       "linear"
+      ],
+      [
+       8,
+       7.2
+      ],
+      [
+       11.4,
+       6.9,
+       "linear"
+      ],
+      [
+       12,
+       8.8
+      ],
+      [
+       16,
+       8.5,
+       "linear"
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       12
+      ],
+      [
+       3.4,
+       18,
+       "linear"
+      ],
+      [
+       4,
+       140
+      ],
+      [
+       7.4,
+       146,
+       "linear"
+      ],
+      [
+       8,
+       -6
+      ],
+      [
+       11.4,
+       0,
+       "linear"
+      ],
+      [
+       12,
+       70
+      ],
+      [
+       16,
+       76,
+       "linear"
+      ]
+     ],
+     "elevation": [
+      [
+       0,
+       34
+      ],
+      [
+       3.4,
+       34,
+       "linear"
+      ],
+      [
+       4,
+       10
+      ],
+      [
+       7.4,
+       10,
+       "linear"
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       11.4,
+       8,
+       "linear"
+      ],
+      [
+       12,
+       14
+      ],
+      [
+       16,
+       14,
+       "linear"
+      ]
+     ],
+     "center": [
+      1290,
+      600
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       760
+      ],
+      "distance": [
+       [
+        0,
+        15
+       ],
+       [
+        3.4,
+        14.5,
+        "linear"
+       ],
+       [
+        4,
+        12
+       ],
+       [
+        7.4,
+        11.6,
+        "linear"
+       ],
+       [
+        8,
+        11.5
+       ],
+       [
+        11.4,
+        11,
+        "linear"
+       ],
+       [
+        12,
+        13.8
+       ],
+       [
+        16,
+        13.4,
+        "linear"
+       ]
+      ]
+     }
+    },
+    {
+     "use": "specCard",
+     "id": "c1",
+     "icon": "memory",
+     "text": "Next-gen processor",
+     "at": 0.1,
+     "end": 3.75,
+     "device": "hero",
+     "part": "keyboard"
+    },
+    {
+     "use": "specCard",
+     "id": "c2",
+     "icon": "developer_board",
+     "text": "Dedicated graphics",
+     "at": 4.1,
+     "end": 7.75,
+     "device": "hero",
+     "part": "vents"
+    },
+    {
+     "use": "specCard",
+     "id": "c3",
+     "icon": "desktop_windows",
+     "text": "16\" 240 Hz display",
+     "at": 8.1,
+     "end": 11.75,
+     "device": "hero",
+     "part": "screen"
+    },
+    {
+     "use": "specCard",
+     "id": "c4",
+     "icon": "storage",
+     "text": "32 GB memory · 1 TB SSD",
+     "at": 12.1,
+     "end": 15.75,
+     "device": "hero",
+     "part": "ports"
+    }
+   ],
+   "layers": [
+    {
+     "id": "note-f",
+     "type": "text",
+     "text": "Specifications are placeholders; replace with your product's.",
+     "x": 96,
+     "y": 1020,
+     "width": 1200,
+     "height": 30,
+     "fontSize": 20,
+     "fill": "$muted",
+     "@9:16": {
+      "x": 60,
+      "y": 1858,
+      "width": 960,
+      "fontSize": 22
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomy",
+   "duration": 12,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$line"
+   },
+   "components": [
+    {
+     "use": "device3D",
+     "distance": [
+      [
+       0,
+       10
+      ],
+      [
+       2,
+       8.6,
+       "easeOut"
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       10
+      ],
+      [
+       2,
+       32,
+       "easeOut"
+      ]
+     ],
+     "elevation": [
+      [
+       0,
+       14
+      ],
+      [
+       2,
+       22,
+       "easeOut"
+      ]
+     ],
+     "center": [
+      960,
+      600
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       700
+      ],
+      "distance": [
+       [
+        0,
+        15
+       ],
+       [
+        2,
+        13,
+        "easeOut"
+       ]
+      ]
+     }
+    },
+    {
+     "use": "textTitle",
+     "id": "anat",
+     "text": "Designed in detail",
+     "at": 0.2,
+     "entrance": "rise",
+     "fontSize": 64,
+     "weight": 800,
+     "color": "$text",
+     "glow": "none",
+     "outline": "none",
+     "extrude": "#00000059",
+     "center": [
+      960,
+      80
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       200
+      ]
+     }
+    },
+    {
+     "use": "leaderLabels",
+     "device": "hero",
+     "at": 2.4,
+     "stagger": 0.25,
+     "items": [
+      {
+       "text": "Display",
+       "part": "screen"
+      },
+      {
+       "text": "Precision hinge",
+       "part": "hinge"
+      },
+      {
+       "text": "RGB keyboard",
+       "part": "keyboard"
+      },
+      {
+       "text": "Glass trackpad",
+       "part": "trackpad"
+      },
+      {
+       "text": "Ports",
+       "part": "ports"
+      },
+      {
+       "text": "Light bar",
+       "part": "front"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cooling",
+   "duration": 6,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$surface"
+   },
+   "camera": {
+    "keys": [
+     {
+      "t": 0
+     }
+    ],
+    "shakes": [
+     {
+      "t": 4.5,
+      "dur": 0.4,
+      "amp": 14
+     }
+    ]
+   },
+   "components": [
+    {
+     "use": "mist",
+     "color": "$glow",
+     "opacity": 0.26
+    },
+    {
+     "use": "device3D",
+     "exhaust": true,
+     "shakeAt": 4.5,
+     "distance": [
+      [
+       0,
+       8.4
+      ],
+      [
+       4.5,
+       7.6,
+       "linear"
+      ],
+      [
+       4.65,
+       7.1,
+       "easeOut"
+      ],
+      [
+       6,
+       7.3
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       138
+      ],
+      [
+       6,
+       152,
+       "linear"
+      ]
+     ],
+     "elevation": 12,
+     "light": [
+      [
+       0,
+       3
+      ],
+      [
+       6,
+       4
+      ]
+     ],
+     "center": [
+      1290,
+      560
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       720
+      ],
+      "distance": [
+       [
+        0,
+        13
+       ],
+       [
+        4.5,
+        12,
+        "linear"
+       ],
+       [
+        4.65,
+        11.3,
+        "easeOut"
+       ],
+       [
+        6,
+        11.6
+       ]
+      ]
+     }
+    },
+    {
+     "use": "specCard",
+     "id": "c5",
+     "icon": "bolt",
+     "text": "Advanced dual-fan cooling",
+     "at": 0.15,
+     "end": 4.4,
+     "device": "hero",
+     "part": "vents"
+    },
+    {
+     "use": "flash",
+     "at": 4.5,
+     "dur": 0.45,
+     "color": "$text",
+     "opacity": 0.75
+    }
+   ]
+  },
+  {
+   "id": "performance",
+   "duration": 10,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$line",
+    "grid": true,
+    "gridSize": 80,
+    "gridOpacity": 0.06
+   },
+   "components": [
+    {
+     "use": "mist",
+     "color": "$accent",
+     "opacity": 0.14
+    },
+    {
+     "use": "textTitle",
+     "id": "perf",
+     "text": "Performance",
+     "at": 0.15,
+     "entrance": "slam",
+     "fontSize": 96,
+     "weight": 800,
+     "color": "$text",
+     "glow": "none",
+     "outline": "none",
+     "extrude": "#00000059",
+     "center": [
+      960,
+      110
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       260
+      ]
+     }
+    },
+    {
+     "use": "barCompare",
+     "note": "Illustrative relative performance – not measured data. Higher is better.",
+     "series": [
+      {
+       "label": "Previous generation",
+       "color": "$muted"
+      },
+      {
+       "label": "Aurora 16",
+       "color": "$glow"
+      }
+     ],
+     "rows": [
+      {
+       "label": "Esports titles",
+       "values": [
+        0.58,
+        0.96
+       ]
+      },
+      {
+       "label": "AAA titles",
+       "values": [
+        0.52,
+        1
+       ]
+      },
+      {
+       "label": "Creator apps",
+       "values": [
+        0.6,
+        0.9
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finale",
+   "duration": 6,
+   "background": {
+    "type": "radial",
+    "color": "$background",
+    "color2": "$line"
+   },
+   "components": [
+    {
+     "use": "flash",
+     "at": 0,
+     "dur": 0.35,
+     "color": "$glow",
+     "opacity": 0.6
+    },
+    {
+     "use": "device3D",
+     "distance": [
+      [
+       0,
+       11.8
+      ],
+      [
+       3,
+       11.2,
+       "easeOut"
+      ]
+     ],
+     "azimuth": [
+      [
+       0,
+       55
+      ],
+      [
+       3,
+       32,
+       "easeOut"
+      ]
+     ],
+     "elevation": 13,
+     "center": [
+      960,
+      640
+     ],
+     "@9:16": {
+      "center": [
+       540,
+       1060
+      ],
+      "distance": [
+       [
+        0,
+        17
+       ],
+       [
+        3,
+        16.2,
+        "easeOut"
+       ]
+      ]
+     }
+    },
+    {
+     "use": "ctaFinale",
+     "brand": "AURORA",
+     "tagline": "Built to perform.",
+     "cta": "Available now at example.com",
+     "at": 0.4
+    }
+   ]
+  }
+ ],
+ "music": [
+  {
+   "from": 0.05,
+   "to": 4,
+   "style": "cinematic-tech",
+   "role": "intro",
+   "bpm": 120,
+   "energy": 0.82
+  },
+  {
+   "from": 4,
+   "to": 38,
+   "style": "cinematic-tech",
+   "role": "main",
+   "bpm": 120,
+   "energy": 0.59
+  },
+  {
+   "from": 38,
+   "to": 44,
+   "style": "cinematic-tech",
+   "role": "build",
+   "bpm": 120,
+   "energy": 0.77
+  },
+  {
+   "from": 44,
+   "to": 54,
+   "style": "cinematic-tech",
+   "role": "drop",
+   "bpm": 120,
+   "energy": 1
+  },
+  {
+   "from": 54,
+   "to": 60,
+   "style": "cinematic-tech",
+   "role": "outro",
+   "bpm": 120,
+   "energy": 0.35
+  }
+ ]
+}

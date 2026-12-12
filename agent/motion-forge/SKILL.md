@@ -1,9 +1,21 @@
 ---
 name: motion-forge
-description: Design and edit Motion Forge motion graphics as portable JSON. Use for technical diagrams, complex shot choreography, short-form intros with synced sound, procedural 3D models, glass and mirrors, gas/water/liquid-metal effects, animated shadows, custom-video overlays and MP4/WebM rendering.
+description: Design and edit Motion Forge motion graphics as portable JSON. Use for product films with 3D laptops/phones and feature callouts, technical diagrams, complex shot choreography, short-form intros with synced sound and fitted music, procedural 3D models, glass and mirrors, gas/water/liquid-metal effects, animated shadows, custom-video overlays and MP4/WebM rendering.
 ---
 
 # Motion Forge agent
+
+## Pick the right path first
+
+| The user wants | Use | Starting point |
+| --- | --- | --- |
+| A product presentation, launch or feature tour, 20–60 s, with a 3D laptop or phone | **Consumer fast path** with a motion spec | [product-film.spec.json](../../examples/specs/product-film.spec.json) (60 s laptop) or [product-film-30.spec.json](../../examples/specs/product-film-30.spec.json) (30 s phone) |
+| An intro, logo sting, social clip or game moment, 3–15 s | **Consumer fast path** with a motion spec | [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json), [level-up](../../examples/specs/level-up.spec.json) |
+| A one-line idea for a 24–36 s illustrated explainer (recipe, lesson, data story, travel) in the studio | The studio's **✦ AI workspace → Build it for me** (`src/director.js`) | The user's sentence |
+| Diagrams, architecture, timelines, data charts, evidence boards or exact layouts | **Full workflow**: hand-written project JSON | `examples/*.motion.json` |
+| An existing project that needs music | `node scripts/music.cjs suggest|apply`, or **♫ Music** in the studio | The project or spec |
+
+Specs can also carry raw `layers` and `backLayers` (including your own `scene3d` models). Mixing components with raw layers beats switching to the full workflow.
 
 ## Default: consumer fast path (motion.config.json `"mode": "consumer"`)
 
@@ -11,25 +23,44 @@ Goal: one good clip with the fewest tokens and the least waiting. Follow these s
 
 1. **Ask once, using options instead of free text.** Show one form with two single-choice fields. Default to what the brief implies.
    - **Format:** `9:16` Vertical 1080×1920 (Reels/Shorts/TikTok) · `16:9` Landscape 1920×1080 (YouTube/web) · `1:1` Square 1080×1080 (feed) · `4:5` Portrait 1080×1350 (Instagram feed).
-   - **Colours:** `royal-blue` Royal blue (premium, clean) · `arcade-pink` Arcade pink (playful, bold) · `midnight-neon` Midnight neon (tech) · `sunset-warm` Sunset warm (friendly) · `fresh-mint` Fresh mint (natural) · `mono-luxe` Mono luxe (black and gold).
-   Don't ask anything else unless the brief lacks the essential copy (brand, title or tagline).
-2. **Write the spec from the nearest starter.** Copy it into a working folder *outside* the engine repo:
-   - [product-reveal.spec.json](../../examples/specs/product-reveal.spec.json) – 8 s product or brand reveal with a 3D jar.
-   - [game-convo.spec.json](../../examples/specs/game-convo.spec.json) – 6 s arcade game intro.
-   - [level-up.spec.json](../../examples/specs/level-up.spec.json) – 4 s logo sting.
-   Change only the copy, timing and components the brief needs. Keep colours as `$tokens`, and keep the existing `"@format"` overrides. Read [COMPOSER.md](COMPOSER.md) only if you need a component the starter doesn't use. Don't read engine source, schemas or other docs.
-3. **Stills for approval:** `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills`. This writes one small PNG with the opening and final frames, in about 5 s. Show it to the user and ask with options: **Approve and render** · **Change text** · **Change colours** · **Change format** · **Other**. Apply changes and re-run `--stills` until approved.
-4. **Render once:** run the same command with `--video` instead of `--stills`. The render uses the GPU and parallel workers; an 8 s clip takes about a minute. It finishes with one `verified: … s, WxH, audio` line, which is the only verification you need. Deliver the MP4 path and the spec path.
+   - **Colours:** `material-dark` Material dark (product, tech) · `material-light` Material light (business, education) · `royal-blue` Royal blue (premium, clean) · `arcade-pink` Arcade pink (playful, bold) · `midnight-neon` Midnight neon (neon tech) · `sunset-warm` Sunset warm (friendly) · `fresh-mint` Fresh mint (natural) · `mono-luxe` Mono luxe (black and gold) · **Custom** (brand colours).
+   For **Custom**, write a palette object in the spec, for example `"palette": {"background": "#121212", "surface": "#37474f", "accent": "#7c4dff", "secondary": "#1de9b6", "text": "#eceff1", "muted": "#90a4ae", "line": "#263238", "glow": "#00e5ff", "highlight": "#ff3d00"}`, and then **omit `--palette`** from every command, because the flag overrides the spec.
+   Don't ask anything else unless the brief lacks the essential copy (brand, product name, title or tagline). Never invent product specifications, benchmarks, prices or logos. Use the user's copy, or keep starter placeholders and say so.
+2. **Write the spec from the nearest starter** (see the table above). Copy it into a working folder *outside* the engine repo. Change only the copy, timing and components the brief needs. Keep colours as `$tokens`, and keep the existing `"@format"` overrides. Read [COMPOSER.md](COMPOSER.md) for component parameters; don't read engine source, schemas or other docs.
+   **Music:** run `node scripts/music.cjs suggest my.spec.json`. Offer the top three styles as options, each with its label and first reason, plus **My own track**, and default to the first. Apply the choice with `node scripts/music.cjs apply my.spec.json --style <id> --write`, or `--track <file>` for the user's own licensed file. Re-run `apply` whenever scene timing changes. Never write `music` sections by hand, and never use the 8-bit default for non-game clips.
+3. **Stills for approval:** `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills`. Clips up to 15 s give the opening and final frames. Longer clips give one frame per scene plus the final hold, so you can check every scene's framing. Look at the sheet yourself first: fix cropped devices, overlapping text and labels pointing at hidden parts before showing it. Then ask with options: **Approve and render** · **Change text** · **Change colours** · **Change music** · **Change format** · **Other**. For **Change music**, `node scripts/music.cjs audition my.spec.json --top 3` writes one WAV per suggestion. If the spec defines more than one format, check the other format once with `--format <other> --stills` before approval.
+4. **Render once:** run the same command with `--video` instead of `--stills`. The render uses the GPU and parallel workers; expect about a minute per 8–15 s of video. It finishes with one `verified: … s, WxH, audio` line, which is the only verification you need. Deliver the MP4 path and the spec path.
 
 **Token and time rules:**
 - Render **one clip** in **one format**. Never use `--format all`, `--preview`, `npm test`, `validate.cjs` or browser tests while generating; `compose` already validates.
-- Never open or print `*.motion.json`.
+- Never open or print `*.motion.json`. Use `--times 12.5,30` stills to inspect a specific moment.
 - Look at images only at the stills step.
 - Keep messages to the user short.
 - On a compose error, fix the named field and rerun. The error lists the allowed values.
+- Edit spec files as JSON (parse, change, write). `music.cjs apply --write` reformats them, so text search-and-replace on a spec is unreliable.
 - Machine paths (ffmpeg, browser) live in `motion.config.local.json`. If ffmpeg is missing, ask the user for its path once and write it there.
 
-Switch to the full workflow below only when the user asks for diagrams, explainers or engine work.
+### Product films with components
+
+- `device3D` (`kind` laptop or phone) is the hero. Place it with `center` (stage px) and frame it with `distance`, `azimuth` (0 front, 90 right side, 180 back) and `elevation`, each a number or keys `[[t, v, ease?], ...]`. Laptop-only options are `lid: "opening"` + `openAt`, `screenOn: <time>`, `rgbAt`, `exhaust: true` and `shakeAt` on a hit. A device is scene-local: redeclare it in every scene and give each scene its own camera.
+- `specCard` (icon + one line) with `device` + `part` draws a live connector to the part. Give each card its own camera pose and at least 3 s on screen.
+- `leaderLabels` with `device` + parts gives callouts for anatomy or exploded views. They become numbered markers with a legend in portrait. Hold the camera still while labels show, and only label parts that are visible from that angle.
+- `barCompare` must have a `note`: a real source, or "Illustrative – not measured data". It never shows numbers.
+- `ctaFinale` is the end card: brand, tagline and CTA in flat type. Keep at least 1.5 s of still hold after its last entrance. Use the user's logo only as a real image asset (embed-assets); never imitate a logo with shapes or text styling.
+- For your own 3D models (exploded internals, accessories), add a raw `scene3d` backLayer and point `leaderLabels`/`specCard` at it with `device: "<layer id>"` and `point: [x, y, z]` world coordinates.
+
+### Engine limits that cause failed runs
+
+- 3D object `scaleX/Y/Z` ≥ 0.01. Use a 0.01–0.02 thickness for thin parts such as screens and stripes. At most 40 objects per `scene3d`. `cameraDistance` is 2–30.
+- The 3D camera always looks at the world origin; `device3D` compensates by shifting its viewport. The mirror floor sits at y = −1.6, so raw models should rest on it.
+- Object material and colour cannot be animated; animate `opacity`, scale and position instead.
+- Tracks need at least 2 strictly increasing keys inside the scene. A `"@9:16"` override **replaces** whole arrays such as `tracks` and `distance`; it doesn't merge them.
+- `textTitle` glow/outline/extrude accept `"none"` for clean flat type. `burst` backgrounds add confetti unless `"confetti": 0`.
+- `--palette` overrides the spec's `palette`.
+- Text never wraps: use `\n`. Long card text widens the card; keep feature lines under about 28 characters.
+- Material icon names must exist in `assets/material-icons/catalog.json` (for example `photo`, not `camera`).
+
+Switch to the full workflow below only when the routing table says so.
 
 ## Full workflow
 
@@ -37,7 +68,7 @@ Turn a creative brief into an editable, validated scene project. Use the user's 
 
 ## Learn only what this scene needs
 
-- **Intros, logo stings, social clips, game-style moments, anything "with sound":** use the consumer fast path above (motion spec + stills + one render).
+- **Intros, logo stings, social clips, product films, anything "with sound":** use the consumer fast path above (motion spec + stills + one render).
 - Read [scene format](../../references/scene-format.md) for coordinates, layer types, keyframes and limitations.
 - Use [project.schema.json](../../references/project.schema.json) for exact field names; run the semantic validator as well when tools are available.
 - Inspect [the icon catalog](../../assets/material-icons/catalog.json) to choose actual icon names. Do not invent icon IDs.
@@ -64,10 +95,10 @@ Layer `shadowBlur`, `shadowX`, `shadowY` and `shadowColor` provide editable drop
 For punchy 3–15 s intros, logo stings and social clips, write a motion spec ([COMPOSER.md](COMPOSER.md)); the worked example is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md).
 
 1. **Plan beats as scenes:** a hook (a fast camera push or burst), the story beat, the payoff hit on a hard cut (explosion, slam or flash), then the title and a hold of at least 0.8 s. Put a new scene at each hard cut, and redeclare persistent elements in it (for example `device` with `explodeAt`).
-2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. Use raw `layers` (with `parentId: "cam"`) for anything else.
+2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. For products, use `device3D`, `specCard`, `leaderLabels`, `barCompare`, `ctaFinale` and `productJar`. Use raw `layers` (with `parentId: "cam"`) for anything else.
 3. **Camera:** use 2–4 keys per scene. `focus` is the design point that `at` holds on stage while zooming. Use short decaying `shakes` on impacts.
 4. **Formats:** author one primary format and add `"@16:9": {...}` overrides only where the layout must change (camera `at`, `fit`, title `maxCell`/`center`).
-5. **Sound:** the components emit their own cues. Add `music` sections in absolute seconds, and cut them on the failure or impact beat. Use extra `sounds` only for hits the components don't cover.
+5. **Sound:** the components emit their own cues. Choose music with `node scripts/music.cjs suggest|apply` (it analyses the clip, ranks styles and arranges the chosen one: intro/build/drop/outro, bpm fitted to cuts, hard stops on hits), or add `music` sections in absolute seconds yourself. Use extra `sounds` only for hits the components don't cover.
 6. **Approve, then render once:** use `--stills` (opening and final frames) for approval, then `--video`, which verifies the result automatically. `--format all --preview` (a 12-frame sheet per format) is for engine development only.
 
 Hand-written projects can also carry sound. Add an optional `soundtrack` (cues in absolute video seconds; see [scene format](../../references/scene-format.md#soundtrack)), and derive its cue times from the same values as your keyframes. The studio plays it, browser recording includes it, and `render.cjs` muxes it automatically. `--audio file` replaces it with the user's own music. Never fetch audio from the internet.

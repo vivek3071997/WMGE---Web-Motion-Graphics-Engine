@@ -703,12 +703,18 @@
     }
     return errors;
   }
-  // Soundtracks are data only: timed preset cues and chiptune sections, synthesised by src/soundtrack.js.
+  // Soundtracks are data only: timed preset cues and arranged music sections, synthesised by src/soundtrack.js.
   const SOUNDS = [
     "whoosh", "whooshUp", "powerOn", "gameStart", "pop", "jump", "land", "coin", "bonk", "failNotes",
     "fall", "glitch", "explosion", "tick", "logoHit", "chime", "hum", "arpRiser", "drumFill",
     "kick", "snare", "hat", "click",
   ];
+  // Music styles (src/soundtrack.js) and arrangement roles (src/music.js chooses them per scene).
+  const MUSIC_STYLES = [
+    "chiptune", "cinematic-tech", "synthwave", "epic-trailer", "corporate-uplift", "lofi-chill",
+    "ambient-calm", "edm-drop", "hiphop-trap", "acoustic-warm", "data-minimal",
+  ];
+  const MUSIC_ROLES = ["intro", "build", "main", "drop", "break", "outro"];
   // Validates a standalone sheet (duration required) or a project soundtrack (projectDuration given).
   function validateSoundtrack(s, projectDuration) {
     const errors = [];
@@ -720,7 +726,7 @@
       if (typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) fail(at, `expected a number from ${lo} to ${hi}`);
     };
     if (!isObj(s)) return ["sheet: expected an object"];
-    keys(s, ["version", "name", "duration", "sampleRate", "seed", "music", "cues", "duck", "fadeOut", "volume"], "sheet");
+    keys(s, ["version", "name", "duration", "sampleRate", "seed", "music", "cues", "duck", "fadeOut", "volume", "bed"], "sheet");
     if (s.version !== 1) fail("sheet.version", "expected 1");
     if (typeof s.name !== "undefined" && (typeof s.name !== "string" || s.name.length > 160)) fail("sheet.name", "expected text up to 160 characters");
     num(s.duration, 0.1, 600, "sheet.duration", projectDuration !== undefined);
@@ -732,13 +738,26 @@
     // so editing scene durations never invalidates it.
     if (projectDuration !== undefined && s.duration !== undefined) fail("sheet.duration", "omit in a project soundtrack; the scenes set its length");
     const d = projectDuration !== undefined ? 600 : typeof s.duration === "number" ? s.duration : 0;
+    // `bed` names a user-supplied music file (resolved by the CLI or loaded in the studio); the sheet stays data-only.
+    if (s.bed !== undefined) {
+      if (!isObj(s.bed)) fail("sheet.bed", "expected an object");
+      else {
+        keys(s.bed, ["name", "gain", "offset", "from", "fadeIn", "fadeOut"], "sheet.bed");
+        if (typeof s.bed.name !== "string" || !s.bed.name || s.bed.name.length > 260 || /[\\/]|\.\./.test(s.bed.name))
+          fail("sheet.bed.name", "expected a plain file name (no folders) up to 260 characters");
+        num(s.bed.gain, 0, 2, "sheet.bed.gain"); num(s.bed.offset, 0, 36000, "sheet.bed.offset");
+        num(s.bed.from, 0, d, "sheet.bed.from"); num(s.bed.fadeIn, 0, 10, "sheet.bed.fadeIn"); num(s.bed.fadeOut, 0, 10, "sheet.bed.fadeOut");
+      }
+    }
     const lists = [
-      ["music", 50, ["from", "to", "bpm", "transpose", "drums", "lead", "bass"], (m, at) => {
+      ["music", 50, ["from", "to", "bpm", "transpose", "drums", "lead", "bass", "pad", "style", "role", "energy"], (m, at) => {
         num(m.from, 0, d, `${at}.from`, false); num(m.to, 0, d, `${at}.to`, false);
         if (m.to <= m.from) fail(at, "to must follow from");
         num(m.bpm, 60, 220, `${at}.bpm`); num(m.transpose, -24, 24, `${at}.transpose`);
-        num(m.lead, 0, 2, `${at}.lead`); num(m.bass, 0, 2, `${at}.bass`);
+        num(m.lead, 0, 2, `${at}.lead`); num(m.bass, 0, 2, `${at}.bass`); num(m.pad, 0, 2, `${at}.pad`); num(m.energy, 0, 1, `${at}.energy`);
         if (m.drums !== undefined && typeof m.drums !== "boolean") fail(`${at}.drums`, "expected true or false");
+        if (m.style !== undefined && !MUSIC_STYLES.includes(m.style)) fail(`${at}.style`, `use ${MUSIC_STYLES.join(", ")}`);
+        if (m.role !== undefined && !MUSIC_ROLES.includes(m.role)) fail(`${at}.role`, `use ${MUSIC_ROLES.join(", ")}`);
       }],
       ["cues", 4000, ["time", "sound", "gain", "pan", "duration", "note", "bus"], (c, at) => {
         num(c.time, 0, d, `${at}.time`, false);
@@ -1128,6 +1147,8 @@
     validate,
     validateSoundtrack,
     SOUNDS,
+    MUSIC_STYLES,
+    MUSIC_ROLES,
     assertValid,
     renderSVG,
     sample,

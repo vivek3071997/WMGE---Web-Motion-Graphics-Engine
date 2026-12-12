@@ -14,6 +14,7 @@
     <script defer src="src/elements.js"></script>
     <script defer src="src/engine.js"></script>
 <script defer src="src/soundtrack.js"></script>
+<script defer src="src/music.js"></script>
 <script defer src="src/physics.js"></script>
 <script defer src="src/composer.js"></script>
     <script defer src="assets/vendor/three.min.js"></script>
@@ -45,6 +46,7 @@
         <button id="undo" title="Undo (⌘/Ctrl Z)">↶</button
         ><button id="redo" title="Redo (⌘/Ctrl Shift Z)">↷</button
         ><a id="demos-open" class="button demos-link" href="examples/demos/" title="Browse ready-made demo films">▶ Demos</a
+        ><button id="music-open" class="subtle" title="Get music suggestions that fit this clip">♫ Music</button
         ><button id="ai-open" class="subtle">✦ AI workspace</button
         ><button id="export-open" class="primary">
           Export <span>↗</span>
@@ -256,6 +258,39 @@
       </aside>
     </main>
     <div id="toast" role="status" aria-live="polite"></div>
+    <dialog id="music-dialog">
+      <form method="dialog" class="dialog-head">
+        <div>
+          <h2>Music creator</h2>
+          <p>
+            Analyses this clip (genre, pacing, big hits and palette) and suggests music that fits,
+            arranged to your scenes. Styles are synthesised on this computer and royalty-free; you can
+            also rank your own licensed tracks.
+          </p>
+        </div>
+        <button aria-label="Close music creator">×</button>
+      </form>
+      <div class="dialog-body">
+        <div id="music-summary" class="director-readout" aria-live="polite"></div>
+        <div class="section-row music-heading">
+          <h3>SUGGESTED MUSIC</h3>
+          <span id="music-current"></span>
+        </div>
+        <div id="music-list" class="music-list"></div>
+        <div class="section-row music-heading">
+          <h3>YOUR OWN TRACKS</h3>
+          <span>Only use music you have the rights to. Files stay on this computer.</span>
+        </div>
+        <div class="button-row">
+          <label class="button"
+            >Add audio files…<input id="music-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus" multiple hidden
+          /></label
+          ><button id="music-stop">■ Stop preview</button
+          ><button id="music-remove">Remove music</button>
+        </div>
+        <div id="music-tracks" class="music-list"></div>
+      </div>
+    </dialog>
     <dialog id="ai-dialog">
       <form method="dialog" class="dialog-head">
         <div>

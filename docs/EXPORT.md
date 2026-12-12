@@ -77,7 +77,8 @@ Sound is data. A project's optional `soundtrack` field (see [scene format](../re
 ```json
 "soundtrack": {
   "version": 1, "seed": 1212, "volume": 1, "fadeOut": 0.08,
-  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120, "drums": true, "lead": 1, "bass": 1, "transpose": 0 }],
+  "music": [{ "from": 0.05, "to": 4, "style": "cinematic-tech", "role": "intro", "bpm": 106 },
+            { "from": 4, "to": 9, "style": "cinematic-tech", "role": "drop", "bpm": 106, "energy": 1 }],
   "duck":  [{ "time": 3.5, "depth": 0.5, "length": 0.3 }],
   "cues":  [{ "time": 0.8, "sound": "jump" }, { "time": 3.5, "sound": "explosion", "gain": 1.2, "pan": 0 }]
 }
@@ -85,19 +86,39 @@ Sound is data. A project's optional `soundtrack` field (see [scene format](../re
 
 | Field | Meaning |
 | --- | --- |
-| `music[]` | 8-bit chiptune sections (C–G–Am–F groove on a 16th-note grid). `to` is a hard musical cut with a 12 ms fade. `bpm` 60–220, `transpose` −24..24 semitones, `lead`/`bass` 0–2, `drums` boolean. |
+| `music[]` | Music sections. `style` picks the music (below); without it a section is the original 8-bit chiptune groove. `role` shapes the arrangement: `intro` (pads, no drums), `build` (drums enter, filter opens, snare roll and riser into the next section), `main`, `drop` (full energy, boom and crash), `break` (drums out) or `outro` (held tonic chord, final hit, reverb tail). `to` is a musical cut; the reverb keeps ringing naturally. `bpm` 60–220, `transpose` −24..24 semitones, `energy` 0–1, `lead`/`bass`/`pad` level 0–2, `drums` boolean. |
+| `bed` | Your own music file: `{ "name": "song.mp3", "gain": 0.9, "offset": 12.5, "from": 0, "fadeIn": 0.3, "fadeOut": 1.5 }`. `name` is a plain file name (no folders); the audio is never embedded. `render.cjs` looks for it in `--music-dir`, next to the project, then `assets/music-local/`; the studio asks you to load it in **♫ Music**. It joins the music bus, so `duck` applies to it. |
 | `cues[]` | `time` in absolute video seconds, `sound` preset, optional `gain` 0–4, `pan` −1..1, `duration` (for sweeps), `note` (MIDI, for `chime`), `bus` `sfx`/`music` (music is ducked). |
 | `duck[]` | Temporarily lowers the music under big hits. |
 | `volume`, `fadeOut`, `seed`, `sampleRate` | Master level 0–1 (peak −1 dBFS at 1), end fade in seconds, random seed for noise, and 22050/44100/48000 Hz. |
+
+Music styles (`node scripts/music.cjs styles`): `chiptune` (8-bit arcade), `cinematic-tech` (pulsing arps, pads, sub hits: product and tech launches), `synthwave` (gated drums, octave bass, supersaws: gaming, neon), `epic-trailer` (string ostinatos, braams, taiko: reveals, trailers), `corporate-uplift` (piano, marimba, claps: business, explainers), `lofi-chill` (swung drums, electric piano, vinyl: food, lifestyle), `ambient-calm` (pads, bells: wellness, beauty, travel), `edm-drop` (four-on-the-floor, pumping stabs: hype, celebrations), `hiphop-trap` (hat rolls, 808s: fashion, sport), `acoustic-warm` (strummed guitar, shaker: food, family, travel) and `data-minimal` (clean plucks and ticks under narration and numbers). All are synthesised locally and are royalty-free.
 
 Sound presets: `whoosh`, `whooshUp`, `powerOn`, `gameStart`, `pop`, `click`, `jump`, `land`, `coin`, `bonk`, `failNotes`, `fall`, `glitch`, `explosion`, `tick`, `logoHit`, `chime`, `hum`, `arpRiser`, `drumFill`, `kick`, `snare`, `hat`. Unknown fields and sounds are rejected.
 
 Cue times are absolute across the whole storyboard: add earlier scenes' durations to a scene-relative keyframe time. Derive cues from the same timing values as your keyframes so retiming stays synchronised.
 
+### Music creator: suggestions that fit the clip
+
+`src/music.js` reads a clip: its words (titles, labels, icons, names), visuals (3D, charts, connectors), pacing (cuts per minute), big hits (explosions, logo slams), palette and per-scene energy. It ranks the styles with reasons, and **arranges** the chosen one to the edit. Scenes become intro/build/main/drop/break/outro sections, the bpm is picked so cuts and hits land on beats, and the music stops dead on a late explosion and re-enters on the next cut. It also ranks your own licensed tracks. It measures each track's tempo, energy, brightness and drop, and starts the track so its drop lands on the clip's biggest moment.
+
+```powershell
+node scripts\music.cjs suggest clip.spec.json                          # ranked styles + reasons, and your library tracks
+node scripts\music.cjs audition clip.spec.json --top 3                 # one WAV per suggestion (music + the clip's sound effects)
+node scripts\music.cjs apply clip.spec.json --style auto --write       # or --style synthwave, --bpm 110, --transpose -2
+node scripts\music.cjs apply clip.spec.json --track "my song.mp3" --write  # use your own track as the bed
+node scripts\music.cjs index                                           # analyse assets\music-local (or a folder you name)
+node scripts\compose.cjs clip.spec.json --format 16:9 --music auto --video          # choose and arrange music while rendering
+node scripts\compose.cjs clip.spec.json --format 16:9 --music-file song.mp3 --video # or render with your track
+```
+
+In the studio, **♫ Music** shows the same analysis, the ranked styles with **▶ Preview** (the whole soundtrack from the playhead) and **Use this**, and an **Add audio files…** button that ranks your own tracks. Each suggestion also gives search terms for finding a similar licensed track. Only use music you have the rights to; the tool never downloads audio.
+
 ```powershell
 node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --ffmpeg "C:\Tools\ffmpeg\bin\ffmpeg.exe"   # soundtrack included
 node scripts\soundtrack.cjs intro.motion.json intro.wav                                                                       # WAV only
-node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --audio music.mp3                           # your own audio instead
+node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --music-dir "C:\Music"                      # soundtrack with a bed file from C:\Music
+node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --audio music.mp3                           # your own audio instead of the whole soundtrack
 ```
 
 `--audio` (MP4 or WebM only) accepts `none` (silent), `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.ogg` or `.opus`. Audio is encoded as AAC 256 kb/s (MP4) or Opus 192 kb/s (WebM) at 48 kHz. It is padded with silence or cut at the last frame, so the video length always defines the clip length. `scripts/soundtrack.cjs` also accepts a standalone sheet, which is the same object plus a `duration` in seconds.

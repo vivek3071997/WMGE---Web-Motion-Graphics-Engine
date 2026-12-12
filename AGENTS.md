@@ -1,6 +1,13 @@
 # Motion Forge authoring and maintenance
 
-**Making a clip (consumer mode, the default in `motion.config.json`):** follow only the "consumer fast path" at the top of `agent/motion-forge/SKILL.md`. In order: one options form (format + colours) → a spec from a starter → `compose.cjs --stills` for approval → `compose.cjs --video`, which verifies itself. Do **not** run tests, validators, contact sheets or extra formats during generation. Verification happens once, on the final video.
+**Making a clip (consumer mode, the default in `motion.config.json`):** first pick a path with the routing table at the top of `agent/motion-forge/SKILL.md`, then follow its "consumer fast path". In order:
+1. One options form (format + colours, including Material and custom brand palettes).
+2. A spec from a starter. Product films start from `examples/specs/product-film.spec.json` (60 s laptop) or `product-film-30.spec.json` (30 s phone).
+3. Music from `node scripts/music.cjs suggest|apply`.
+4. `compose.cjs --stills` for approval: one frame per scene for clips over 15 s.
+5. `compose.cjs --video`, which verifies itself.
+
+Do **not** run tests, validators, contact sheets or extra formats during generation. Verification happens once, on the final video. The skill's "Engine limits" section lists the constraints that otherwise cause failed runs.
 
 For other motion graphics (diagrams, explainers), read the full workflow in `agent/motion-forge/SKILL.md`, then the relevant parts of `references/scene-format.md`. Chat-only models should produce complete JSON or a motion spec that the user can import.
 
@@ -20,6 +27,9 @@ retain upstream licenses. Never replace local bundles with CDN requests.
 Sound is project data: the optional `soundtrack` field is validated by `src/engine.js`
 (`validateSoundtrack`), synthesised by `src/soundtrack.js` (Node and browser),
 played/recorded by the studio and muxed automatically by `render.cjs`.
+Music styles live in `src/soundtrack.js` (`STYLES`, `ROLES`); `src/music.js` analyses clips,
+ranks styles and the user's tracks, and arranges music (`tests/music.test.cjs`). Keep
+`MUSIC_STYLES` in `src/engine.js` in sync with `STYLES`, and never fetch audio from the network.
 `src/composer.js` compiles data-only motion specs (components → layers + sound cues);
 add new components there with a `doc`, `params` and `build`, then run
 `node scripts/compose.cjs --docs` to regenerate `agent/motion-forge/COMPOSER.md`.

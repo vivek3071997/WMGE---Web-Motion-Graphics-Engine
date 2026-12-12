@@ -142,21 +142,30 @@
   }
   // Soundtrack preview: synthesised once per soundtrack/scene timing and played in sync with the timeline.
   const sound = { ctx: null, key: "", buffer: null, source: null };
+  // Decoded user music files by name (a soundtrack `bed` references one); audio never leaves the browser.
+  const musicBeds = new Map();
+  let bedWarned = "";
   const sceneOffset = (id) => {
     let offset = 0;
     for (const s of project.scenes) { if (s.id === id) return offset; offset += s.duration; }
     return 0;
   };
+  const audioContext = () => (sound.ctx ??= new (window.AudioContext || window.webkitAudioContext)());
+  function synthBuffer(p) {
+    const name = p.soundtrack?.bed?.name, bed = name ? musicBeds.get(name) : null;
+    if (name && !bed && bedWarned !== name) { bedWarned = name; toast(`Load "${name}" in ♫ Music to hear your track; playing sound effects only.`); }
+    const audio = window.MotionSoundtrack.synthesize(p, { bed });
+    const buffer = audioContext().createBuffer(2, audio.channels[0].length, audio.sampleRate);
+    audio.channels.forEach((ch, i) => buffer.copyToChannel(Float32Array.from(ch), i));
+    return buffer;
+  }
   function soundBuffer() {
     if (!project.soundtrack || !window.MotionSoundtrack || !(window.AudioContext || window.webkitAudioContext)) return null;
-    const key = JSON.stringify(project.soundtrack) + "|" + project.scenes.map((s) => s.duration).join(",");
+    const bedName = project.soundtrack.bed?.name;
+    const key = JSON.stringify(project.soundtrack) + "|" + project.scenes.map((s) => s.duration).join(",") + "|" + (bedName && musicBeds.has(bedName) ? "bed" : "");
     if (sound.key !== key) {
-      const audio = window.MotionSoundtrack.synthesize(project);
-      sound.ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-      const buffer = sound.ctx.createBuffer(2, audio.channels[0].length, audio.sampleRate);
-      audio.channels.forEach((ch, i) => buffer.copyToChannel(Float32Array.from(ch), i));
+      sound.buffer = synthBuffer(project);
       sound.key = key;
-      sound.buffer = buffer;
     }
     return sound.buffer;
   }
@@ -1736,6 +1745,110 @@
     stop();
     $("ai-dialog").showModal();
   };
+
+  // ---- Music creator: analyse the clip, suggest arranged styles and the user's own tracks, preview, apply ----
+  const musicTracks = [];
+  let musicSource = null, musicResult = null;
+  function stopMusicPreview() {
+    try { musicSource?.stop(); } catch {}
+    musicSource = null;
+    document.querySelectorAll("[data-music-preview].playing").forEach((b) => { b.classList.remove("playing"); b.textContent = "▶ Preview"; });
+  }
+  // Plays the whole soundtrack the candidate would give this clip, from the current playhead.
+  function previewMusic(candidate, button) {
+    stop(); stopMusicPreview();
+    let buffer;
+    try { buffer = synthBuffer(candidate); } catch (e) { toast(`Music: ${e.message}`); return; }
+    audioContext().resume?.();
+    const src = sound.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(sound.ctx.destination);
+    const offset = Math.min(sceneOffset(sceneId) + time, Math.max(0, buffer.duration - 0.5));
+    src.start(0, offset);
+    src.onended = () => { if (musicSource === src) stopMusicPreview(); };
+    musicSource = src;
+    if (button) { button.classList.add("playing"); button.textContent = "■ Playing"; }
+  }
+  function musicCard(item, kind, index) {
+    const reasons = item.reasons.map((r) => `<li>${esc(r)}</li>`).join("");
+    const meta = kind === "style"
+      ? `${item.bpm} bpm · ${esc(item.arrangement)}`
+      : `${item.duration}s · ${item.bpm || "?"} bpm · energy ${item.energy}${item.bed.offset ? ` · starts ${item.bed.offset}s in` : ""}`;
+    const extra = kind === "style" ? `<span class="micro">Licensed alternative: search “${esc(item.search)}”</span>` : "";
+    return `<article class="music-card" data-kind="${kind}" data-index="${index}">
+      <div class="music-card-head"><strong>${esc(kind === "style" ? item.label : item.name)}</strong>
+        <span class="music-score" title="Fit score"><i style="width:${item.score}%"></i></span><em>${item.score}</em></div>
+      ${kind === "style" ? `<p>${esc(item.description)}</p>` : ""}
+      <ul>${reasons}</ul>
+      <p class="micro">${meta}</p>
+      <div class="button-row"><button data-music-preview="${kind}:${index}">▶ Preview</button
+        ><button class="primary" data-music-apply="${kind}:${index}">Use this</button>${extra}</div>
+    </article>`;
+  }
+  function renderMusic() {
+    const MM = window.MotionMusic;
+    if (!MM) return;
+    try { musicResult = MM.suggest(project, { limit: 6, library: musicTracks, trackLimit: 10 }); }
+    catch (e) { $("music-summary").textContent = e.message; return; }
+    $("music-summary").innerHTML = `<b>This clip:</b> ${esc(musicResult.summary)}`;
+    const st = project.soundtrack;
+    $("music-current").textContent = st?.bed ? `Now: your track ${st.bed.name}` : st?.music?.length
+      ? `Now: ${[...new Set(st.music.map((m) => window.MotionSoundtrack.STYLES[m.style || "chiptune"].label))].join(", ")}` : "Now: no music";
+    $("music-list").innerHTML = musicResult.styles.map((s, i) => musicCard(s, "style", i)).join("");
+    $("music-tracks").innerHTML = musicResult.tracks.length ? musicResult.tracks.map((t, i) => musicCard(t, "track", i)).join("")
+      : `<p class="micro">Add MP3, WAV, M4A, FLAC or OGG files to rank them for this clip. The director detects tempo, energy, brightness and the drop, and lines the drop up with your biggest moment.</p>`;
+  }
+  function candidateFor(ref) {
+    const [kind, i] = ref.split(":"), MM = window.MotionMusic;
+    if (kind === "style") { const s = musicResult.styles[Number(i)]; return { label: s.label, project: MM.applyToProject(project, s.music) }; }
+    const t = musicResult.tracks[Number(i)];
+    return { label: t.name, project: MM.applyToProject(project, null, t.bed) };
+  }
+  $("music-open").onclick = () => {
+    stop();
+    renderMusic();
+    $("music-dialog").showModal();
+  };
+  $("music-dialog").addEventListener("close", stopMusicPreview);
+  $("music-dialog").addEventListener("click", (e) => {
+    const preview = e.target.closest("[data-music-preview]"), apply = e.target.closest("[data-music-apply]");
+    if (preview) {
+      if (preview.classList.contains("playing")) { stopMusicPreview(); return; }
+      try { previewMusic(candidateFor(preview.dataset.musicPreview).project, preview); } catch (err) { toast(err.message); }
+    }
+    if (apply) {
+      stopMusicPreview();
+      let c;
+      try { c = candidateFor(apply.dataset.musicApply); } catch (err) { toast(err.message); return; }
+      if (change(() => { project = c.project; })) { toast(`Music set: ${c.label}. Press play to hear it with the picture.`); renderMusic(); }
+    }
+  });
+  $("music-stop").onclick = stopMusicPreview;
+  $("music-remove").onclick = () => {
+    stopMusicPreview();
+    if (!project.soundtrack) return;
+    if (change(() => { delete project.soundtrack.music; delete project.soundtrack.bed; })) { toast("Music removed; sound effects kept."); renderMusic(); }
+  };
+  async function loadMusicFiles(files) {
+    const MM = window.MotionMusic;
+    for (const file of files) {
+      try {
+        if (file.size > 200 * 1024 * 1024) throw new Error("larger than 200 MB");
+        const decoded = await audioContext().decodeAudioData(await file.arrayBuffer());
+        const channels = Array.from({ length: Math.min(2, decoded.numberOfChannels) }, (_, c) => decoded.getChannelData(c).slice());
+        const name = file.name.replace(/[\\/]/g, "_").slice(0, 260);
+        musicBeds.set(name, { sampleRate: decoded.sampleRate, channels });
+        const info = MM.analyseAudio(channels, decoded.sampleRate, name), at = musicTracks.findIndex((t) => t.name === name);
+        if (at >= 0) musicTracks[at] = info; else musicTracks.push(info);
+        sound.key = "";
+      } catch (e) { toast(`Could not use ${file.name}: ${e.message}`); }
+    }
+    renderMusic();
+  }
+  $("music-files").onchange = async (e) => {
+    await loadMusicFiles([...e.target.files]);
+    e.target.value = "";
+  };
   $("export-open").onclick = () => {
     stop();
     $("export-dialog").showModal();
@@ -1858,7 +1971,7 @@ Glass uses physical transmission/IOR and procedural environment highlights, not 
 Layer tracks: [{property:"x",loop:false,keyframes:[{time:0,value:100},{time:2,value:400,easing:"easeOut"}]}].
 Layer numeric properties: ${M.NUM_PROPS.join(",")}; colours fill,stroke. Camera/light properties apply to scene3d, intensity/speed to effects. Object tracks use only keys from the object range map; rotations are degrees, scale defaults1.
 2..100 strictly increasing keys per track, one track/property, <=20 tracks/layer and <=18/object. Easings: ${Object.keys(M.EASINGS).join(",")}. Destination key controls easing. Seeded effects and exact seeking must remain deterministic.
-DELIVERY: validate schema AND semantic references/timing. Preview start, reveals, middle and end; revisit a timestamp. Check text contrast, occlusion, 3D framing, video trim and loop boundaries. Mixed 3D/video scenes export to PNG/MP4/WebM, not editable SVG. High-quality deterministic MP4/WebM requires the included CLI plus local FFmpeg; browser recording is best effort. Sound: an optional project "soundtrack" {version:1,seed?,volume?,fadeOut?,music:[{from,to,bpm}],cues:[{time,sound,gain?,pan?,duration?,note?,bus?}],duck:[{time,depth,length}]} (absolute video seconds; sounds: ${M.SOUNDS.join(",")}) plays in preview and is muxed by the CLI. No external model loading.
+DELIVERY: validate schema AND semantic references/timing. Preview start, reveals, middle and end; revisit a timestamp. Check text contrast, occlusion, 3D framing, video trim and loop boundaries. Mixed 3D/video scenes export to PNG/MP4/WebM, not editable SVG. High-quality deterministic MP4/WebM requires the included CLI plus local FFmpeg; browser recording is best effort. Sound: an optional project "soundtrack" {version:1,seed?,volume?,fadeOut?,music:[{from,to,bpm?,style?:${M.MUSIC_STYLES.join("|")},role?:${M.MUSIC_ROLES.join("|")},energy?}],cues:[{time,sound,gain?,pan?,duration?,note?,bus?}],duck:[{time,depth,length}]} (absolute video seconds; sounds: ${M.SOUNDS.join(",")}) plays in preview and is muxed by the CLI; the user can pick fitting music in ♫ Music. No external model loading.
 ${window.MotionComposer ? `${window.MotionComposer.guide()}
 SPEC EXAMPLE (6 s arcade intro, 9:16 with 16:9 overrides)
 ${JSON.stringify(window.MotionComposer.EXAMPLE)}` : ""}
@@ -2091,6 +2204,12 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
     select,
     getTime: () => time,
     soundState: () => ({ hasSoundtrack: !!project.soundtrack, playing: !!sound.source, duration: sound.buffer?.duration ?? null }),
+    music: {
+      suggest: () => window.MotionMusic.suggest(project, { limit: 6, library: musicTracks }),
+      apply: (style) => change(() => { project = window.MotionMusic.applyToProject(project, window.MotionMusic.arrange(project, style)); }),
+      loadTracks: (files) => loadMusicFiles(files),
+      open: () => $("music-open").click(),
+    },
   };
   window.renderFrame = window.MotionForgeApp.renderFrame;
   if (exportMode) {

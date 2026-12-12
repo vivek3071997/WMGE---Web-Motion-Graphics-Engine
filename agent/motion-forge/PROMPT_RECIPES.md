@@ -37,6 +37,12 @@ Build a 10-second animated bar chart from the values and units below. Do not cha
 
 Use the reference for pacing, palette, spacing, camera choreography and typography hierarchy. Describe observable effects and build supported SVG/WebGL components using original text and supplied assets. Identify effects that require fluid simulation, arbitrary mesh modeling, recorded audio or an external editor. Return valid editable JSON and the remaining production steps.
 
+## Product film (30–60 s, 3D laptop or phone)
+
+Start from [product-film.spec.json](../../examples/specs/product-film.spec.json) (60 s laptop: hook, lid-opening reveal, four feature cards, anatomy labels, cooling hit, illustrative performance bars, end card) or [product-film-30.spec.json](../../examples/specs/product-film-30.spec.json) (30 s phone). Brief shape:
+
+> Create a [30/60]-second presentation of [product] in [16:9/9:16]. Product name "[exact name]", tagline "[exact tagline]", CTA "[exact CTA]". Features, exactly as written: [1–5 short lines with units]. Hero: a procedural [laptop/phone]. Hook with a camera push, reveal (lid opens and screen powers on), one feature card per [3–4] s pointing at the relevant part, an anatomy shot with labels, [optional: a benchmark comparison from these figures and source: …, or illustrative bars labelled as such], then the end card with a 1.5 s still hold. Palette: [material-dark / material-light / brand hex colours]. Music: let the music creator choose. No invented specs, benchmarks or logos.
+
 ## Short-form intro with sound (6 s, 9:16 or 16:9)
 
 Use the motion composer ([COMPOSER.md](COMPOSER.md)). The worked example, with the exact original prompt, is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md). Its 1.3 KB spec is [examples/specs/game-convo.spec.json](../../examples/specs/game-convo.spec.json), and [level-up.spec.json](../../examples/specs/level-up.spec.json) is a 1:1 logo sting. Brief shape:

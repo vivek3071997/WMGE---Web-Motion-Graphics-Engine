@@ -6,6 +6,7 @@
 //   node scripts/compose.cjs spec.json --format 16:9 --palette royal-blue --stills   opening + final frame (one PNG)
 //   node scripts/compose.cjs spec.json --format 16:9 --palette royal-blue --video    the clip, verified once at the end
 // Development: [--format all] [--preview] [--times 0.5,1.2,...] [--out folder] [--name stem] [--ffmpeg path] [--browser path]
+// Music: [--music auto|<style>|none] picks and arranges music for the clip (see scripts/music.cjs); [--music-file song.mp3] uses your own track.
 //   node scripts/compose.cjs --reference      print the spec language and component reference
 //   node scripts/compose.cjs --docs           regenerate agent/motion-forge/COMPOSER.md
 const fs = require("node:fs");
@@ -16,7 +17,7 @@ const { pathToFileURL } = require("node:url");
 const C = require("../src/composer.js");
 
 const FLAGS = new Set(["preview", "stills", "video", "reference", "docs", "options"]);
-const OPTIONS = new Set(["format", "palette", "out", "name", "times", "ffmpeg", "browser"]);
+const OPTIONS = new Set(["format", "palette", "out", "name", "times", "ffmpeg", "browser", "music", "music-file"]);
 
 // motion.config.json holds shared defaults; motion.config.local.json (git-ignored) holds machine paths.
 function loadConfig() {
@@ -89,10 +90,12 @@ author engine layers directly, or add them to a spec through a scene's \`layers\
 ## Workflow (any LLM)
 
 1. Ask the user to choose a format and a palette from options (\`node scripts/compose.cjs --options\` lists them).
-2. Copy the nearest starter: [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json)
-   or [level-up](../../examples/specs/level-up.spec.json). Change the copy, times and components; keep colours as \`$tokens\`.
-3. \`node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills\` writes the opening and final frames in one
-   small PNG. Get the user's approval and iterate on stills only.
+2. Copy the nearest starter: [product-film](../../examples/specs/product-film.spec.json) (60 s laptop) or [product-film-30](../../examples/specs/product-film-30.spec.json) (30 s phone) for product presentations,
+   [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json)
+   or [level-up](../../examples/specs/level-up.spec.json) for short clips. Change the copy, times and components; keep colours as \`$tokens\`.
+   Choose music with \`node scripts/music.cjs suggest|apply\` (it fits the arrangement to your scenes).
+3. \`node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills\` writes approval frames in one small PNG
+   (opening + final, or one per scene for clips over 15 s). Get the user's approval and iterate on stills only.
 4. Same command with \`--video\`: one MP4 with the synthesised soundtrack (GPU, parallel workers), checked once at the end.
 5. Chat-only models: paste the spec into the studio's **AI workspace → Validate/Apply**. The studio compiles it,
    previews it with sound and records it.
@@ -141,17 +144,47 @@ async function main(argv = process.argv.slice(2)) {
   const ffmpeg = a.ffmpeg || cfg.ffmpeg || "ffmpeg", browser = a.browser || cfg.browser || undefined;
   fs.mkdirSync(outDir, { recursive: true });
   for (const format of formats) {
-    const { project, report } = C.compose(spec, { format, palette: a.palette });
+    let { project, report } = C.compose(spec, { format, palette: a.palette });
     const base = path.join(outDir, formats.length > 1 || a.format ? `${stem}-${format.replace(":", "x")}` : stem);
     const total = report.duration;
+    let musicDir = null;
+    // --music auto|<style>|none re-scores the music for this clip; --music-file uses the user's own track as a bed.
+    if (a["music-file"] || (a.music && a.music !== "keep")) {
+      const MM = require("../src/music.js");
+      if (a["music-file"]) {
+        const io = require("./audio-io.cjs"), file = path.resolve(a["music-file"]);
+        const pcm = io.decodeAudio(ffmpeg, file, { sampleRate: 22050, channels: 1, maxSeconds: 600 });
+        const ranked = MM.rankTracks(MM.analyse(project), [MM.analyseAudio(pcm.channels, pcm.sampleRate, path.basename(file))])[0];
+        project = MM.applyToProject(project, null, ranked.bed);
+        musicDir = path.dirname(file);
+        console.log(`  music: ${ranked.name} (${ranked.score}/100${ranked.bed.offset ? `, starts ${ranked.bed.offset}s in` : ""}) - ${ranked.reasons.join("; ")}`);
+      } else if (a.music === "none") {
+        project = MM.applyToProject(project, []);
+        delete project.soundtrack.music;
+      } else {
+        const pick = a.music === "auto" ? MM.suggest(project, { limit: 1 }).styles[0] : { id: a.music, label: a.music, score: "-" };
+        const music = MM.arrange(project, pick.id);
+        project = MM.applyToProject(project, music);
+        console.log(`  music: ${pick.label} [${pick.id}] ${music[0]?.bpm ?? ""} bpm, score ${pick.score} - ${music.map((m) => `${m.role || "groove"} ${m.from}-${m.to}s`).join(", ")}`);
+      }
+    }
     fs.writeFileSync(`${base}.motion.json`, JSON.stringify(project) + "\n");
     console.log(`${format}: ${base}.motion.json (${total}s, ${report.scenes.length} scenes, ${report.cues} sound cues)`);
     if (a.stills) {
-      // Opening frame (part-way into scene 1, once things are on screen) and the final frame, side by side.
+      // Short clips: opening frame (part-way into scene 1) and final frame. Longer clips: one frame per scene
+      // (70% in, after its reveals) plus the final hold, so framing problems in the middle are caught before rendering.
       const first = project.scenes[0].duration * (cfg.stills?.initial ?? 0.4), last = Math.max(0, total - 1 / project.fps);
-      await contactSheet(project, `${base}.stills.png`, a.times ? a.times.split(",").map(Number) : [first, last], browser,
-        { size: cfg.stills?.size ?? 480, cols: 2, gpu: !!cfg.render?.gpu });
-      console.log(`  stills: ${base}.stills.png (opening ${first.toFixed(2)}s | final ${last.toFixed(2)}s) - show the user and ask to confirm before --video`);
+      let times = [first, last];
+      if (total > (cfg.stills?.perSceneAbove ?? 15)) {
+        let t = 0;
+        times = project.scenes.map((s) => { const at = t + Math.min(s.duration * 0.7, s.duration - 0.1); t += s.duration; return Math.round(at * 100) / 100; });
+        if (last - times[times.length - 1] > 0.3) times.push(last);
+      }
+      if (a.times) times = a.times.split(",").map(Number);
+      const landscape = project.width >= project.height;
+      await contactSheet(project, `${base}.stills.png`, times, browser,
+        { size: cfg.stills?.size ?? 480, cols: times.length <= 2 ? 2 : landscape ? 3 : 4, gpu: !!cfg.render?.gpu });
+      console.log(`  stills: ${base}.stills.png (${times.length} frames: ${times.map((x) => x.toFixed(2) + "s").join(", ")}) - show the user and ask to confirm before --video`);
     }
     if (a.preview) {
       await contactSheet(project, `${base}.preview.png`, a.times ? a.times.split(",").map(Number) : null, browser);
@@ -164,7 +197,7 @@ async function main(argv = process.argv.slice(2)) {
       const t0 = Date.now();
       const run = spawnSync(process.execPath, [path.join(__dirname, "render.cjs"), "--project", `${base}.motion.json`, "--out", mp4, "--format", "mp4",
         "--crf", String(r.crf ?? 18), "--preset", r.preset || "medium", "--workers", String(workers), "--gpu", r.gpu ? "on" : "off", "--ffmpeg", ffmpeg,
-        ...(browser ? ["--browser", browser] : [])], { stdio: cfg.quiet ? ["ignore", "ignore", "inherit"] : "inherit" });
+        ...(musicDir ? ["--music-dir", musicDir] : []), ...(browser ? ["--browser", browser] : [])], { stdio: cfg.quiet ? ["ignore", "ignore", "inherit"] : "inherit" });
       if (run.status !== 0) throw new Error("Video render failed.");
       if (cfg.verify !== "none") console.log(`  ${verifyVideo(ffmpeg, mp4, project, total)} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }
