@@ -13,6 +13,8 @@
     <script defer src="src/icons.js"></script>
     <script defer src="src/elements.js"></script>
     <script defer src="src/engine.js"></script>
+<script defer src="src/soundtrack.js"></script>
+<script defer src="src/composer.js"></script>
     <script defer src="assets/vendor/three.min.js"></script>
     <script defer src="src/three-renderer.js"></script>
     <script defer src="src/compositor.js"></script>
@@ -227,6 +229,8 @@
           /><span id="duration-display">10.0s</span
           ><label class="loop-label"
             ><input type="checkbox" id="loop" checked /> Loop</label
+          ><label class="loop-label" id="sound-label" title="Play the project's soundtrack during preview and browser recording" hidden
+            ><input type="checkbox" id="sound" checked /> ♪ Sound</label
           >
         </div>
         <div class="timeline-heading">

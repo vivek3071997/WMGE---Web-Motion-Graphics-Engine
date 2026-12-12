@@ -1,0 +1,24 @@
+{
+  "spec": 1,
+  "name": "LEVEL UP – season logo sting",
+  "format": "1:1",
+  "seed": 7,
+  "music": [{ "from": 0, "to": 4, "bpm": 140, "transpose": 2 }],
+  "scenes": [
+    {
+      "id": "sting", "name": "Logo sting", "duration": 4,
+      "background": { "type": "burst", "color": "#3b1fff", "confetti": 16 },
+      "camera": {
+        "keys": [{ "t": 0, "zoom": 1.25 }, { "t": 0.7, "zoom": 1, "ease": "easeOut" }, { "t": 4, "zoom": 1.08, "ease": "linear" }],
+        "shakes": [{ "t": 0.83, "dur": 0.25, "amp": 16 }]
+      },
+      "components": [
+        { "use": "blockTitle", "text": "LEVEL UP", "from": "edges", "at": 0.2, "center": [540, 470], "maxHeight": 420, "glow": "#ffe81a",
+          "palettes": [["#18e0ff", "#ffe81a", "#ff3ff0", "#39ff7a"]] },
+        { "use": "flash", "at": 0.83, "dur": 0.25, "opacity": 0.6 },
+        { "use": "textTitle", "text": "SEASON 2", "at": 1.5, "entrance": "rise", "center": [540, 800], "fontSize": 96, "color": "#ffe81a", "glow": "#ff3ff0" },
+        { "use": "sparkles", "area": [120, 220, 840, 700], "at": 2.2, "count": 8 }
+      ]
+    }
+  ]
+}

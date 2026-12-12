@@ -48,6 +48,9 @@
       "items": {
         "$ref": "#/$defs/scene"
       }
+    },
+    "soundtrack": {
+      "$ref": "#/$defs/soundtrack"
     }
   },
   "required": [
@@ -4317,6 +4320,193 @@
         {
           "$ref": "#/$defs/video"
         }
+      ]
+    },
+    "soundtrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sampleRate": {
+          "enum": [
+            22050,
+            44100,
+            48000
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483648
+        },
+        "fadeOut": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "music": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "to": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "bpm": {
+                "type": "number",
+                "minimum": 60,
+                "maximum": 220
+              },
+              "transpose": {
+                "type": "number",
+                "minimum": -24,
+                "maximum": 24
+              },
+              "drums": {
+                "type": "boolean"
+              },
+              "lead": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "bass": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          }
+        },
+        "cues": {
+          "type": "array",
+          "maxItems": 4000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "sound": {
+                "enum": [
+                  "whoosh",
+                  "whooshUp",
+                  "powerOn",
+                  "gameStart",
+                  "pop",
+                  "jump",
+                  "land",
+                  "coin",
+                  "bonk",
+                  "failNotes",
+                  "fall",
+                  "glitch",
+                  "explosion",
+                  "tick",
+                  "logoHit",
+                  "chime",
+                  "hum",
+                  "arpRiser",
+                  "drumFill",
+                  "kick",
+                  "snare",
+                  "hat",
+                  "click"
+                ]
+              },
+              "gain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "pan": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 30
+              },
+              "note": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 127
+              },
+              "bus": {
+                "enum": [
+                  "sfx",
+                  "music"
+                ]
+              }
+            },
+            "required": [
+              "time",
+              "sound"
+            ]
+          }
+        },
+        "duck": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "depth": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "length": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "time",
+              "depth",
+              "length"
+            ]
+          }
+        }
+      },
+      "required": [
+        "version"
       ]
     },
     "scene": {

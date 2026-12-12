@@ -1,0 +1,44 @@
+{
+  "spec": 1,
+  "name": "GAME CONVO – arcade game intro",
+  "format": "9:16",
+  "seed": 20261212,
+  "@16:9": { "fit": 0.8 },
+  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120 }, { "from": 5.125, "to": 6, "bpm": 120 }],
+  "scenes": [
+    {
+      "id": "console-game", "name": "Console power-on and arcade run", "duration": 3.5,
+      "background": { "type": "burst", "color": "#ff1f8e" },
+      "camera": {
+        "keys": [
+          { "t": 0, "zoom": 1, "rotate": -4 },
+          { "t": 0.75, "zoom": 1.75, "rotate": 0, "focus": [540, 730], "at": [540, 820], "@16:9": { "at": [960, 560] } },
+          { "t": 3.5, "zoom": 1.85, "ease": "linear" }
+        ],
+        "shakes": [{ "t": 2.85, "dur": 0.22, "amp": 9 }, { "t": 3.36, "dur": 0.2, "amp": 7 }]
+      },
+      "components": [
+        { "use": "device", "id": "console" },
+        { "use": "platformer", "in": "console" }
+      ]
+    },
+    {
+      "id": "explode-title", "name": "Pixel explosion and GAME CONVO reveal", "duration": 2.5,
+      "background": { "type": "burst", "color": "#ff1f8e" },
+      "camera": {
+        "keys": [
+          { "t": 0, "zoom": 1.85, "focus": [540, 730], "at": [540, 820], "@16:9": { "at": [960, 560] } },
+          { "t": 0.08, "zoom": 2.1, "ease": "easeOut" },
+          { "t": 0.9, "zoom": 1, "focus": [540, 960], "at": [540, 960], "@16:9": { "at": [960, 540] } },
+          { "t": 2.5, "zoom": 1.05 }
+        ],
+        "shakes": [{ "t": 0, "dur": 0.55, "amp": 42 }, { "t": 1.56, "dur": 0.18, "amp": 9 }]
+      },
+      "components": [
+        { "use": "device", "id": "console", "powerOn": null, "explodeAt": 0 },
+        { "use": "explosion", "at": 0, "source": "console" },
+        { "use": "blockTitle", "text": "GAME CONVO", "at": 0.95, "@16:9": { "maxCell": 44, "maxWidth": 1500, "center": [540, 960] } }
+      ]
+    }
+  ]
+}

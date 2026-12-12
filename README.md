@@ -25,6 +25,8 @@ Open **`index.html`** in a current Chrome or Edge browser. No installation, acco
 - Timed entrances, exit fades, numeric and colour keyframes, 6 easing modes, looping tracks, moving data particles and connectors that follow animated nodes.
 - A storyboard, layer inspector, drag positioning, keyboard nudging, undo/redo, timeline seeking and safe-area overlay.
 - Portable JSON, vector SVG for 2D scenes, composited PNG, browser MP4/WebM when supported, and deterministic up-to-4K MP4/WebM through local FFmpeg.
+- **Motion composer:** describe a clip as a ~1–2 KB **motion spec** of high-level components (camera, burst background, device, platformer, explosion, block or text title, sparkles, flash). It compiles into a full project with synced sound, in any aspect from one file: `node scripts/compose.cjs spec.json --format all --preview --video`. Any LLM can write specs ([COMPOSER.md](agent/motion-forge/COMPOSER.md)), and the studio's AI workspace accepts them directly.
+- **Sound:** projects can carry a data-only `soundtrack` of 8-bit music and 23 synced sound effects. A dependency-free synthesiser builds it, the studio previews it (**♪ Sound**), browser recording includes it, and the CLI muxes it automatically. You can also mux your own file with `--audio`.
 - A model-independent authoring agent: guidelines, schema, examples, prompts, asset embedding and validation tools. Use your preferred LLM; no model service is included or contacted.
 
 ## Five-minute start
@@ -42,6 +44,10 @@ to watch all five, inspect their storyboards and open the editable projects.
 For a full technical explainer built entirely in WMGE (3D chip, load/store, registers,
 pipeline, caches, SoC and TrustZone), see the [ARM architecture film](docs/ARM_ARCHITECTURE.md).
 
+For a 6-second arcade game intro **with music and synced sound effects** in 9:16 and 16:9,
+see [GAME CONVO](docs/intro-prompts/game-convo.md): the original prompt, the 1.3 KB motion spec that builds it,
+and a scene-by-scene breakdown. Use `npm run intro -- --title "YOUR TITLE"` for the same intro with your own title.
+
 **Demos gallery.** Run `npm start`, then click **▶ Demos** in the studio's top bar
 (or open `http://127.0.0.1:4173/examples/demos/`). Every demo is a card: click
 **Watch** to play it in the player, **Open in studio** to edit it, or view its prompt.
@@ -50,7 +56,8 @@ playback runs through every scene in order. Deep links: `examples/demos/?demo=<k
 or `index.html?demo=<key>&play=1` (add `&loop=1` to repeat). Rebuild the gallery
 (projects, manifest, posters) with `node scripts/build-demos.cjs`, and add
 `--video --ffmpeg <path-to-ffmpeg>` to render the MP4 previews into the gitignored
-`examples/demos/renders/` folder. Without a video, a card plays in the live engine.
+`examples/demos/renders/` folder. Demos whose project has a soundtrack render and play with sound.
+Without a video, a card plays in the live engine.
 
 1. Open `index.html`. Six original technical templates are already loaded.
 2. Select a scene. Open **Scene & theme** to try palettes and backgrounds.
@@ -79,7 +86,7 @@ It then builds a complete multi-scene project with layered atmosphere, beat-spec
 
 In the editor, open **AI workspace**, describe your scene (one line is enough; see Smart director above), then **Copy smart prompt**. Paste it into your model. Paste the returned complete JSON back into the editor, validate and apply. Large image/video payloads are replaced by markers in the prompt; the editor restores them by existing asset ID. Keep the same project open while doing this. These markers are an editor import convenience; saved project files always contain real embedded images.
 
-For a coding agent, give it [AGENTS.md](AGENTS.md) and [the Motion Forge agent](agent/motion-forge/SKILL.md). For chat-only LLMs, use [the portable system prompt](agent/motion-forge/SYSTEM_PROMPT.txt) with the [scene reference](references/scene-format.md), icon catalog and one example. No particular vendor or tool protocol is required.
+For a coding agent, give it [AGENTS.md](AGENTS.md) and [the Motion Forge agent](agent/motion-forge/SKILL.md). For chat-only LLMs, use [the portable system prompt](agent/motion-forge/SYSTEM_PROMPT.txt) with the [scene reference](references/scene-format.md), icon catalog and one example. For intros and short clips with sound, also give it [COMPOSER.md](agent/motion-forge/COMPOSER.md) (about 1.8k tokens) so it can answer with a compact motion spec. No particular vendor or tool protocol is required.
 
 An LLM can also embed local assets with:
 
@@ -102,19 +109,19 @@ npm run test:browser
 node scripts/render.cjs --project examples/pipeline.motion.json --scene pipeline --out renders/pipeline --fps 30 --width 1920 --height 1080
 ```
 
-Rendering advances to exact timestamps independently of playback speed. See [export recipes](docs/EXPORT.md) for direct 4K MP4/WebM, alpha sequences, all-scene renders, custom Chrome paths and limitations. `examples/advanced.motion.json` contains five editable 3D/material scenes. Run `npm run test:advanced` for 3D/video integration checks. Browser recording is a real-time preview; use the CLI for final production.
+Rendering advances to exact timestamps independently of playback speed. See [export recipes](docs/EXPORT.md) for direct 4K MP4/WebM, soundtracks (`--audio`), alpha sequences, all-scene renders, custom Chrome paths and limitations. `examples/advanced.motion.json` contains five editable 3D/material scenes. Run `npm run test:advanced` for 3D/video integration checks. Browser recording is a real-time preview; use the CLI for final production.
 
 ## Project structure
 
 | Folder / file | Purpose |
 | --- | --- |
-| `index.html`, `src/` | Standalone editor, SVG engine, example scene builders, smart director (`src/director.js`), bundled icon registry |
+| `index.html`, `src/` | Standalone editor, SVG engine, example scene builders, smart director (`src/director.js`), motion composer (`src/composer.js`), soundtrack synthesiser (`src/soundtrack.js`), bundled icon registry |
 | `assets/material-icons/` | Original SVGs, pinned upstream provenance and Apache license |
 | `assets/vendor/`, `src/elements.js` | Local Three.js build, Lucide paths and original licenses; reproduce with `npm run build:vendor` |
 | `agent/motion-forge/` | Portable agent skill, system prompt and reusable creative briefs |
 | `references/` | Scene format and machine-readable JSON Schema |
 | `examples/` | Complete, editable project files; original demonstration image |
-| `scripts/` | Local server, validation, image embedding, schema generation and frame export |
+| `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis and the game-intro generator |
 | `tests/` | Renderer, validation, browser interaction, image and export checks |
 | `docs/` | User guide, export instructions and verified capability notes |
 
@@ -122,7 +129,7 @@ Rendering advances to exact timestamps independently of playback speed. See [exp
 
 This is a **hybrid SVG/WebGL motion graphics engine**. 3D modeling means procedural primitive composition, not a full vertex/face editor or external mesh importer. Gas/water/liquid-metal animations are deterministic stylized shaders, not fluid dynamics. Glass uses Three.js physical transmission and a local procedural reflection environment; the optional mirror is one planar reflection, not recursive ray tracing. Transparent glass refracts other objects within its own 3D viewport, not an arbitrary video behind that viewport. WebGL support is required only for 3D/effect scenes.
 
-Video compositing is visual only: there is no audio mixer, full video editing timeline, After Effects import or automatic reconstruction of reference footage. Browser MP4 depends on codec support and browser recording is real-time; deterministic final MP4/WebM requires a separately installed local FFmpeg. Existing version-1 SVG projects remain compatible and usable without WebGL.
+Video compositing does not mix source-video audio, and the editor has no audio mixer, full video editing timeline, After Effects import or automatic reconstruction of reference footage. A project's synthesised soundtrack makes stylised 8-bit music and effects, not recorded or realistic sound; replace it with your own file using `--audio`. Browser MP4 depends on codec support and browser recording is real-time; deterministic final MP4/WebM requires a separately installed local FFmpeg. Existing version-1 SVG projects remain compatible and usable without WebGL.
 
 Text uses system fonts and explicit line breaks. `width` is a layout/selection box, not an automatic text-wrap rule. Check exported frames on the machine used for final rendering. SVG imports intentionally exclude text, scripts, filters, styles and external references; convert a complex logo to PNG first. Only local raster data is used in project image layers, avoiding network dependencies and canvas cross-origin failures.
 

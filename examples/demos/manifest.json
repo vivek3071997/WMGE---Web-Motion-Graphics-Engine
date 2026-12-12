@@ -1,5 +1,48 @@
 [
   {
+    "key": "game-convo",
+    "category": "Game intros",
+    "title": "GAME CONVO / Arcade intro (16:9)",
+    "summary": "Landscape 6-second intro with sound: a blue handheld console zooms in, a pixel runner jumps the poles and falls, the console explodes into pixel blocks that assemble the title.",
+    "tags": [
+      "Sound",
+      "3D",
+      "Pixel art",
+      "Motion spec",
+      "16:9"
+    ],
+    "scenes": 2,
+    "duration": 6,
+    "project": "examples/demos/projects/game-convo.motion.json",
+    "poster": "examples/demos/posters/game-convo.jpg",
+    "video": "examples/demos/renders/game-convo.mp4",
+    "prompt": "docs/intro-prompts/game-convo.md",
+    "audio": true,
+    "spec": "examples/specs/game-convo.spec.json"
+  },
+  {
+    "key": "game-convo-vertical",
+    "category": "Game intros",
+    "title": "GAME CONVO / Arcade intro (9:16)",
+    "summary": "Vertical 6-second intro with sound: a blue handheld console zooms in, a pixel runner jumps the poles and falls, the console explodes into pixel blocks that assemble the title.",
+    "tags": [
+      "Sound",
+      "3D",
+      "Pixel art",
+      "Motion spec",
+      "9:16"
+    ],
+    "scenes": 2,
+    "duration": 6,
+    "project": "examples/demos/projects/game-convo-vertical.motion.json",
+    "poster": "examples/demos/posters/game-convo-vertical.jpg",
+    "video": "examples/demos/renders/game-convo-vertical.mp4",
+    "prompt": "docs/intro-prompts/game-convo.md",
+    "audio": true,
+    "spec": "examples/specs/game-convo.spec.json",
+    "orientation": "portrait"
+  },
+  {
     "key": "arm-architecture",
     "category": "Explainers",
     "title": "ARM Architecture",

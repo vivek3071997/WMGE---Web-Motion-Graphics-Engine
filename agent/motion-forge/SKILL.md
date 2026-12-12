@@ -1,6 +1,6 @@
 ---
 name: motion-forge
-description: Design and edit Motion Forge motion graphics as portable JSON. Use for technical diagrams, complex shot choreography, procedural 3D models, glass and mirrors, gas/water/liquid-metal effects, animated shadows, custom-video overlays and MP4/WebM rendering.
+description: Design and edit Motion Forge motion graphics as portable JSON. Use for technical diagrams, complex shot choreography, short-form intros with synced sound, procedural 3D models, glass and mirrors, gas/water/liquid-metal effects, animated shadows, custom-video overlays and MP4/WebM rendering.
 ---
 
 # Motion Forge agent
@@ -9,6 +9,7 @@ Turn a creative brief into an editable, validated scene project. Use the user's 
 
 ## Learn only what this scene needs
 
+- **Intros, logo stings, social clips, game-style moments, anything "with sound":** read [COMPOSER.md](COMPOSER.md) (about 1.8k tokens) and write a ~1–2 KB **motion spec**. Copy and adapt [examples/specs/](../../examples/specs/). Do not hand-write hundreds of keyframed layers: the composer builds the camera rig, particles, 3D, typography and synced sound for you. Build and review with `node scripts/compose.cjs spec.json --format all --preview`.
 - Read [scene format](../../references/scene-format.md) for coordinates, layer types, keyframes and limitations.
 - Use [project.schema.json](../../references/project.schema.json) for exact field names; run the semantic validator as well when tools are available.
 - Inspect [the icon catalog](../../assets/material-icons/catalog.json) to choose actual icon names. Do not invent icon IDs.
@@ -29,6 +30,19 @@ Use physical `glass` transmission/IOR, reflective `liquidMetal`, rippling `water
 For video overlays, embed the supplied MP4/WebM as an asset and place a root `video` layer **before** its graphics. Set `fit`, source `trim`, `playbackRate` and `loop` deliberately. Non-looped clips hold their final frame; source audio is not mixed. Never fabricate video bytes or remote asset links. Preserve existing media markers and IDs in editor prompts.
 
 Layer `shadowBlur`, `shadowX`, `shadowY` and `shadowColor` provide editable drop shadows; the first three can be keyframed. Avoid excessive blur and low-contrast glass behind body text. Prefer readable holds over continuous camera movement.
+
+## Short-form clips with sound: the motion composer
+
+For punchy 3–15 s intros, logo stings and social clips, write a motion spec ([COMPOSER.md](COMPOSER.md)); the worked example is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md).
+
+1. **Plan beats as scenes:** a hook (a fast camera push or burst), the story beat, the payoff hit on a hard cut (explosion, slam or flash), then the title and a hold of at least 0.8 s. Put a new scene at each hard cut, and redeclare persistent elements in it (for example `device` with `explodeAt`).
+2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. Use raw `layers` (with `parentId: "cam"`) for anything else.
+3. **Camera:** use 2–4 keys per scene. `focus` is the design point that `at` holds on stage while zooming. Use short decaying `shakes` on impacts.
+4. **Formats:** author one primary format and add `"@16:9": {...}` overrides only where the layout must change (camera `at`, `fit`, title `maxCell`/`center`).
+5. **Sound:** the components emit their own cues. Add `music` sections in absolute seconds, and cut them on the failure or impact beat. Use extra `sounds` only for hits the components don't cover.
+6. **Build, look, fix:** run `node scripts/compose.cjs spec.json --format all --preview`, read the contact sheet, adjust and rebuild. Add `--video` for the final MP4 with sound.
+
+Hand-written projects can also carry sound. Add an optional `soundtrack` (cues in absolute video seconds; see [scene format](../../references/scene-format.md#soundtrack)), and derive its cue times from the same values as your keyframes. The studio plays it, browser recording includes it, and `render.cjs` muxes it automatically. `--audio file` replaces it with the user's own music. Never fetch audio from the internet.
 
 ## Expand short briefs before authoring
 
@@ -87,7 +101,7 @@ Manifest paths are relative to the manifest. Embedding accepts PNG/JPEG/WebP and
 2. When browser tools are available, inspect the beginning, each reveal, the middle and the final hold. Check clipping, overlapping text, contrast, image proportions, pointer paths and graph connectivity.
 3. Seek backwards and revisit a timestamp to check deterministic output. Use a fixed timestamp for stills.
 4. Export a short preview or representative frames when asked. Use exact frame rendering and FFmpeg for production MP4/WebM; browser recording is best effort and MP4 support varies. Mixed 3D/video scenes require PNG/video, not editable SVG. State which checks were actually performed.
-5. Deliver editable JSON, needed original assets/credits and requested render files. Describe any missing assets or renderer limitations. Do not claim sound design, fluid simulation or a full video exists when only frames or a diagram were built.
+5. Deliver editable JSON (and the spec when you used the composer), needed original assets/credits and requested render files. Describe any missing assets or renderer limitations. Claim sound only when the project has a `soundtrack`, or a user file was muxed with `--audio`, and check the audio stream exists in the output. Never claim fluid simulation, or claim a full video exists when only frames or a diagram were built.
 
 ## Model-independent hand-off
 

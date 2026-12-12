@@ -53,6 +53,20 @@ test("FFmpeg argument arrays encode correct containers without shell interpolati
   assert.deepEqual(webm.slice(webm.indexOf("-b:v"), webm.indexOf("-b:v") + 2), ["-b:v", "0"]);
 });
 
+test("--audio muxes a soundtrack padded/cut to the video length, and needs a video format", () => {
+  const mp4 = encodingArgs(settings(options({ audio: "music & fx.wav" }), project), "frames", "clip.mp4");
+  assert.ok(!mp4.includes("-an"));
+  assert.deepEqual(mp4.slice(mp4.indexOf("music & fx.wav") - 1, mp4.indexOf("music & fx.wav") + 1), ["-i", "music & fx.wav"]);
+  for (const value of ["apad", "-shortest", "aac", "1:a:0"]) assert.ok(mp4.includes(value), value);
+  const webm = encodingArgs(settings(options({ format: "webm", out: "clip.webm", audio: "a.ogg" }), project), "frames", "clip.webm");
+  assert.ok(webm.includes("libopus") && !webm.includes("aac"));
+  assert.throws(() => settings({ out: "frames", audio: "a.wav" }, project), /require --format/);
+  assert.throws(() => settings(options({ audio: "a.txt" }), project), /--audio must be/);
+  assert.equal(settings(options({ audio: "none" }), project).audio, undefined, "--audio none disables a project soundtrack");
+  const offset = encodingArgs({ ...settings(options({ audio: "a.wav" }), project), audioOffset: 3.5 }, "frames", "clip.mp4");
+  assert.deepEqual(offset.slice(offset.indexOf("-ss"), offset.indexOf("-ss") + 4), ["-ss", "3.5", "-i", "a.wav"], "single-scene renders seek the audio");
+});
+
 test("FFmpeg missing executable and failed encodes report actionable errors", async () => {
   await assert.rejects(runFFmpeg(path.join(__dirname, "nonexistent-ffmpeg.exe"), ["-version"]),
     /FFmpeg executable not found.*Install FFmpeg.*--ffmpeg/);

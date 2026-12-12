@@ -64,6 +64,8 @@
       $("download-video").href = ROOT + d.video;
       film.poster = ROOT + d.poster;
       film.src = ROOT + d.video;
+      // Demos with a soundtrack play with sound; the click that opened the player allows it.
+      film.muted = !d.audio;
     } else film.removeAttribute("src");
     history.replaceState(null, "", `?demo=${d.key}`);
     if (!dialog.open) dialog.showModal();
@@ -78,9 +80,10 @@
   }
 
   function card(d) {
-    const thumb = el("button", { className: "thumb", type: "button", title: `Watch ${d.title}` },
+    const thumb = el("button", { className: `thumb${d.orientation === "portrait" ? " portrait" : ""}`, type: "button", title: `Watch ${d.title}` },
       el("img", { src: ROOT + d.poster, alt: "", loading: "lazy" }),
       el("span", { className: "play", textContent: "▶" }),
+      ...(d.audio ? [el("span", { className: "badge sound", textContent: "♪ Sound" })] : []),
       el("span", { className: "badge left", textContent: d.category }),
       el("span", { className: "badge right", textContent: `${fmt(d.duration)} · ${d.scenes} scene${d.scenes > 1 ? "s" : ""}` }));
     thumb.onclick = () => open(d);

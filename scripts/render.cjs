@@ -12,8 +12,9 @@ const PRESETS = [
 ];
 const OPTIONS = new Set([
   "project", "out", "scene", "fps", "width", "height", "browser",
-  "format", "ffmpeg", "crf", "preset",
+  "format", "ffmpeg", "crf", "preset", "audio",
 ]);
+const AUDIO_TYPES = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus"];
 
 function args(argv = process.argv.slice(2)) {
   const result = {};
@@ -28,7 +29,7 @@ function args(argv = process.argv.slice(2)) {
     result[name] = argv[i + 1];
   }
   if (!result.project || !result.out)
-    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium]");
+    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium] [--audio soundtrack.wav]");
   return result;
 }
 
@@ -41,8 +42,10 @@ function settings(a, project) {
     throw new Error("Use integer fps 1–60 and dimensions 256–4096.");
   if (a.format !== undefined && !["mp4", "webm"].includes(a.format))
     throw new Error("--format must be mp4 or webm.");
-  if (!a.format && ["ffmpeg", "crf", "preset"].some((key) => a[key] !== undefined))
-    throw new Error("--ffmpeg, --crf and --preset require --format.");
+  if (!a.format && ["ffmpeg", "crf", "preset", "audio"].some((key) => a[key] !== undefined))
+    throw new Error("--ffmpeg, --crf, --preset and --audio require --format.");
+  if (a.audio !== undefined && a.audio !== "none" && !AUDIO_TYPES.includes(path.extname(a.audio).toLowerCase()))
+    throw new Error(`--audio must be none or one of ${AUDIO_TYPES.join(", ")}.`);
   if (a.format && path.extname(a.out).toLowerCase() !== `.${a.format}`)
     throw new Error(`--out must name a .${a.format} file.`);
   if (a.format === "mp4" && (width % 2 || height % 2))
@@ -53,16 +56,23 @@ function settings(a, project) {
     maxCrf = a.format === "webm" ? 63 : 51;
   if (!Number.isInteger(crf) || crf < 0 || crf > maxCrf)
     throw new Error(`--crf must be an integer from 0 to ${maxCrf}.`);
-  return { fps, width, height, crf, format: a.format, preset: a.preset || "medium" };
+  return { fps, width, height, crf, format: a.format, preset: a.preset || "medium", audio: a.audio === "none" ? undefined : a.audio, audioOffset: 0 };
 }
 
 function encodingArgs(config, frameDir, output) {
   const common = [
     "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
     "-framerate", String(config.fps), "-start_number", "0",
-    "-i", path.join(frameDir, "frame-%06d.png"), "-an",
+    "-i", path.join(frameDir, "frame-%06d.png"),
   ];
-  return common.concat(config.format === "mp4"
+  // A soundtrack is padded with silence and cut at the last frame, so the video length always wins.
+  // audioOffset skips earlier scenes when a single scene of a project soundtrack is rendered.
+  const audio = config.audio
+    ? [...(config.audioOffset ? ["-ss", String(config.audioOffset)] : []), "-i", config.audio,
+       "-map", "0:v:0", "-map", "1:a:0", "-af", "apad", "-shortest",
+       ...(config.format === "mp4" ? ["-c:a", "aac", "-b:a", "256k"] : ["-c:a", "libopus", "-b:a", "192k"]), "-ar", "48000"]
+    : ["-an"];
+  return common.concat(audio, config.format === "mp4"
     ? ["-c:v", "libx264", "-crf", String(config.crf), "-preset", config.preset,
        "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
     : ["-c:v", "libvpx-vp9", "-crf", String(config.crf), "-b:v", "0",
@@ -114,6 +124,11 @@ async function main(argv = process.argv.slice(2)) {
       throw new Error(a.format ? "Output file already exists; it will not be overwritten."
         : "Output folder must be an empty directory. Existing files will not be overwritten.");
     if (a.format) await runFFmpeg(a.ffmpeg || "ffmpeg", ["-version"]);
+    if (config.audio) {
+      config.audio = path.resolve(config.audio);
+      if (!exists(config.audio) || !fs.statSync(config.audio).isFile())
+        throw new Error(`Audio file not found: ${config.audio}`);
+    }
     let playwright;
     try { playwright = require("playwright"); }
     catch {
@@ -149,6 +164,15 @@ async function main(argv = process.argv.slice(2)) {
       privateDir = fs.mkdtempSync(path.join(path.dirname(out), ".motion-render-"));
       fs.chmodSync(privateDir, 0o700);
       framesDir = privateDir;
+      // A project soundtrack is synthesised and muxed automatically unless --audio was given.
+      if (a.audio === undefined && project.soundtrack) {
+        config.audio = path.join(privateDir, "soundtrack.wav");
+        fs.writeFileSync(config.audio, require("../src/soundtrack.js").toWav(require("../src/soundtrack.js").synthesize(project)), { flag: "wx" });
+      }
+      if (config.audio) {
+        const first = project.scenes.indexOf(scenes[0]);
+        config.audioOffset = project.scenes.slice(0, first).reduce((sum, s) => sum + s.duration, 0);
+      }
     } else fs.mkdirSync(out, { recursive: true });
     let index = 0;
     const manifest = { project: project.name, width, height, fps, frames: 0, scenes: [] };

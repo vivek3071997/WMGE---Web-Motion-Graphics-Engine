@@ -158,6 +158,23 @@ In a browser, the same API is `window.MotionForge`. `validate(project)` returns 
 
 The editor exposes `MotionForgeApp.getProject()`, `setProject(project)` (validates), async `renderFrame(sceneId,seconds)`, `select(layerId)`, `getTime()`, `importImage(file)` and `importVideo(file)`. Always await `renderFrame` before capture: it returns SVG for 2D scenes or a PNG data URI for mixed scenes. `renderSVG` explicitly rejects mixed scenes instead of dropping content. `setProject` does not snapshot or autosave; save explicitly. `window.ready` indicates startup completion. `?export=1&scene=intro&t=2.5` opens clean rendering; IDs must exist. Escape leaves interactive clean preview.
 
+## Soundtrack
+
+A project may include an optional, data-only `soundtrack`. It is synthesised locally by `src/soundtrack.js`, with no network access and no code execution. The studio plays it during preview, browser recording includes it, and `scripts/render.cjs` muxes it into MP4/WebM automatically.
+
+```json
+"soundtrack": {
+  "version": 1, "seed": 1212, "volume": 1, "fadeOut": 0.08,
+  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120 }],
+  "cues":  [{ "time": 0.8, "sound": "jump" }, { "time": 3.5, "sound": "explosion", "pan": 0 }],
+  "duck":  [{ "time": 3.5, "depth": 0.5, "length": 0.3 }]
+}
+```
+
+All times are **absolute video seconds** across the storyboard, not scene-relative. The scenes set the soundtrack's length, so a project soundtrack has no `duration`, and cues after the end are simply not heard. Field ranges, the music grammar and the sound list are in [EXPORT.md](../docs/EXPORT.md#soundtracks-music-and-sound-effects). Sounds: `whoosh`, `whooshUp`, `powerOn`, `gameStart`, `pop`, `click`, `jump`, `land`, `coin`, `bonk`, `failNotes`, `fall`, `glitch`, `explosion`, `tick`, `logoHit`, `chime`, `hum`, `arpRiser`, `drumFill`, `kick`, `snare`, `hat`.
+
+Motion specs (`{"spec": 1, ...}`, see [COMPOSER.md](../agent/motion-forge/COMPOSER.md)) compile to projects whose soundtrack the components fill in automatically.
+
 ## Procedural 3D
 
 The version remains 1; extensions preserve existing fields. A `scene3d` layer's

@@ -138,6 +138,47 @@
   function stop() {
     playing = false;
     $("play").textContent = "▶";
+    stopSound();
+  }
+  // Soundtrack preview: synthesised once per soundtrack/scene timing and played in sync with the timeline.
+  const sound = { ctx: null, key: "", buffer: null, source: null };
+  const sceneOffset = (id) => {
+    let offset = 0;
+    for (const s of project.scenes) { if (s.id === id) return offset; offset += s.duration; }
+    return 0;
+  };
+  function soundBuffer() {
+    if (!project.soundtrack || !window.MotionSoundtrack || !(window.AudioContext || window.webkitAudioContext)) return null;
+    const key = JSON.stringify(project.soundtrack) + "|" + project.scenes.map((s) => s.duration).join(",");
+    if (sound.key !== key) {
+      const audio = window.MotionSoundtrack.synthesize(project);
+      sound.ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      const buffer = sound.ctx.createBuffer(2, audio.channels[0].length, audio.sampleRate);
+      audio.channels.forEach((ch, i) => buffer.copyToChannel(Float32Array.from(ch), i));
+      sound.key = key;
+      sound.buffer = buffer;
+    }
+    return sound.buffer;
+  }
+  function stopSound() {
+    try { sound.source?.stop(); } catch {}
+    sound.source = null;
+  }
+  function startSound() {
+    stopSound();
+    if (!$("sound")?.checked) return;
+    let buffer;
+    try { buffer = soundBuffer(); } catch (e) { toast(`Soundtrack: ${e.message}`); return; }
+    if (!buffer) return;
+    sound.ctx.resume?.();
+    const offset = sceneOffset(sceneId) + time;
+    if (offset >= buffer.duration) return;
+    const source = sound.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(sound.ctx.destination);
+    // Whole-film playback runs on; single-scene playback stops at the scene end.
+    source.start(0, offset, sequence ? undefined : Math.max(0.001, scene().duration - time));
+    sound.source = source;
   }
   function formatTime(t) {
     return `${String(Math.floor(t / 60)).padStart(2, "0")}:${(t % 60).toFixed(2).padStart(5, "0")}`;
@@ -683,6 +724,7 @@
     $("resolution").textContent = `${project.width} × ${project.height}`;
     $("seek").max = scene().duration;
     $("duration-display").textContent = scene().duration.toFixed(1) + "s";
+    $("sound-label").hidden = !project.soundtrack;
     $("stage").style.aspectRatio = `${project.width} / ${project.height}`;
     $("scene-summary").textContent =
       `${project.scenes.length} scenes · ${project.fps} fps`;
@@ -951,7 +993,10 @@
     if (playing && time >= scene().duration) time = 0;
     last = performance.now();
     $("play").textContent = playing ? "Ⅱ" : "▶";
+    if (playing) startSound();
+    else stopSound();
   };
+  $("sound").onchange = () => { if (playing) startSound(); else stopSound(); };
   $("restart").onclick = () => {
     stop();
     time = 0;
@@ -974,9 +1019,12 @@
         time = 0;
         selected = null;
         renderUI();
+        if (next >= project.scenes.length) startSound();
       } else if (time >= d) {
-        if ($("loop").checked) time %= d;
-        else {
+        if ($("loop").checked) {
+          time %= d;
+          startSound();
+        } else {
           time = d;
           stop();
         }
@@ -1779,7 +1827,7 @@ ${JSON.stringify(draft.plan)}` : ""}`
 ${JSON.stringify(compact, null, 2)}`;
     return `You are a Motion Forge technical motion designer and procedural 3D art director.
 BRIEF: ${brief || "Improve this project while preserving its subject."}
-Return JSON only, no fences, scripts, HTML, expressions or remote URLs: ${hasLibrary ? 'a complete version-1 project, or {"project": <project>, "illustrations": [placements]}' : "a complete version-1 project"}.
+Return JSON only, no fences, scripts, HTML, expressions or remote URLs: ${hasLibrary ? 'a complete version-1 project, or {"project": <project>, "illustrations": [placements]}' : "a complete version-1 project"}, or (preferred for punchy intros, logo reveals and short social clips with sound) a compact MOTION SPEC as described below.
 Short briefs are normal: infer the missing decisions (genre, audience, beats, copy, palette, pacing, 3D, depth) like a senior motion designer instead of asking questions, and stay within what the user said. Never invent factual claims, statistics, quotes or asset bytes.
 Plan a clear shot progression with foreground typography, midground subjects, background atmosphere and readable holds. Use nested 2D components and multiple 3D objects, staggered keyframes, camera choreography and controlled lighting when useful; do not add effects without purpose.
 Canvas ${project.width}x${project.height}, ${project.fps} fps. Use 5% safe margins. All tracks use scene-relative seconds; no accumulated simulation. Preserve existing asset IDs and KEEP_EXISTING_EMBEDDED_ASSET markers; the editor restores image/video bytes. Request missing video rather than inventing it.
@@ -1810,7 +1858,10 @@ Glass uses physical transmission/IOR and procedural environment highlights, not 
 Layer tracks: [{property:"x",loop:false,keyframes:[{time:0,value:100},{time:2,value:400,easing:"easeOut"}]}].
 Layer numeric properties: ${M.NUM_PROPS.join(",")}; colours fill,stroke. Camera/light properties apply to scene3d, intensity/speed to effects. Object tracks use only keys from the object range map; rotations are degrees, scale defaults1.
 2..100 strictly increasing keys per track, one track/property, <=20 tracks/layer and <=18/object. Easings: ${Object.keys(M.EASINGS).join(",")}. Destination key controls easing. Seeded effects and exact seeking must remain deterministic.
-DELIVERY: validate schema AND semantic references/timing. Preview start, reveals, middle and end; revisit a timestamp. Check text contrast, occlusion, 3D framing, video trim and loop boundaries. Mixed 3D/video scenes export to PNG/MP4/WebM, not editable SVG. High-quality deterministic MP4/WebM requires the included CLI plus local FFmpeg; browser recording is best effort. No audio timeline or external model loading.
+DELIVERY: validate schema AND semantic references/timing. Preview start, reveals, middle and end; revisit a timestamp. Check text contrast, occlusion, 3D framing, video trim and loop boundaries. Mixed 3D/video scenes export to PNG/MP4/WebM, not editable SVG. High-quality deterministic MP4/WebM requires the included CLI plus local FFmpeg; browser recording is best effort. Sound: an optional project "soundtrack" {version:1,seed?,volume?,fadeOut?,music:[{from,to,bpm}],cues:[{time,sound,gain?,pan?,duration?,note?,bus?}],duck:[{time,depth,length}]} (absolute video seconds; sounds: ${M.SOUNDS.join(",")}) plays in preview and is muxed by the CLI. No external model loading.
+${window.MotionComposer ? `${window.MotionComposer.guide()}
+SPEC EXAMPLE (6 s arcade intro, 9:16 with 16:9 overrides)
+${JSON.stringify(window.MotionComposer.EXAMPLE)}` : ""}
 AVAILABLE MATERIAL ICONS
 ${Object.keys(M.icons).join(", ")}
 AVAILABLE LUCIDE SYMBOLS
@@ -1838,6 +1889,8 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
       throw new Error("Project exceeds the 170 MB import limit.");
     let p = JSON.parse(raw);
     pendingIllustrations = null;
+    // Agents may return a compact motion spec ({"spec": 1, ...}); the composer expands it to a full project.
+    if (p && typeof p === "object" && p.spec === 1) return M.assertValid(window.MotionComposer.compose(p).project);
     // Agents may return {"project": {...}, "illustrations": [placements]} to add local illustration depth.
     if (p && typeof p === "object" && !Array.isArray(p) && p.project && typeof p.project === "object") {
       if (p.illustrations !== undefined && !Array.isArray(p.illustrations))
@@ -1975,10 +2028,16 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
     button.disabled = true;
     $("export-png").disabled = true;
     try {
+      let audio = null;
+      if (p.soundtrack && $("sound").checked) {
+        try { audio = { buffer: soundBuffer(), context: sound.ctx, offset: sceneOffset(s.id) }; }
+        catch (e) { toast(`Soundtrack: ${e.message}`); }
+      }
       const result = await window.MotionVideo.record({
         canvas: c, paint: (t) => paint(c, p, s.id, t),
         duration: s.duration, fps: p.fps, format: $("video-format").value,
         bitrate: Number($("video-bitrate").value) * 1000000,
+        audio,
         isCancelled: () => recordCancel,
         onProgress: (progress) => { $("record-progress").value = progress; },
       });
@@ -2031,6 +2090,7 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
     },
     select,
     getTime: () => time,
+    soundState: () => ({ hasSoundtrack: !!project.soundtrack, playing: !!sound.source, duration: sound.buffer?.duration ?? null }),
   };
   window.renderFrame = window.MotionForgeApp.renderFrame;
   if (exportMode) {
@@ -2080,6 +2140,8 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
     last = performance.now();
     $("play").textContent = "Ⅱ";
     renderUI();
+    // Browsers may block audio until the first click; the timeline still plays.
+    startSound();
   }
   function loadDemo(demoPath) {
     return fetch(demoPath)

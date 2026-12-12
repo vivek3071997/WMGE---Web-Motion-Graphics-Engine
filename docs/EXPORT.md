@@ -12,7 +12,7 @@
 
 Keep the tab visible: hiding it cancels recording. Cancelled or failed recordings are discarded, not downloaded as incomplete successes. Frame pacing uses an absolute clock, but browser encoding and frame delivery remain best effort; very slow painting fails explicitly. Use the CLI for deterministic frame sampling. Video codecs do not preserve scene transparency reliably; use an opaque scene background for normal video delivery.
 
-**No audio is exported**, including audio embedded in uploaded video. Add voice-over, music and source-video audio in your video editor.
+**Sound in the editor:** when a project has a `soundtrack`, the **♪ Sound** toggle next to Loop plays it in sync with the preview, and **Record scene** includes it (WebM/Opus, or MP4/AAC where the browser supports it) from the matching point in the film. Audio embedded in uploaded video is not recorded.
 
 ## Deterministic CLI: frames, MP4 or WebM
 
@@ -67,6 +67,48 @@ node scripts\render.cjs --project examples\pipeline.motion.json --out "C:\Motion
 ```
 
 `--browser "C:\Program Files\Microsoft\Edge\Application\msedge.exe"` overrides `BROWSER_PATH`. Missing FFmpeg produces an actionable error before rendering; a missing encoder or failed encode reports FFmpeg's diagnostics. FFmpeg is not bundled.
+
+## Soundtracks: music and sound effects
+
+Sound is data. A project's optional `soundtrack` field (see [scene format](../references/scene-format.md#soundtrack)) is synthesised by `src/soundtrack.js`, which needs no dependencies and no network access. The output is deterministic: the same data always gives the same samples. **`render.cjs` muxes a project soundtrack automatically** whenever `--format` is set. When you render a single `--scene`, the audio starts at that scene's point in the film. Motion specs ([COMPOSER.md](../agent/motion-forge/COMPOSER.md)) fill in the soundtrack for you.
+
+```json
+"soundtrack": {
+  "version": 1, "seed": 1212, "volume": 1, "fadeOut": 0.08,
+  "music": [{ "from": 0.5, "to": 2.85, "bpm": 120, "drums": true, "lead": 1, "bass": 1, "transpose": 0 }],
+  "duck":  [{ "time": 3.5, "depth": 0.5, "length": 0.3 }],
+  "cues":  [{ "time": 0.8, "sound": "jump" }, { "time": 3.5, "sound": "explosion", "gain": 1.2, "pan": 0 }]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `music[]` | 8-bit chiptune sections (C–G–Am–F groove on a 16th-note grid). `to` is a hard musical cut with a 12 ms fade. `bpm` 60–220, `transpose` −24..24 semitones, `lead`/`bass` 0–2, `drums` boolean. |
+| `cues[]` | `time` in absolute video seconds, `sound` preset, optional `gain` 0–4, `pan` −1..1, `duration` (for sweeps), `note` (MIDI, for `chime`), `bus` `sfx`/`music` (music is ducked). |
+| `duck[]` | Temporarily lowers the music under big hits. |
+| `volume`, `fadeOut`, `seed`, `sampleRate` | Master level 0–1 (peak −1 dBFS at 1), end fade in seconds, random seed for noise, and 22050/44100/48000 Hz. |
+
+Sound presets: `whoosh`, `whooshUp`, `powerOn`, `gameStart`, `pop`, `click`, `jump`, `land`, `coin`, `bonk`, `failNotes`, `fall`, `glitch`, `explosion`, `tick`, `logoHit`, `chime`, `hum`, `arpRiser`, `drumFill`, `kick`, `snare`, `hat`. Unknown fields and sounds are rejected.
+
+Cue times are absolute across the whole storyboard: add earlier scenes' durations to a scene-relative keyframe time. Derive cues from the same timing values as your keyframes so retiming stays synchronised.
+
+```powershell
+node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --ffmpeg "C:\Tools\ffmpeg\bin\ffmpeg.exe"   # soundtrack included
+node scripts\soundtrack.cjs intro.motion.json intro.wav                                                                       # WAV only
+node scripts\render.cjs --project intro.motion.json --format mp4 --out intro.mp4 --audio music.mp3                           # your own audio instead
+```
+
+`--audio` (MP4 or WebM only) accepts `none` (silent), `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.ogg` or `.opus`. Audio is encoded as AAC 256 kb/s (MP4) or Opus 192 kb/s (WebM) at 48 kHz. It is padded with silence or cut at the last frame, so the video length always defines the clip length. `scripts/soundtrack.cjs` also accepts a standalone sheet, which is the same object plus a `duration` in seconds.
+
+### Motion specs and the game-intro generator
+
+`node scripts/compose.cjs spec.json --format all --preview [--video]` compiles a motion spec to a project for each format. It also writes a 12-frame contact sheet and, with `--video`, an MP4 with sound. `scripts/build-game-intro.cjs` fills the [GAME CONVO spec](../examples/specs/game-convo.spec.json) with your title and colours. See [docs/intro-prompts/game-convo.md](intro-prompts/game-convo.md).
+
+```powershell
+node scripts\build-game-intro.cjs --title "GAME CONVO" --aspect 16:9 --out "C:\Motion exports\intro" --spec --video --ffmpeg "C:\Tools\ffmpeg\bin\ffmpeg.exe"
+```
+
+Options: `--title` (1–24 characters: A–Z, 0–9 and `! ? - . & '`), `--aspect 9:16|16:9`, `--background`/`--console` `#RRGGBB`, `--seed`, `--name`, `--spec` (also write the editable spec) and `--video`. Existing files are never overwritten.
 
 ## Other encoding workflows
 

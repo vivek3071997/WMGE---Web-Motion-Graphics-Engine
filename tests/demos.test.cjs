@@ -31,6 +31,17 @@ test("every demo project validates and matches its manifest summary", () => {
   }
 });
 
+test("demos with sound embed a valid soundtrack", () => {
+  const withAudio = manifest.filter((d) => d.audio);
+  assert.ok(withAudio.length >= 1);
+  for (const d of withAudio) {
+    const p = JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8"));
+    assert.ok(p.soundtrack && p.soundtrack.cues.length, d.key);
+    assert.deepEqual(M.validate(p), [], d.key);
+    if (d.spec) assert.ok(fs.existsSync(path.join(root, d.spec)), `${d.key}: missing ${d.spec}`);
+  }
+});
+
 test("generated director demos carry no third-party images", () => {
   for (const d of manifest.filter((x) => x.brief)) {
     const p = JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8"));

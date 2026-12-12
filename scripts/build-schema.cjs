@@ -207,6 +207,19 @@ for (const [type, props] of Object.entries(specifics)) {
   ]);
 }
 defs.layer = { oneOf: M.TYPES.map(ref) };
+defs.soundtrack = obj({
+  version: { const: 1 },
+  name: str(160),
+  sampleRate: en(22050, 44100, 48000),
+  seed: { type: "integer", minimum: 0, maximum: 2 ** 31 },
+  fadeOut: n(0, 10),
+  volume: n(0, 1),
+  music: { type: "array", maxItems: 50, items: obj({ from: n(0, 600), to: n(0, 600), bpm: n(60, 220), transpose: n(-24, 24),
+    drums: bool, lead: n(0, 2), bass: n(0, 2) }, ["from", "to"]) },
+  cues: { type: "array", maxItems: 4000, items: obj({ time: n(0, 600), sound: en(...M.SOUNDS), gain: n(0, 4), pan: n(-1, 1),
+    duration: n(0.01, 30), note: n(0, 127), bus: en("sfx", "music") }, ["time", "sound"]) },
+  duck: { type: "array", maxItems: 200, items: obj({ time: n(0, 600), depth: n(0, 1), length: n(0.01, 10) }, ["time", "depth", "length"]) },
+}, ["version"]);
 defs.scene = obj(
   {
     id: ref("id"),
@@ -238,6 +251,7 @@ const schema = {
         additionalProperties: ref("asset"),
       },
       scenes: { type: "array", minItems: 1, maxItems: 60, items: ref("scene") },
+      soundtrack: ref("soundtrack"),
     },
     ["version", "name", "width", "height", "fps", "theme", "assets", "scenes"],
   ),

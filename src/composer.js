@@ -1,0 +1,774 @@
+/* Motion Forge composer - MIT. Compiles a compact, data-only motion spec into a complete
+   project with an embedded, synchronised soundtrack. Works in Node and the browser.
+   A spec names high-level components (camera, burst background, device, platformer,
+   explosion, block title, ...); each expands into dozens of keyframed layers and emits
+   its own sound cues, so an agent writes ~2 KB instead of ~400 KB of project JSON. */
+(function (root, factory) {
+  const api = factory(typeof module === "object" && module.exports ? require("./engine.js") : root.MotionForge);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.MotionComposer = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (M) {
+  "use strict";
+  const FORMATS = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
+  const EASE = {
+    linear: (u) => u,
+    easeIn: (u) => u * u * u,
+    easeOut: (u) => 1 - (1 - u) ** 3,
+    easeInOut: (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2),
+    backOut: (u) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; },
+  };
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
+  function rng(key) {
+    let h = 2166136261;
+    for (const ch of String(key)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    let seed = h >>> 0;
+    const next = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    next.range = (a, b) => a + (b - a) * next();
+    next.pick = (arr) => arr[Math.floor(next() * arr.length)];
+    return next;
+  }
+  const hex6 = (c) => /^#[0-9a-f]{6}$/i.test(c || "");
+  function mix(a, b, u) {
+    const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+    return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * u).toString(16).padStart(2, "0")).join("");
+  }
+  const roundRect = (x, y, w, h, r) =>
+    `M ${x + r} ${y} H ${x + w - r} Q ${x + w} ${y} ${x + w} ${y + r} V ${y + h - r} Q ${x + w} ${y + h} ${x + w - r} ${y + h} H ${x + r} Q ${x} ${y + h} ${x} ${y + h - r} V ${y + r} Q ${x} ${y} ${x + r} ${y} Z`;
+
+  // 5x7 block font. Every glyph is 5 cells wide.
+  const FONT = {
+    A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"], B: ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    C: [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."], D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"], F: ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    G: [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."], H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    I: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"], J: ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+    K: ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"], L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"], N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."], P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    Q: [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"], R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."], T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."], V: ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    W: ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"], X: ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+    Y: ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."], Z: ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+    0: [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."], 1: ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    2: [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"], 3: ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+    4: ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."], 5: ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+    6: [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."], 7: ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+    8: [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."], 9: [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
+    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."], "?": [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
+    "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."], ".": [".....", ".....", ".....", ".....", ".....", ".....", "..#.."],
+    "&": [".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"], "'": ["..#..", "..#..", ".....", ".....", ".....", ".....", "....."],
+  };
+  // Splits words into 1-3 lines and picks the layout with the largest block size.
+  function layoutTitle(title, maxW, maxH, maxCell) {
+    const words = String(title).toUpperCase().trim().split(/\s+/).filter(Boolean);
+    if (!words.length || words.join(" ").length > 24) throw new Error("blockTitle.text needs 1-24 characters.");
+    const bad = [...new Set(words.join("").split("").filter((ch) => !FONT[ch]))];
+    if (bad.length) throw new Error(`blockTitle.text has unsupported characters: ${bad.join(" ")}. Use A-Z, 0-9 and ! ? - . & ' (or textTitle).`);
+    let best = null;
+    const tryLines = (lines) => {
+      const cols = Math.max(...lines.map((l) => l.length * 6 - 1));
+      const cell = Math.floor(Math.min(maxCell, maxW / cols, maxH / (lines.length * 9 - 2)));
+      if (!best || cell > best.cell) best = { lines, cell };
+    };
+    const split = (rest, k, acc) => {
+      if (k === 1) return tryLines([...acc, rest.join(" ")]);
+      for (let i = 1; i <= rest.length - k + 1; i++) split(rest.slice(i), k - 1, [...acc, rest.slice(0, i).join(" ")]);
+    };
+    for (let k = 1; k <= Math.min(3, words.length); k++) split(words, k, []);
+    if (best.cell < 12) throw new Error("blockTitle.text is too long to stay readable; shorten it or use textTitle.");
+    return best;
+  }
+
+  // ---------------- per-scene build context ----------------
+  function makeContext(g, scene, offset) {
+    const ctx = {
+      g, scene, offset, dur: scene.duration, layers: [], overlays: [], cues: [], ducks: [], anchors: {}, ids: new Set(),
+      rand: (key) => rng(`${g.seed}|${scene.id}|${key}`),
+      add(layer) {
+        if (ctx.ids.has(layer.id)) throw new Error(`Scene ${scene.id}: duplicate layer id ${layer.id}; give components unique ids.`);
+        ctx.ids.add(layer.id);
+        if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
+        ctx.layers.push({ enter: "none", ...layer });
+        return layer;
+      },
+      overlay(layer) {
+        if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
+        ctx.ids.add(layer.id);
+        ctx.overlays.push({ enter: "none", ...layer });
+      },
+      cue(t, sound, extra = {}) {
+        if (!g.autoSound || t < 0 || t > ctx.dur + 1e-9) return;
+        ctx.cues.push({ time: r4(offset + t), sound, ...extra });
+      },
+      duck(t, depth, length) { if (g.autoSound) ctx.ducks.push({ time: r4(offset + t), depth, length }); },
+      // Keyframe track; keys after the scene end are dropped, times snap to 0.1 ms.
+      trk(property, keys, loop) {
+        const kf = [];
+        let last = -1;
+        for (const [time, value, easing] of keys) {
+          const t = Math.round(time * 10000) / 10000;
+          if (t <= last || t < 0 || t > ctx.dur + 1e-9) continue;
+          last = t;
+          const k = { time: t, value: typeof value === "number" ? Math.round(value * 1000) / 1000 : value };
+          if (easing) k.easing = easing;
+          kf.push(k);
+        }
+        if (!kf.length) return null;
+        if (kf.length === 1) {
+          const k = kf[0];
+          if (k.time + 0.001 <= ctx.dur) kf.push({ time: r4(k.time + 0.001), value: k.value });
+          else kf.unshift({ time: r4(k.time - 0.001), value: k.value });
+        }
+        const o = { property, keyframes: kf };
+        if (loop) o.loop = true;
+        return o;
+      },
+      // Samples fn at frame times into at most `max` linear keys.
+      sampled(property, fn, t0 = 0, t1 = ctx.dur, max = 100) {
+        const f0 = Math.round(t0 * g.fps), f1 = Math.round(Math.min(t1, ctx.dur) * g.fps);
+        if (f1 <= f0) return null;
+        const step = Math.max(1, Math.ceil((f1 - f0) / (max - 1))), keys = [];
+        for (let f = f0; f <= f1; f += step) keys.push([f / g.fps, fn(f / g.fps), "linear"]);
+        if (keys[keys.length - 1][0] < f1 / g.fps - 1e-9) keys.push([f1 / g.fps, fn(f1 / g.fps), "linear"]);
+        return ctx.trk(property, keys);
+      },
+    };
+    ctx.cam = cameraFn(scene.camera || {}, g, scene.id);
+    // Design-space point -> stage pixels at scene time t (follows zoom, pan and shake).
+    ctx.toStage = (t, x, y) => {
+      const c = ctx.cam(t);
+      return [c.x + g.DW / 2 + (x - g.DW / 2) * c.s, c.y + g.DH / 2 + (y - g.DH / 2) * c.s];
+    };
+    return ctx;
+  }
+
+  function cameraFn(cam, g, sceneId) {
+    const keys = (cam.keys && cam.keys.length ? cam.keys : [{ t: 0 }]).map((k) => ({ ...k })).sort((a, b) => a.t - b.t);
+    let prev = { zoom: 1, focus: [g.DW / 2, g.DH / 2], at: [g.W / 2, g.H / 2], rotate: 0 };
+    for (const k of keys) {
+      for (const f of ["zoom", "focus", "at", "rotate"]) if (k[f] === undefined) k[f] = prev[f];
+      prev = k;
+    }
+    const shakes = cam.shakes || [];
+    const seedOff = [...String(sceneId)].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    return (t) => {
+      let a = keys[0], b = keys[0], u = 0;
+      if (t >= keys[keys.length - 1].t) a = b = keys[keys.length - 1];
+      else for (let i = 0; i < keys.length - 1; i++)
+        if (t >= keys[i].t && t < keys[i + 1].t) {
+          a = keys[i]; b = keys[i + 1];
+          u = (EASE[b.ease] || EASE.easeInOut)((t - a.t) / (b.t - a.t));
+          break;
+        }
+      const zoom = lerp(a.zoom, b.zoom, u), S = g.K * zoom;
+      const fx = lerp(a.focus[0], b.focus[0], u), fy = lerp(a.focus[1], b.focus[1], u);
+      const ax = lerp(a.at[0], b.at[0], u), ay = lerp(a.at[1], b.at[1], u);
+      let sx = 0, sy = 0;
+      shakes.forEach((sh, i) => {
+        const dur = sh.dur ?? 0.2;
+        if (t < sh.t || t > sh.t + dur) return;
+        const k = (1 - (t - sh.t) / dur) ** 2 * (sh.amp ?? 10), f = Math.round(t * g.fps);
+        sx += hash(f + seedOff + i * 13) * k;
+        sy += hash(f * 1.7 + seedOff + i * 13 + 50) * k;
+      });
+      return {
+        s: S, zoom, rot: lerp(a.rotate, b.rotate, u), sx, sy,
+        x: g.OX + ax - g.W / 2 - (fx - g.DW / 2) * S + sx,
+        y: g.OY + ay - g.H / 2 - (fy - g.DH / 2) * S + sy,
+      };
+    };
+  }
+
+  // ---------------- components ----------------
+  const POLE_STYLES = [
+    { w: 44, c: "#18e0ff", cap: "#9ff6ff", sh: "#0b98c2" }, { w: 40, c: "#ffd21f", cap: "#fff1a0", sh: "#c79600" },
+    { w: 36, c: "#39ff7a", cap: "#b5ffcc", sh: "#17b049" }, { w: 40, c: "#ff8a1f", cap: "#ffd0a0", sh: "#c45d00" },
+    { w: 44, c: "#c86bff", cap: "#ecc8ff", sh: "#8a2bd6" },
+  ];
+  const INK = "#1b0336";
+
+  const COMPONENTS = {
+    device: {
+      doc: "Floating 3D-styled handheld game console (680×1080 design px) with screen group (520×400) for `in` children, D-pad, A/B buttons, power LED, CRT power-on and bob. explodeAt: swells, flashes white and vanishes (pair with explosion source).",
+      params: { id: "console", x: null, y: null, color: "#2e7dff", bezel: "#1b1f4f", buttonA: "#ff3d8b", buttonB: "#ffe81a", screen: "#10132e",
+        powerOn: 0.35, bob: true, presses: null, explodeAt: null, shadow: "#7a003f80" },
+      build(ctx, p, children) {
+        const { g } = ctx, W = 680, H = 1080, x0 = p.x ?? (g.DW - W) / 2, y0 = p.y ?? (g.DH - H) / 2;
+        const P = (s) => `${p.id}-${s}`;
+        const shades = p.color.toLowerCase() === "#2e7dff"
+          ? { mid: "#1d55d6", dark: "#1238a6", hi: "#9cc8ff", sheen: "#6aa8ff" }
+          : { mid: mix(p.color, "#000000", 0.3), dark: mix(p.color, "#000000", 0.5), hi: mix(p.color, "#ffffff", 0.55), sheen: mix(p.color, "#ffffff", 0.3) };
+        ctx.anchors[p.id] = { rect: [x0, y0, W, H], screen: [x0 + 80, y0 + 110, 520, 400],
+          colors: [p.color, p.color, p.color, shades.mid, shades.dark, p.bezel, p.buttonA, p.buttonB, shades.hi] };
+        const abs = (t) => ctx.offset + t, e = p.explodeAt;
+        const tracks = [];
+        if (p.bob) tracks.push(ctx.sampled("y", (t) => y0 + 9 * Math.sin((2 * Math.PI * abs(t)) / 2.2), 0, ctx.dur, 40),
+          ctx.sampled("rotation", (t) => 1.3 * Math.sin((2 * Math.PI * abs(t)) / 2.7 + 0.6), 0, ctx.dur, 40));
+        if (e !== null) tracks.push(ctx.trk("scale", [[e, 1], [e + 0.05, 1.07, "easeOut"]]), ctx.trk("opacity", [[0, 1], [e + 0.06, 1], [e + 0.067, 0, "step"]]));
+        ctx.add({ id: p.id, type: "group", name: "Device", parentId: "cam", x: x0, y: y0, width: W, height: H,
+          shadowBlur: 60, shadowX: 0, shadowY: 46, shadowColor: p.shadow, tracks });
+        const c = (o) => ctx.add({ parentId: p.id, ...o });
+        c({ id: P("back2"), type: "rect", x: 22, y: 26, width: W, height: H, radius: 72, fill: shades.dark });
+        c({ id: P("back1"), type: "rect", x: 11, y: 13, width: W, height: H, radius: 72, fill: shades.mid });
+        c({ id: P("body"), type: "rect", width: W, height: H, radius: 72, fill: p.color });
+        c({ id: P("hiTop"), type: "rect", x: 60, y: 16, width: 560, height: 18, radius: 9, fill: shades.hi, opacity: 0.6 });
+        c({ id: P("hiLeft"), type: "rect", x: 16, y: 80, width: 16, height: 880, radius: 8, fill: shades.sheen, opacity: 0.55 });
+        c({ id: P("shade"), type: "rect", x: 40, y: 1040, width: 600, height: 18, radius: 9, fill: shades.mid, opacity: 0.8 });
+        // Screen: children render in local 520×400 coordinates.
+        c({ id: P("screen"), type: "group", name: "Screen", x: 80, y: 110, width: 520, height: 400 });
+        const s = (o) => ctx.add({ parentId: P("screen"), ...o });
+        s({ id: P("off"), type: "rect", width: 520, height: 400, radius: 4, fill: p.screen });
+        for (const child of children) buildComponent(ctx, child, P("screen"), [520, 400]);
+        let scan = "";
+        for (let y = 3; y < 400; y += 6) scan += `M 0 ${y} H 520 `;
+        s({ id: P("scan"), type: "path", width: 520, height: 400, d: scan.trim(), fill: "none", stroke: "#000000", strokeWidth: 2, opacity: 0.16 });
+        if (p.powerOn !== null) s({ id: P("crt"), type: "rect", width: 520, radius: 0, fill: "#ffffff", start: p.powerOn, end: Math.min(ctx.dur, p.powerOn + 0.25),
+          tracks: [ctx.trk("y", [[p.powerOn, 199], [p.powerOn + 0.08, 0, "easeOut"]]), ctx.trk("height", [[p.powerOn, 2], [p.powerOn + 0.08, 400, "easeOut"]]),
+            ctx.trk("opacity", [[p.powerOn, 1], [p.powerOn + 0.09, 1], [p.powerOn + 0.25, 0, "easeOut"]])] });
+        if (e !== null) s({ id: P("overload"), type: "rect", width: 520, height: 400, radius: 4, fill: "#ffffff", start: Math.max(0, e - 0.05) });
+        c({ id: P("glare"), type: "path", width: W, height: H, fill: "#ffffff", opacity: 0.07, d: "M 80 110 L 250 110 L 80 330 Z M 290 110 L 330 110 L 80 434 L 80 382 Z" });
+        c({ id: P("bezel"), type: "path", width: W, height: H, fill: p.bezel, d: `${roundRect(40, 60, 600, 520, 36)} M 80 110 V 510 H 600 V 110 Z` });
+        c({ id: P("lip"), type: "rect", x: 77, y: 107, width: 526, height: 406, radius: 6, fill: "none", stroke: "#0b0d2a", strokeWidth: 6 });
+        const on = p.powerOn ?? -1;
+        c({ id: P("led"), type: "circle", x: 51, y: 300, width: 18, height: 18, fill: on < 0 ? "#ff2d55" : "#5a1030", shadowBlur: 0, shadowX: 0, shadowY: 0, shadowColor: "#ff2d55",
+          tracks: on < 0 ? [] : [ctx.trk("fill", [[0, "#5a1030"], [on, "#5a1030", "step"], [on + 0.05, "#ff2d55", "linear"]]), ctx.trk("shadowBlur", [[0, 0], [on, 0, "step"], [on + 0.08, 22, "easeOut"], [on + 0.5, 12]])] });
+        c({ id: P("dpadS1"), type: "rect", x: 101, y: 748, width: 150, height: 60, radius: 12, fill: "#0c0f30" });
+        c({ id: P("dpadS2"), type: "rect", x: 146, y: 703, width: 60, height: 150, radius: 12, fill: "#0c0f30" });
+        c({ id: P("dpadH"), type: "rect", x: 95, y: 740, width: 150, height: 60, radius: 12, fill: p.bezel });
+        c({ id: P("dpadV"), type: "rect", x: 140, y: 695, width: 60, height: 150, radius: 12, fill: p.bezel });
+        c({ id: P("dpadDot"), type: "circle", x: 156, y: 756, width: 28, height: 28, fill: mix(p.bezel, "#ffffff", 0.12) });
+        const presses = p.presses ?? children.flatMap((ch) => (ch.use === "platformer" ? ch.jumps || COMPONENTS.platformer.params.jumps : []));
+        const button = (id, x, y, fill, list) => {
+          c({ id: P(id + "S"), type: "circle", x: x + 6, y: y + 10, width: 104, height: 104, fill: mix(fill, "#000000", 0.35) });
+          c({ id: P(id), type: "group", x, y, width: 104, height: 104,
+            tracks: list.length ? [ctx.trk("scale", [[0, 1], ...list.flatMap((t) => [[t - 0.03, 1, "linear"], [t, 0.86, "easeOut"], [t + 0.1, 1, "easeOut"]])])] : [] });
+          ctx.add({ id: P(id + "F"), parentId: P(id), type: "circle", width: 104, height: 104, fill });
+          ctx.add({ id: P(id + "G"), parentId: P(id), type: "circle", x: 22, y: 14, width: 36, height: 22, fill: "#ffffff", opacity: 0.5 });
+        };
+        button("btnB", 350, 760, p.buttonB, []);
+        button("btnA", 470, 680, p.buttonA, presses);
+        c({ id: P("sel"), type: "rect", x: 220, y: 935, width: 92, height: 26, radius: 13, rotation: -25, fill: p.bezel });
+        c({ id: P("start"), type: "rect", x: 340, y: 935, width: 92, height: 26, radius: 13, rotation: -25, fill: p.bezel });
+        for (let i = 0; i < 5; i++) c({ id: P(`spk${i}`), type: "rect", x: 500 + i * 26, y: 890, width: 11, height: 120, radius: 6, rotation: -25, fill: shades.dark, opacity: 0.85 });
+        if (p.powerOn !== null) {
+          ctx.cue(p.powerOn, "powerOn");
+          if (children.length) ctx.cue(p.powerOn + 0.2, "gameStart");
+        }
+      },
+    },
+
+    platformer: {
+      doc: "Pixel platformer for a device screen (put `in` a device; local 520×400): a runner spawns, jumps pole to pole at `jumps` times (heights/gaps from `poles` [[centreX, topY]]), collects a coin; fail:true misses the last pole, bonks, hangs, spins into the spike pit, loses a heart and glitches the screen. Emits pop/jump/land/coin/bonk/failNotes/fall/glitch cues.",
+      params: { id: "game", start: 0.42, poles: [[50, 250], [150, 205], [245, 285], [345, 175], [470, 225]], spawn: 0.58, jumps: [0.8, 1.32, 1.86, 2.5],
+        fail: true, coin: 2, hearts: 3, sky: "#2b1a78", hills: "#5b35c4", spikes: "#ff4d6d", cap: "#ff3b3b", shirt: "#ff9f1a", skin: "#ffc996", pants: "#3a2c8f" },
+      build(ctx, p, _children, parent, box) {
+        const [SW, SH] = box || [520, 400], P = (s) => `${p.id}-${s}`;
+        const plan = runnerPlan(p, SH);
+        const G = (o) => ctx.add({ parentId: P("world"), ...o });
+        const glitchT = plan.gone !== null ? plan.gone - 0.06 : null;
+        ctx.add({ id: P("world"), parentId: parent, type: "group", name: "Arcade game", width: SW, height: SH, start: p.start, enter: "fade", enterDuration: 0.12,
+          tracks: glitchT === null ? [] : [ctx.trk("x", [[0, 0], [glitchT, 0], [glitchT + 0.02, -10, "step"], [glitchT + 0.05, 8, "step"], [glitchT + 0.08, -14, "step"], [glitchT + 0.11, 4, "step"]])] });
+        G({ id: P("sky"), type: "rect", width: SW, height: SH, radius: 4, fill: p.sky });
+        G({ id: P("sky2"), type: "rect", y: SH * 0.55, width: SW, height: SH * 0.45, radius: 0, fill: mix(p.sky, "#ffffff", 0.08) });
+        G({ id: P("sky3"), type: "rect", y: SH * 0.75, width: SW, height: SH * 0.25, radius: 0, fill: mix(p.sky, "#ffffff", 0.16) });
+        G({ id: P("moon"), type: "rect", x: SW - 100, y: 36, width: 40, height: 40, radius: 0, fill: "#ffe9a8" });
+        G({ id: P("moonBite"), type: "rect", x: SW - 82, y: 30, width: 30, height: 32, radius: 0, fill: p.sky });
+        G({ id: P("hills"), type: "path", width: SW, height: SH, fill: p.hills,
+          d: `M 0 ${SH} V 330 H 30 V 310 H 60 V 296 H 96 V 316 H 130 V 336 H 170 V 318 H 200 V 300 H 236 V 286 H 270 V 304 H 300 V 326 H 340 V 340 H 380 V 316 H 410 V 296 H 446 V 280 H 480 V 300 H ${SW} V ${SH} Z` });
+        [[40, 40], [110, 90], [180, 30], [250, 70], [320, 24], [370, 110], [480, 120], [210, 140], [60, 150], [300, 160]].forEach(([x, y], i) =>
+          G({ id: P(`star${i}`), type: "rect", x, y, width: 6, height: 6, radius: 0, fill: "#ffffff", tracks: [ctx.trk("opacity", [[0, 1], [0.3 + (i % 3) * 0.1, 0.25], [0.8, 1]], true)] }));
+        [[120, 58, 10], [330, 150, 6]].forEach(([x, y, sp], i) => G({ id: P(`cloud${i}`), type: "path", x, y, width: 90, height: 36, fill: "#ffffff", opacity: 0.85,
+          d: "M 12 18 H 24 V 6 H 54 V 12 H 66 V 18 H 84 V 36 H 0 V 24 H 12 Z", tracks: [ctx.trk("x", [[0, x], [ctx.dur, x - sp * ctx.dur, "linear"]])] }));
+        let spikes = `M 0 ${SH}`;
+        for (let x = 0; x < SW; x += 26) spikes += ` L ${x + 13} ${SH - 20} L ${x + 26} ${SH}`;
+        G({ id: P("spikes"), type: "path", width: SW, height: SH, fill: p.spikes, d: spikes + " Z" });
+        plan.poles.forEach((q, i) => {
+          const x = q.cx - q.w / 2, cw = q.w + 14;
+          G({ id: P(`pole${i}`), type: "rect", x, y: q.top + 12, width: q.w, height: SH - q.top, radius: 0, fill: q.c, stroke: INK, strokeWidth: 3 });
+          G({ id: P(`poleS${i}`), type: "rect", x: x + q.w - 12, y: q.top + 14, width: 10, height: SH - q.top, radius: 0, fill: q.sh });
+          G({ id: P(`cap${i}`), type: "rect", x: q.cx - cw / 2, y: q.top, width: cw, height: 16, radius: 2, fill: q.cap, stroke: INK, strokeWidth: 3 });
+        });
+        if (plan.coin) {
+          const { t, x, y } = plan.coin;
+          G({ id: P("coin"), type: "circle", x, y, width: 22, height: 22, fill: "#ffd21f", stroke: "#b37400", strokeWidth: 3, end: Math.min(ctx.dur, t + 0.2),
+            tracks: [ctx.trk("width", [[0, 22], [0.25, 6], [0.5, 22]], true), ctx.trk("x", [[0, x], [0.25, x + 8], [0.5, x]], true),
+              ctx.trk("y", [[0, y], [t, y, "linear"], [t + 0.2, y - 34, "easeOut"]]), ctx.trk("opacity", [[0, 1], [t, 1, "linear"], [t + 0.2, 0]])] });
+          ctx.cue(t, "coin");
+        }
+        const heart = "M 4 0 H 10 V 4 H 14 V 0 H 20 V 4 H 24 V 12 H 20 V 16 H 16 V 20 H 8 V 16 H 4 V 12 H 0 V 4 H 4 Z";
+        for (let i = 0; i < p.hearts; i++) {
+          const f = plan.fall;
+          G({ id: P(`heart${i}`), type: "path", x: 14 + i * 32, y: 14, width: 24, height: 20, fill: "#ff3b5c", stroke: INK, strokeWidth: 2, d: heart,
+            tracks: i === p.hearts - 1 && f !== null ? [ctx.trk("opacity", [[0, 1], [f + 0.03, 1, "step"], [f + 0.09, 0, "step"], [f + 0.15, 1, "step"], [f + 0.21, 0, "step"], [f + 0.27, 1, "step"], [f + 0.33, 0, "step"]])] : [] });
+        }
+        plan.lands.forEach(({ t, x, top }, i) => [-1, 1].forEach((dir, j) => G({
+          id: P(`dust${i}${j}`), type: "rect", x: x + 10, y: top - 8, width: 8, height: 8, radius: 1, fill: "#ffffff", start: t, end: Math.min(ctx.dur, t + 0.3),
+          tracks: [ctx.trk("x", [[t, x + 10], [t + 0.3, x + 10 + dir * 26, "easeOut"]]), ctx.trk("y", [[t, top - 8], [t + 0.3, top - 18, "easeOut"]]), ctx.trk("opacity", [[t, 0.9], [t + 0.3, 0]])],
+        })));
+        const h0 = p.spawn - 0.03, h1 = Math.min(ctx.dur, plan.gone ?? ctx.dur);
+        G({ id: P("hero"), type: "group", name: "Pixel runner", width: 28, height: 40, start: h0, end: h1,
+          tracks: [ctx.sampled("x", (t) => plan.state(t).x, h0, h1), ctx.sampled("y", (t) => plan.state(t).y, h0, h1),
+            ctx.sampled("rotation", (t) => plan.state(t).rot, h0, h1), ctx.sampled("scale", (t) => plan.state(t).sc, h0, h1)] });
+        const HERO = (o) => ctx.add({ parentId: P("hero"), stroke: INK, strokeWidth: 2, ...o });
+        const limbs = (k) => [ctx.sampled("rotation", (t) => plan.limb(k, t), h0, h1)];
+        HERO({ id: P("armB"), type: "rect", x: 3, y: 19, width: 6, height: 11, radius: 1, fill: mix(p.skin, "#000000", 0.12), tracks: limbs("armB") });
+        HERO({ id: P("legB"), type: "rect", x: 8, y: 28, width: 7, height: 11, radius: 1, fill: mix(p.pants, "#000000", 0.25), tracks: limbs("legB") });
+        HERO({ id: P("torso"), type: "rect", x: 7, y: 18, width: 15, height: 12, radius: 2, fill: p.shirt });
+        HERO({ id: P("legF"), type: "rect", x: 14, y: 28, width: 7, height: 11, radius: 1, fill: p.pants, tracks: limbs("legF") });
+        HERO({ id: P("head"), type: "rect", x: 6, y: 6, width: 17, height: 13, radius: 2, fill: p.skin });
+        HERO({ id: P("cap"), type: "rect", x: 4, y: 0, width: 20, height: 8, radius: 2, fill: p.cap });
+        HERO({ id: P("brim"), type: "rect", x: 18, y: 5, width: 10, height: 4, radius: 1, fill: mix(p.cap, "#000000", 0.22) });
+        const bonk = plan.bonk ?? ctx.dur + 1;
+        HERO({ id: P("eye"), type: "rect", x: 16, y: 10, width: 3, height: 5, radius: 0, fill: INK, stroke: "none", end: Math.min(ctx.dur, bonk) });
+        if (plan.bonk !== null) for (const [k, r] of [["x1", 45], ["x2", -45]])
+          HERO({ id: P(k), type: "rect", x: 14, y: 11, width: 8, height: 2, radius: 0, rotation: r, fill: INK, stroke: "none", start: bonk });
+        HERO({ id: P("armF"), type: "rect", x: 19, y: 19, width: 6, height: 11, radius: 1, fill: p.skin, tracks: limbs("armF") });
+        p.jumps.forEach((t) => ctx.cue(t - 0.005, "jump"));
+        plan.lands.forEach((l) => ctx.cue(l.t, "land"));
+        ctx.cue(p.spawn, "pop");
+        if (plan.bonk !== null) {
+          const [bx, by] = plan.impact, b = plan.bonk;
+          G({ id: P("impact"), type: "rect", x: bx - 14, y: by - 14, width: 28, height: 28, radius: 0, rotation: 45, fill: "#ffffff", start: b, end: Math.min(ctx.dur, b + 0.18),
+            tracks: [ctx.trk("scale", [[b, 0.4], [b + 0.06, 1.5, "easeOut"], [b + 0.18, 0.2]]), ctx.trk("opacity", [[b, 1], [b + 0.18, 0]])] });
+          for (let i = 0; i < 4; i++) {
+            const a = ((-150 + i * 40) * Math.PI) / 180;
+            G({ id: P(`spark${i}`), type: "rect", x: bx - 5, y: by - 5, width: 10, height: 10, radius: 0, rotation: 45, fill: "#ffe81a", stroke: INK, strokeWidth: 2, start: b, end: Math.min(ctx.dur, b + 0.4),
+              tracks: [ctx.trk("x", [[b, bx - 5], [b + 0.4, bx - 5 + Math.cos(a) * 46, "easeOut"]]), ctx.trk("y", [[b, by - 5], [b + 0.4, by - 5 + Math.sin(a) * 46, "easeOut"]]),
+                ctx.trk("opacity", [[b, 1], [b + 0.25, 1], [b + 0.4, 0]])] });
+          }
+          ctx.cue(b, "bonk"); ctx.duck(b, 0.5, 0.3);
+          ctx.cue(plan.hang - 0.03, "failNotes");
+          ctx.cue(plan.fall, "fall", { duration: r2(plan.gone - plan.fall + 0.06) });
+        }
+        if (glitchT !== null) {
+          const S = (o) => ctx.add({ parentId: parent, ...o }), gt = glitchT;
+          S({ id: P("crash"), type: "rect", width: SW, height: SH, radius: 4, fill: "#ff2d55", start: gt, end: Math.min(ctx.dur, gt + 0.2),
+            tracks: [ctx.trk("opacity", [[gt, 0.55], [gt + 0.03, 0.1, "step"], [gt + 0.06, 0.6, "step"], [gt + 0.09, 0.2, "step"], [gt + 0.12, 0.8, "step"]])] });
+          [[60, 28, "#18e0ff"], [180, 18, "#ffe81a"], [290, 34, "#ff3ff0"]].forEach(([y, h, col], i) => S({
+            id: P(`glitch${i}`), type: "rect", x: 0, y, width: SW, height: h, radius: 0, fill: col, opacity: 0.75, start: gt + 0.01, end: Math.min(ctx.dur, gt + 0.2),
+            tracks: [ctx.trk("x", [[gt + 0.01, -40 * (i + 1)], [gt + 0.04, 30, "step"], [gt + 0.07, -60 + i * 20, "step"], [gt + 0.1, 50, "step"]]), ctx.trk("y", [[gt + 0.01, y], [gt + 0.07, y + 70 - i * 50, "step"]])],
+          }));
+          ctx.cue(gt, "glitch", { duration: 0.14 });
+        }
+      },
+    },
+
+    explosion: {
+      doc: "Playful arcade explosion at `at`: white/yellow flash, 3 shockwave rings, console-coloured fragments (`source` device id gives centre, region and colours), pixel sparks, a full-frame flash and real 3D cubes (`cubes`, scene3d). Emits explosion cue + ducks music.",
+      params: { id: "boom", at: 0, source: null, center: null, region: null, fragments: 34, sparks: 22, cubes: 28, rings: ["#18e0ff", "#ffe81a", "#8a3bff"], colors: null, screenFlash: true },
+      build(ctx, p) {
+        const { g } = ctx, a = p.at, R = ctx.rand(p.id), P = (s) => `${p.id}-${s}`;
+        const dev = p.source ? ctx.anchors[p.source] : null;
+        if (p.source && !dev) throw new Error(`explosion.source "${p.source}" must be a device declared earlier in the scene.`);
+        const E = p.center || (dev ? [dev.screen[0] + dev.screen[2] / 2, dev.screen[1] + dev.screen[3] / 2] : [g.DW / 2, g.DH / 2]);
+        const region = p.region || (dev ? dev.rect : [E[0] - 300, E[1] - 300, 600, 600]);
+        const colors = p.colors || (dev ? dev.colors : ["#2e7dff", "#1d55d6", "#ffe81a", "#ff3d8b", "#1b1f4f"]);
+        ctx.anchors[p.id] = { center: E, region, at: a };
+        const C = (o) => ctx.add({ parentId: "cam", ...o });
+        C({ id: P("glowY"), type: "circle", x: E[0] - 300, y: E[1] - 300, width: 600, height: 600, fill: "#fff27a", start: a,
+          tracks: [ctx.trk("scale", [[a, 0.3], [a + 0.25, 3.2, "easeOut"]]), ctx.trk("opacity", [[a, 0.95], [a + 0.12, 0.85], [a + 0.45, 0, "easeOut"]])] });
+        C({ id: P("core"), type: "circle", x: E[0] - 250, y: E[1] - 250, width: 500, height: 500, fill: "#ffffff", start: a,
+          tracks: [ctx.trk("scale", [[a, 0.5], [a + 0.16, 2.4, "easeOut"]]), ctx.trk("opacity", [[a, 1], [a + 0.08, 1], [a + 0.3, 0, "easeOut"]])] });
+        p.rings.forEach((col, i) => {
+          const d = a + 0.02 + i * 0.06;
+          C({ id: P(`ring${i}`), type: "circle", x: E[0] - 250, y: E[1] - 250, width: 500, height: 500, fill: "none", stroke: col, start: d,
+            tracks: [ctx.trk("scale", [[d, 0.25], [d + 0.5, 3.4, "easeOut"]]), ctx.trk("strokeWidth", [[d, 36], [d + 0.5, 3]]), ctx.trk("opacity", [[d, 1], [d + 0.5, 0]])] });
+        });
+        for (let i = 0; i < p.fragments; i++) {
+          const w = R.range(34, 110), h = R.range(30, 90);
+          const sx = R.range(region[0] + 20, region[0] + region[2] - 20), sy = R.range(region[1] + 20, region[1] + region[3] - 20);
+          const ang = Math.atan2(sy - E[1], sx - E[0]) + R.range(-0.5, 0.5), d = R.range(300, 720);
+          const ex = sx + Math.cos(ang) * d, ey = sy + Math.sin(ang) * d, rot = R.range(-540, 540), t1 = a + R.range(0.7, 0.95), t0 = a + 0.05;
+          C({ id: P(`frag${i}`), type: "rect", x: sx - w / 2, y: sy - h / 2, width: w, height: h, radius: R.range(4, 14), fill: R.pick(colors), stroke: "#0d0f30", strokeWidth: 4,
+            start: t0, end: Math.min(ctx.dur, t1),
+            tracks: [ctx.trk("x", [[t0, sx - w / 2], [t1, ex - w / 2, "easeOut"]]), ctx.trk("y", [[t0, sy - h / 2], [t1, ey - h / 2 + 120, "easeOut"]]),
+              ctx.trk("rotation", [[t0, 0], [t1, rot, "easeOut"]]), ctx.trk("scale", [[t0, 1], [t1, 0.35]]), ctx.trk("opacity", [[t0, 1], [t1 - 0.3, 1], [t1, 0]])] });
+        }
+        for (let i = 0; i < p.sparks; i++) {
+          const ang = R.range(0, Math.PI * 2), d = R.range(380, 900), s = R.range(10, 22), t1 = a + R.range(0.35, 0.6), t0 = a + 0.02;
+          C({ id: P(`spark${i}`), type: "rect", x: E[0] - s / 2, y: E[1] - s / 2, width: s, height: s, radius: 2, fill: R.pick(["#ffffff", "#ffe81a", "#18e0ff", "#ffffff"]),
+            start: t0, end: Math.min(ctx.dur, t1),
+            tracks: [ctx.trk("x", [[t0, E[0] - s / 2], [t1, E[0] - s / 2 + Math.cos(ang) * d, "easeOut"]]), ctx.trk("y", [[t0, E[1] - s / 2], [t1, E[1] - s / 2 + Math.sin(ang) * d, "easeOut"]]),
+              ctx.trk("opacity", [[t0, 1], [a + (t1 - a) * 0.7, 1], [t1, 0]])] });
+        }
+        if (p.screenFlash) ctx.overlay({ id: P("flash"), type: "rect", x: 0, y: 0, width: g.W, height: g.H, radius: 0, fill: "#ffffff", start: a, end: Math.min(ctx.dur, a + 0.3),
+          tracks: [ctx.trk("opacity", [[a, 0.75], [a + 0.3, 0, "easeOut"]])] });
+        if (p.cubes > 0) {
+          const cols = ["#18e0ff", "#ffe81a", "#8a3bff", "#ff3ff0", "#ffffff", ...colors.slice(0, 1), "#39ff7a"], objects = [];
+          for (let i = 0; i < Math.min(40, p.cubes); i++) {
+            const ang = R.range(0, Math.PI * 2), d = R.range(2.2, 6.5), z1 = R.range(-2, 6.5), t1 = a + R.range(0.55, 0.95), s = R.range(0.22, 0.48);
+            objects.push({ id: `cube${i}`, geometry: "box", material: "standard", color: R.pick(cols), roughness: 0.25, metalness: 0.15, scaleX: s, scaleY: s, scaleZ: s,
+              tracks: [ctx.trk("x", [[a, R.range(-0.3, 0.3)], [t1, Math.cos(ang) * d, "easeOut"]]), ctx.trk("y", [[a, R.range(-0.3, 0.3)], [t1, Math.sin(ang) * d * 1.4, "easeOut"]]),
+                ctx.trk("z", [[a, 0], [t1, z1, "easeOut"]]), ctx.trk("rotationX", [[a, 0], [t1, R.range(-540, 540), "easeOut"]]),
+                ctx.trk("rotationY", [[a, 0], [t1, R.range(-540, 540), "easeOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.04, 1], [a + (t1 - a) * 0.65, 1], [t1, 0]])] });
+          }
+          const end = Math.min(ctx.dur, a + 1);
+          ctx.overlay({ id: P("cubes"), type: "scene3d", name: "3D pixel cubes", x: 0, y: 0, width: g.W, height: g.H, ground: false, start: a, end,
+            cameraDistance: 9, cameraAzimuth: 0, cameraElevation: 0, fov: 48, lightIntensity: 4.5, lightColor: "#ffffff",
+            // Keeps the 3D origin on the explosion centre while the camera rig moves.
+            tracks: [ctx.sampled("x", (t) => ctx.toStage(t, ...E)[0] - g.W / 2, a, end), ctx.sampled("y", (t) => ctx.toStage(t, ...E)[1] - g.H / 2, a, end)], objects });
+        }
+        ctx.cue(a, "explosion");
+        ctx.duck(a, 0.35, 0.4);
+      },
+    },
+
+    blockTitle: {
+      doc: "Exact chunky pixel-block title (A-Z 0-9 ! ? - . & ', ≤24 chars, auto 1-3 lines) with dark outline, 2-step extrusion, neon glow pulse, slam ring, sparkles and rising bits. from:'explosion' blocks scatter from the latest explosion then assemble left→right at `at`; from:'edges' they fly in from off-frame. Emits whooshUp, arpRiser, drumFill, a panned tick per block, logoHit, chimes, hum.",
+      params: { id: "title", text: null, at: 0.95, from: "explosion", center: null, maxCell: 30, maxWidth: null, maxHeight: null,
+        palettes: [["#8a3bff", "#18e0ff", "#ff3ff0", "#ffe81a"], ["#18e0ff", "#ffe81a", "#ff3ff0", "#8a3bff"], ["#ff3ff0", "#ffe81a", "#18e0ff", "#8a3bff"]],
+        outline: INK, extrude: ["#4d1590", "#2a0650"], glow: "#18e0ff", finale: true },
+      required: ["text"],
+      build(ctx, p) {
+        const { g } = ctx, R = ctx.rand(p.id), P = (s) => `${p.id}-${s}`;
+        const layout = layoutTitle(p.text, p.maxWidth ?? g.DW * 0.93, p.maxHeight ?? g.DH * 0.47, p.maxCell);
+        const CELL = layout.cell, [cx, cy] = p.center || [g.DW / 2, g.DH * 0.47];
+        const total = layout.lines.length * 9 - 2, blocks = [];
+        layout.lines.forEach((word, j) => {
+          const y0 = cy - (total * CELL) / 2 + j * 9 * CELL, x0 = cx - ((word.length * 6 - 1) * CELL) / 2;
+          let letter = 0;
+          [...word].forEach((ch, li) => {
+            if (ch === " ") return;
+            const color = p.palettes[j % p.palettes.length][letter++ % p.palettes[j % p.palettes.length].length];
+            FONT[ch].forEach((row, r) => [...row].forEach((v, k) => { if (v === "#") blocks.push({ x: x0 + (li * 6 + k) * CELL, y: y0 + r * CELL, color }); }));
+          });
+        });
+        if (blocks.length > 240) throw new Error(`blockTitle "${p.text}" needs ${blocks.length} blocks (max 240). Shorten it.`);
+        blocks.sort((a, b) => a.y - b.y || a.x - b.x);
+        const minX = Math.min(...blocks.map((b) => b.x)), maxX = Math.max(...blocks.map((b) => b.x)) + CELL;
+        const minY = Math.min(...blocks.map((b) => b.y)), maxY = Math.max(...blocks.map((b) => b.y)) + CELL;
+        const hw = (maxX - minX) / 2, hh = (maxY - minY) / 2, slam = p.at + 0.63;
+        ctx.anchors[p.id] = { bounds: [minX, minY, maxX - minX, maxY - minY], at: slam };
+        // Wrappers share a design-sized box centred on the title so scale pulses pivot on it.
+        const oy = cy - g.DH / 2, wraps = [
+          ["glow", { shadowBlur: 0, shadowX: 0, shadowY: 0, shadowColor: p.glow,
+            tracks: [ctx.trk("shadowBlur", [[0, 0], [slam - 0.08, 0, "step"], [slam + 0.04, 95, "easeOut"], [slam + 0.32, 45, "easeInOut"], [slam + 0.57, 62, "easeInOut"], [slam + 0.82, 48, "easeInOut"], [slam + 0.92, 52]]),
+              ctx.trk("scale", [[0, 1], [slam - 0.02, 1, "linear"], [slam + 0.06, 1.07, "easeOut"], [slam + 0.28, 1, "backOut"]])] }],
+          ["ex2", { shadowBlur: 0.1, shadowX: 0, shadowY: CELL * 0.47, shadowColor: p.extrude[1] }],
+          ["ex1", { shadowBlur: 0.1, shadowX: 0, shadowY: CELL * 0.23, shadowColor: p.extrude[0] }],
+          ["o4", { shadowBlur: 0.1, shadowX: 0, shadowY: -CELL / 6, shadowColor: p.outline }], ["o3", { shadowBlur: 0.1, shadowX: 0, shadowY: CELL / 6, shadowColor: p.outline }],
+          ["o2", { shadowBlur: 0.1, shadowX: -CELL / 6, shadowY: 0, shadowColor: p.outline }], ["o1", { shadowBlur: 0.1, shadowX: CELL / 6, shadowY: 0, shadowColor: p.outline }],
+        ];
+        if (p.finale) ctx.add({ id: P("ring"), type: "circle", parentId: "cam", x: cx - hw * 0.92, y: cy - hw * 0.92, width: hw * 1.84, height: hw * 1.84, fill: "none", stroke: "#ffffff", start: slam - 0.05,
+          tracks: [ctx.trk("scale", [[slam - 0.05, 0.6], [slam + 0.37, 1.5, "easeOut"]]), ctx.trk("strokeWidth", [[slam - 0.05, 22], [slam + 0.37, 2]]), ctx.trk("opacity", [[slam - 0.05, 0.9], [slam + 0.37, 0]])] });
+        let parent = "cam";
+        wraps.forEach(([k, extra], i) => {
+          ctx.add({ id: P(k), type: "group", parentId: parent, x: 0, y: i ? 0 : oy, width: g.DW, height: g.DH, ...extra });
+          parent = P(k);
+        });
+        const ex = ctx.anchors.__lastExplosion;
+        const src = p.from === "explosion" && ex ? ex : null;
+        if (p.from === "explosion" && !src) throw new Error(`blockTitle "${p.id}" from:"explosion" needs an explosion earlier in the scene (or use from:"edges").`);
+        blocks.forEach((b, i) => {
+          const ta = p.at + ((b.x - minX) / Math.max(1, maxX - minX - CELL)) * 0.2 + R.range(0, 0.05), tb = ta + 0.42;
+          const a = R.range(0, Math.PI * 2), d = R.range(230, 640) * Math.max(1, CELL / 30);
+          const a2 = a + R.range(0.12, 0.3), d2 = d * R.range(1.02, 1.1);
+          let keysX, keysY, keysR, keysS;
+          const r0 = R.range(-180, 180), r1 = r0 + R.range(-400, 400);
+          if (src) {
+            const [rx, ry, rw, rh] = src.screen || src.region, E = src.center, t0 = src.at + 0.05, tp = src.at + 0.6;
+            const sx = R.range(rx + 10, rx + rw - 40), sy = R.range(ry + 10, ry + rh - 40);
+            const px = E[0] + Math.cos(a) * d * 0.95, py = E[1] + 120 + Math.sin(a) * d * 1.25;
+            const qx = E[0] + Math.cos(a2) * d2 * 0.95, qy = E[1] + 120 + Math.sin(a2) * d2 * 1.25;
+            const midX = lerp(qx, b.x, 0.5) + R.range(-60, 60), midY = lerp(qy, b.y, 0.5) - R.range(40, 140);
+            keysX = [[t0, sx], [tp, px, "easeOut"], [ta, qx, "easeInOut"], [ta + 0.21, midX, "easeIn"], [tb, b.x, "easeOut"]];
+            keysY = [[t0, sy], [tp, py, "easeOut"], [ta, qy, "easeInOut"], [ta + 0.21, midY, "easeIn"], [tb, b.y, "easeOut"]];
+            keysR = [[t0, r0], [tp, r1, "easeOut"], [ta, r1 + 40, "linear"], [tb, 0, "easeOut"]];
+            keysS = [[t0, 0.45], [tp, 0.85, "easeOut"], [ta, 0.85], [tb - 0.06, 1.18, "easeIn"], [tb + 0.08, 1, "easeOut"]];
+          } else {
+            const fx = cx + Math.cos(a) * g.DW * 0.9, fy = cy + Math.sin(a) * g.DH * 0.6;
+            keysX = [[Math.max(0, ta - 0.01), fx], [tb, b.x, "easeOut"]];
+            keysY = [[Math.max(0, ta - 0.01), fy], [ta + 0.21, lerp(fy, b.y, 0.6) - R.range(40, 140), "easeIn"], [tb, b.y, "easeOut"]];
+            keysR = [[Math.max(0, ta - 0.01), r1], [tb, 0, "easeOut"]];
+            keysS = [[Math.max(0, ta - 0.01), 0.6], [tb - 0.06, 1.18, "easeIn"], [tb + 0.08, 1, "easeOut"]];
+          }
+          ctx.add({ id: P(`b${i}`), type: "rect", parentId: parent, x: b.x, y: b.y - oy, width: CELL, height: CELL, radius: CELL / 10, fill: b.color, stroke: p.outline,
+            strokeWidth: Math.max(2, CELL / 10), start: src ? src.at + 0.05 : Math.max(0, ta - 0.01),
+            tracks: [ctx.trk("x", keysX), ctx.trk("y", keysY.map(([t, v, e]) => [t, v - oy, e])), ctx.trk("rotation", keysR), ctx.trk("scale", keysS)] });
+          ctx.cue(tb, "tick", { pan: r2(clamp((b.x + CELL / 2 - cx) / Math.max(1, hw), -1, 1) * 0.8) });
+        });
+        if (p.finale) {
+          const NORM = [[-0.9, -1.25], [0.9, -1.17], [-1.06, 0.42], [1.06, 0.25], [-0.55, 1.25], [0.57, 1.29], [0, -1.29], [1.01, 1.04], [-0.99, -0.58], [0.23, 1.31], [-0.28, -1.21], [0.74, -0.08]];
+          NORM.forEach(([nx, ny], i) => {
+            const x = cx + nx * hw, y = cy + ny * hh, s = (26 + (i % 3) * 8) * Math.max(1, CELL / 30), t0 = slam + 0.02 + (i % 6) * 0.09 + (i > 5 ? 0.22 : 0);
+            if (t0 > ctx.dur - 0.05) return;
+            const t1 = Math.min(ctx.dur, t0 + 0.42);
+            ctx.add({ id: P(`tw${i}`), type: "path", parentId: "cam", x: x - s / 2, y: y - s / 2, width: s, height: s, scale: 0, start: t0, fill: i % 2 ? "#ffe81a" : "#ffffff",
+              d: `M ${s / 2} 0 L ${s * 0.62} ${s * 0.38} L ${s} ${s / 2} L ${s * 0.62} ${s * 0.62} L ${s / 2} ${s} L ${s * 0.38} ${s * 0.62} L 0 ${s / 2} L ${s * 0.38} ${s * 0.38} Z`,
+              tracks: [ctx.trk("scale", [[t0, 0], [t0 + 0.14, 1.2, "easeOut"], [t1, 0, "easeIn"]]), ctx.trk("rotation", [[t0, 0], [t1, 90]])] });
+            ctx.cue(t0, "chime", { note: [84, 88, 91, 96, 91, 96, 100, 103][i % 8], pan: r2(Math.sin((8 + i) * 1.7) * 0.7) });
+          });
+          for (let i = 0; i < 16; i++) {
+            const x = cx + R.range(-0.97, 0.97) * hw, y = cy + R.range(-0.83, 1.04) * hh, s = R.range(7, 14), t0 = slam + R.range(0.04, 0.52), t1 = Math.min(ctx.dur, t0 + R.range(0.35, 0.6));
+            if (t0 > ctx.dur - 0.1) continue;
+            ctx.add({ id: P(`bit${i}`), type: "rect", parentId: "cam", x, y, width: s, height: s, radius: 1, fill: R.pick(["#18e0ff", "#ffe81a", "#ffffff", "#ff3ff0"]), start: t0, end: t1,
+              tracks: [ctx.trk("y", [[t0, y], [t1, y - R.range(110, 220), "easeOut"]]), ctx.trk("opacity", [[t0, 1], [t1, 0, "easeIn"]])] });
+          }
+        }
+        ctx.cue(p.at - 0.45, "arpRiser", { duration: r2(slam - p.at + 0.45), bus: "music" });
+        ctx.cue(p.at - 0.35, "drumFill", { duration: 0.4, bus: "music" });
+        ctx.cue(p.at - 0.05, "whooshUp", { duration: r2(slam - p.at + 0.05) });
+        ctx.cue(slam, "logoHit");
+        ctx.duck(slam, 0.55, 0.35);
+        if (ctx.dur - slam > 0.15) ctx.cue(slam + 0.05, "hum", { duration: r2(ctx.dur - slam - 0.05) });
+      },
+    },
+
+    textTitle: {
+      doc: "Bold system-font title (any text, \\n for lines) with dark outline, extrusion and glow; entrance slam|rise|pop at `at`. Emits logoHit (slam/pop) or whoosh (rise).",
+      params: { id: "text", text: null, at: 0.3, center: null, fontSize: 150, weight: 900, color: "#ffffff", outline: INK, extrude: "#2a0650", glow: "#18e0ff", entrance: "slam", font: "sans" },
+      required: ["text"],
+      build(ctx, p) {
+        const { g } = ctx, P = (s) => `${p.id}-${s}`, [cx, cy] = p.center || [g.DW / 2, g.DH / 2];
+        const lines = String(p.text).split("\n").length, h = p.fontSize * 1.1 * lines, a = p.at, oy = cy - g.DH / 2;
+        const enter = {
+          slam: [ctx.trk("scale", [[a, 2.4], [a + 0.18, 0.94, "easeIn"], [a + 0.32, 1, "easeOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.08, 1]])],
+          pop: [ctx.trk("scale", [[a, 0.2], [a + 0.35, 1, "backOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.1, 1]])],
+          rise: [ctx.trk("y", [[a, oy + 140], [a + 0.5, oy, "easeOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.3, 1]])],
+        }[p.entrance];
+        if (!enter) throw new Error("textTitle.entrance must be slam, pop or rise.");
+        const wraps = [["glow", { shadowBlur: 40, shadowX: 0, shadowY: 0, shadowColor: p.glow, tracks: enter }],
+          ["ex", { shadowBlur: 0.1, shadowX: 0, shadowY: p.fontSize * 0.08, shadowColor: p.extrude }],
+          ["o1", { shadowBlur: 0.1, shadowX: 4, shadowY: 4, shadowColor: p.outline }], ["o2", { shadowBlur: 0.1, shadowX: -4, shadowY: -4, shadowColor: p.outline }]];
+        let parent = "cam";
+        wraps.forEach(([k, extra], i) => { ctx.add({ id: P(k), type: "group", parentId: parent, x: 0, y: i ? 0 : oy, width: g.DW, height: g.DH, start: a, ...extra }); parent = P(k); });
+        ctx.add({ id: P("t"), type: "text", parentId: parent, x: 0, y: g.DH / 2 - h / 2, width: g.DW, height: h, text: p.text, fontSize: p.fontSize, fontWeight: p.weight,
+          align: "center", lineHeight: 1.1, fontFamily: p.font, fill: p.color, start: a });
+        ctx.cue(p.entrance === "rise" ? a : a + 0.18, p.entrance === "rise" ? "whoosh" : "logoHit", p.entrance === "rise" ? { duration: 0.5 } : {});
+      },
+    },
+
+    sparkles: {
+      doc: "Twinkling 4-point stars inside `area` [x,y,w,h] (design px) from `at`, with chime cues.",
+      params: { id: "sparkles", area: null, at: 0, count: 10, colors: ["#ffffff", "#ffe81a"], size: 30, spread: 1.2 },
+      required: ["area"],
+      build(ctx, p) {
+        const R = ctx.rand(p.id), [x0, y0, w, h] = p.area;
+        for (let i = 0; i < p.count; i++) {
+          const x = x0 + R() * w, y = y0 + R() * h, s = p.size * R.range(0.7, 1.3), t0 = p.at + R() * p.spread, t1 = Math.min(ctx.dur, t0 + 0.42);
+          if (t0 > ctx.dur - 0.05) continue;
+          ctx.add({ id: `${p.id}-${i}`, type: "path", parentId: "cam", x: x - s / 2, y: y - s / 2, width: s, height: s, scale: 0, start: t0, fill: p.colors[i % p.colors.length],
+            d: `M ${s / 2} 0 L ${s * 0.62} ${s * 0.38} L ${s} ${s / 2} L ${s * 0.62} ${s * 0.62} L ${s / 2} ${s} L ${s * 0.38} ${s * 0.62} L 0 ${s / 2} L ${s * 0.38} ${s * 0.38} Z`,
+            tracks: [ctx.trk("scale", [[t0, 0], [t0 + 0.14, 1.2, "easeOut"], [t1, 0, "easeIn"]]), ctx.trk("rotation", [[t0, 0], [t1, 90]])] });
+          ctx.cue(t0, "chime", { note: 84 + (i % 5) * 3, pan: r2(((x - x0) / Math.max(1, w)) * 1.4 - 0.7) });
+        }
+      },
+    },
+
+    flash: {
+      doc: "Full-frame colour flash at `at` fading over `dur`.",
+      params: { id: "flash", at: 0, dur: 0.3, color: "#ffffff", opacity: 0.8 },
+      build(ctx, p) {
+        ctx.overlay({ id: p.id, type: "rect", x: 0, y: 0, width: ctx.g.W, height: ctx.g.H, radius: 0, fill: p.color, start: p.at, end: Math.min(ctx.dur, p.at + p.dur),
+          tracks: [ctx.trk("opacity", [[p.at, p.opacity], [p.at + p.dur, 0, "easeOut"]])] });
+      },
+    },
+  };
+
+  // Runner timeline for the platformer: positions are the hero group's top-left in screen px.
+  function runnerPlan(p, SH) {
+    const HS = 1.45, poles = p.poles.map(([cx, top], i) => ({ cx, top, ...POLE_STYLES[i % POLE_STYLES.length] }));
+    if (p.jumps.length > poles.length - 1) throw new Error(`platformer needs at least ${p.jumps.length + 1} poles for ${p.jumps.length} jumps.`);
+    const standY = (i) => poles[i].top - 38, segs = [], lands = [];
+    const arc = (u, y0, y1, h) => lerp(y0, y1, u) - h * 4 * u * (1 - u);
+    let cur = 0, tRun = p.spawn + 0.14, xRun = poles[0].cx - 20, coin = null, bonk = null, hang = null, fall = null, gone = null, impact = null;
+    segs.push({ t0: p.spawn, t1: p.spawn + 0.14, f: (u) => ({ x: xRun, y: standY(0), sc: EASE.backOut(u), mode: "stand" }) });
+    p.jumps.forEach((tj, k) => {
+      const c = cur, xs = xRun, xe = poles[c].cx - 6, landed = k > 0;
+      segs.push({ t0: tRun, t1: tj, f: (u) => ({ x: lerp(xs, xe, u), y: standY(c) + (landed ? 4 * Math.sin(Math.PI * clamp(u * 3)) : 0), mode: landed && u < 0.3 ? "land" : "run" }) });
+      const n = c + 1, failing = p.fail && k === p.jumps.length - 1;
+      if (!failing) {
+        const rise = Math.max(0, poles[c].top - poles[n].top), air = 0.32 + rise / 1800, h = 56 + rise * 0.36, x1 = poles[n].cx - 14;
+        segs.push({ t0: tj, t1: tj + air, f: (u) => ({ x: lerp(xe, x1, u), y: arc(u, standY(c), standY(n), h), mode: "air" }) });
+        if (p.coin === k) coin = { t: tj + air / 2, x: (xe + x1) / 2 + 4, y: arc(0.5, standY(c), standY(n), h) - 10 };
+        lands.push({ t: tj + air, x: x1, top: poles[n].top });
+        cur = n; tRun = tj + air; xRun = x1;
+      } else {
+        const bx = poles[n].cx - poles[n].w / 2 - 40, by = poles[n].top - 20;
+        bonk = tj + 0.35; hang = bonk + 0.1; fall = bonk + 0.22; gone = bonk + 0.57; impact = [bx + 32, by + 17];
+        segs.push({ t0: tj, t1: bonk, f: (u) => ({ x: lerp(xe, bx, u), y: arc(u, standY(c), by, 64), mode: "air" }) });
+        segs.push({ t0: bonk, t1: hang, f: (u) => { const e = EASE.easeOut(u); return { x: lerp(bx, bx - 12, e), y: lerp(by, by - 25, e), rot: -25 * e, mode: "dead" }; } });
+        segs.push({ t0: hang, t1: fall, f: (u, t) => ({ x: bx - 12 + 2 * Math.sin(t * 120), y: by - 25, rot: -25, mode: "dead" }) });
+        segs.push({ t0: fall, t1: gone, f: (u) => ({ x: lerp(bx - 12, bx - 18, u), y: lerp(by - 25, SH + 15, EASE.easeIn(u) * 0.85 + u * 0.15), rot: lerp(-25, -400, u), mode: "fall" }) });
+      }
+    });
+    if (!(p.fail && p.jumps.length)) { const c = cur, x = xRun; segs.push({ t0: tRun, t1: 1e9, f: () => ({ x, y: standY(c), mode: "stand" }) }); }
+    const base = (t) => {
+      if (t < segs[0].t0) return { x: xRun, y: standY(0), rot: 0, sc: 0, mode: "stand" };
+      const s = segs.find((q) => t >= q.t0 && t < q.t1) || segs[segs.length - 1];
+      const u = s.t1 > 1e8 ? 0 : clamp((t - s.t0) / (s.t1 - s.t0));
+      return { rot: 0, sc: 1, ...s.f(u, t) };
+    };
+    const state = (t) => { const s = base(t), sc = s.sc * HS; return { ...s, sc, y: s.y + 18 - 18 * sc }; };
+    const limb = (kind, t) => {
+      const m = base(t).mode, ph = Math.sin(t * 2 * Math.PI * 6), fl = Math.sin(t * 2 * Math.PI * 9);
+      if (m === "run") return { legB: 35 * ph, legF: -35 * ph, armB: -40 * ph, armF: 40 * ph }[kind];
+      if (m === "air") return { legB: -30, legF: 35, armB: -120, armF: 50 }[kind];
+      if (m === "land") return { legB: -15, legF: 15, armB: 30, armF: -30 }[kind];
+      if (m === "dead" || m === "fall") return { legB: 40 * fl, legF: -40 * fl, armB: 170 + 25 * fl, armF: -170 - 25 * fl }[kind];
+      return 0;
+    };
+    return { poles, state, limb, lands, coin, bonk, hang, fall, gone, impact };
+  }
+
+  // ---------------- spec handling ----------------
+  const SPEC_KEYS = ["spec", "name", "format", "fps", "design", "fit", "seed", "theme", "music", "sounds", "autoSound", "volume", "scenes"];
+  const SCENE_KEYS = ["id", "name", "duration", "background", "camera", "components", "layers"];
+  // Objects may carry "@16:9": {...} overrides merged in for that format; other "@..." keys are dropped.
+  function resolveVariants(v, format) {
+    if (Array.isArray(v)) return v.map((x) => resolveVariants(x, format));
+    if (!v || typeof v !== "object") return v;
+    let out = {};
+    for (const [k, x] of Object.entries(v)) if (!k.startsWith("@")) out[k] = resolveVariants(x, format);
+    if (v[`@${format}`]) out = { ...out, ...resolveVariants(v[`@${format}`], format) };
+    return out;
+  }
+  function checkKeys(o, allowed, at) {
+    const bad = Object.keys(o).filter((k) => !allowed.includes(k));
+    if (bad.length) throw new Error(`${at}: unknown field${bad.length > 1 ? "s" : ""} ${bad.join(", ")}. Allowed: ${allowed.join(", ")}.`);
+  }
+  function buildComponent(ctx, c, parent, box) {
+    const def = COMPONENTS[c.use];
+    if (!def) throw new Error(`Unknown component "${c.use}". Use ${Object.keys(COMPONENTS).join(", ")}.`);
+    checkKeys(c, ["use", "in", ...Object.keys(def.params)], `component ${c.use}${c.id ? ` "${c.id}"` : ""}`);
+    for (const r of def.required || []) if (c[r] === undefined || c[r] === null) throw new Error(`component ${c.use} requires "${r}".`);
+    const p = { ...def.params, ...c };
+    const children = (ctx.scene.components || []).filter((k) => k.in && k.in === p.id);
+    def.build(ctx, p, children, parent, box);
+    if (c.use === "explosion") ctx.anchors.__lastExplosion = { ...ctx.anchors[p.id], screen: p.source ? ctx.anchors[p.source].screen : null };
+  }
+
+  function burstBackground(ctx, bg) {
+    const { g } = ctx, P = (s) => `bg-${s}`, color = bg.color || "#ff1f8e", isDefault = color.toLowerCase() === "#ff1f8e";
+    const ray = bg.rayColor || (isDefault ? "#ff4aa3" : mix(color, "#ffffff", 0.2));
+    const glows = isDefault ? ["#ff5fb0", "#ff8ac6", "#ffb3da"] : [0.3, 0.5, 0.7].map((u) => mix(color, "#ffffff", u));
+    const [cx, cy] = bg.center || [g.W / 2, g.H * (g.H > g.W ? 0.47 : 0.5)], par = bg.parallax ?? 0.16, spin = bg.spin ?? 6, n = bg.rays ?? 20;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, a1 = a0 + Math.PI / n;
+      d += `M 1300 1300 L ${r2(1300 + Math.cos(a0) * 1900)} ${r2(1300 + Math.sin(a0) * 1900)} L ${r2(1300 + Math.cos(a1) * 1900)} ${r2(1300 + Math.sin(a1) * 1900)} Z `;
+    }
+    const abs = (t) => ctx.offset + t;
+    ctx.add({ id: P("rays"), type: "path", x: cx - 1300, y: cy - 1300, width: 2600, height: 2600, d: d.trim(), fill: ray, opacity: 0.75,
+      tracks: [ctx.trk("rotation", [[0, abs(0) * spin], [ctx.dur, abs(ctx.dur) * spin, "linear"]]),
+        ctx.sampled("scale", (t) => 1 + (ctx.cam(t).zoom - 1) * par, 0, ctx.dur, 60),
+        ctx.sampled("x", (t) => cx - 1300 + ctx.cam(t).sx * 0.6, 0, ctx.dur, 80), ctx.sampled("y", (t) => cy - 1300 + ctx.cam(t).sy * 0.6, 0, ctx.dur, 80)] });
+    [1500, 1000, 560].forEach((s, i) => ctx.add({ id: P(`glow${i}`), type: "circle", x: cx - s / 2, y: cy - s / 2, width: s, height: s, fill: glows[i], opacity: 0.35,
+      tracks: [ctx.trk("scale", [[0, 1.05], [0.15, 1.0, "easeOut"], [60 / (bg.bpm || 120), 1.05, "easeIn"]], true)] }));
+    const R = rng(`${g.seed}|confetti`);
+    for (let i = 0; i < (bg.confetti ?? 12); i++) {
+      const x = R.range(40, g.W - 40), y = R.range(-100, g.H - 20), size = R.range(14, 30), c = R.pick(["#ffe81a", "#18e0ff", "#8a3bff", "#ffffff"]);
+      const vy = R.range(30, 70), vr = R.range(-90, 90), o = R.range(0.35, 0.7);
+      ctx.add({ id: P(`c${i}`), type: "rect", x, y: y + vy * abs(0), width: size, height: size, radius: 3, fill: c, opacity: o,
+        tracks: [ctx.trk("y", [[0, y + vy * abs(0)], [ctx.dur, y + vy * abs(ctx.dur), "linear"]]), ctx.trk("rotation", [[0, vr * abs(0)], [ctx.dur, vr * abs(ctx.dur), "linear"]])] });
+    }
+    return color;
+  }
+
+  function compose(input, options = {}) {
+    if (!input || input.spec !== 1) throw new Error('A motion spec needs "spec": 1.');
+    const format = options.format || input.format || "16:9";
+    if (!FORMATS[format]) throw new Error(`format must be one of ${Object.keys(FORMATS).join(", ")}.`);
+    const spec = resolveVariants(input, format);
+    checkKeys(spec, SPEC_KEYS, "spec");
+    if (!Array.isArray(spec.scenes) || !spec.scenes.length) throw new Error("spec.scenes needs at least one scene.");
+    const [W, H] = FORMATS[format], [DW, DH] = spec.design || FORMATS[input.format || format];
+    const K = spec.fit ?? Math.min(W / DW, H / DH);
+    const g = { W, H, DW, DH, K, OX: (W - DW) / 2, OY: (H - DH) / 2, fps: spec.fps || 30, seed: spec.seed ?? 1, autoSound: spec.autoSound !== false };
+    const project = { version: 1, name: spec.name || "Motion spec", width: W, height: H, fps: g.fps,
+      theme: { background: "#0b1020", surface: "#1b1f4f", accent: "#18e0ff", secondary: "#ffe81a", text: "#ffffff", muted: "#ffc2e0", line: "#ff8ac6", ...(spec.theme || {}) },
+      assets: {}, scenes: [] };
+    const cues = [], ducks = [], report = { format, scenes: [] };
+    let offset = 0, themeBg = null;
+    spec.scenes.forEach((sc, si) => {
+      checkKeys(sc, SCENE_KEYS, `scenes[${si}]`);
+      if (!sc.id || !Number.isFinite(sc.duration)) throw new Error(`scenes[${si}] needs id and duration.`);
+      const ctx = makeContext(g, sc, offset);
+      let background = { type: "solid", color: "#0b1020" };
+      if (sc.background && sc.background.type === "burst") {
+        const color = burstBackground(ctx, sc.background);
+        background = { type: "solid", color };
+        themeBg ??= color;
+      } else if (sc.background) background = sc.background;
+      ctx.add({ id: "cam", type: "group", name: "Camera rig", x: g.OX, y: g.OY, width: DW, height: DH,
+        tracks: [ctx.sampled("scale", (t) => ctx.cam(t).s), ctx.sampled("x", (t) => ctx.cam(t).x), ctx.sampled("y", (t) => ctx.cam(t).y),
+          ctx.sampled("rotation", (t) => ctx.cam(t).rot, 0, ctx.dur, 40)] });
+      // Fast push-ins get a whoosh.
+      const keys = (sc.camera?.keys || []).slice().sort((a, b) => a.t - b.t);
+      for (let i = 1; i < keys.length; i++) {
+        const z0 = keys.slice(0, i).reverse().find((k) => k.zoom !== undefined)?.zoom ?? 1, z1 = keys[i].zoom ?? z0;
+        if (z1 - z0 >= 0.4 && keys[i].t - keys[i - 1].t <= 1.2) ctx.cue(Math.max(0, keys[i - 1].t), "whoosh", { duration: r2(keys[i].t - keys[i - 1].t + 0.05) });
+      }
+      for (const c of sc.components || []) if (!c.in) buildComponent(ctx, c, "cam");
+      for (const l of sc.layers || []) ctx.add(l);
+      const layers = [...ctx.layers, ...ctx.overlays];
+      if (layers.length > 400) throw new Error(`Scene ${sc.id} has ${layers.length} layers (max 400). Reduce fragments/cubes/blocks.`);
+      project.scenes.push({ id: sc.id, name: sc.name || sc.id, duration: sc.duration, background, layers });
+      cues.push(...ctx.cues); ducks.push(...ctx.ducks);
+      report.scenes.push({ id: sc.id, start: offset, duration: sc.duration, layers: layers.length, cues: ctx.cues.length });
+      offset += sc.duration;
+    });
+    if (themeBg) project.theme.background = themeBg;
+    // Extra hand-placed cues use absolute video seconds, like a soundtrack sheet.
+    for (const s of spec.sounds || []) cues.push({ ...s });
+    const soundtrack = { version: 1, seed: spec.seed ?? 1, fadeOut: 0.08, cues: cues.sort((a, b) => a.time - b.time) };
+    if (spec.music) soundtrack.music = spec.music;
+    if (ducks.length) soundtrack.duck = ducks;
+    if (spec.volume !== undefined) soundtrack.volume = spec.volume;
+    if (cues.length || spec.music) project.soundtrack = soundtrack;
+    M.assertValid(project);
+    report.duration = offset;
+    report.cues = cues.length;
+    return { project, report };
+  }
+
+  // Compact, generated reference for prompts and docs.
+  function reference() {
+    const fmt = (v) => JSON.stringify(v);
+    return Object.entries(COMPONENTS).map(([name, d]) =>
+      `- ${name}: ${d.doc}\n  params: ${Object.entries(d.params).map(([k, v]) => `${k}${(d.required || []).includes(k) ? "*" : ""}=${fmt(v)}`).join(", ")}`).join("\n");
+  }
+  // The whole spec language in one prompt-sized block (shared by the studio prompt, CLI and COMPOSER.md).
+  function guide() {
+    return `MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
+{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
+ theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,bpm?,transpose?,drums?,lead?,bass?}] (absolute s; "to" is a hard cut),
+ sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), autoSound?:true, volume?:0-1,
+ scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
+   camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
+   components:[{use, id?, in?: device id, ...params}], layers?: raw engine layers (parentId "cam" = camera space)}]}
+Rules: component times are scene seconds; music/sounds use absolute video seconds. Components sit in a camera group ("cam") in design px; camera keys inherit missing fields and interpolate with the destination key's ease (linear|easeIn|easeOut|easeInOut|backOut). focus is the design point placed at stage point "at" with zoom. Any object may carry "@16:9" (or another format) overrides that are merged for that format, so one spec serves several aspects. Components emit their own sound cues (whoosh on fast push-ins); music is the only thing to time by hand. Give repeated components unique ids. Split hard cuts (e.g. an explosion) into separate scenes and redeclare persistent elements.
+COMPONENTS (* required)
+${reference()}`;
+  }
+
+  // Worked example (kept identical to examples/specs/game-convo.spec.json by tests).
+  const EXAMPLE = {
+    spec: 1, name: "GAME CONVO – arcade game intro", format: "9:16", seed: 20261212, "@16:9": { fit: 0.8 },
+    music: [{ from: 0.5, to: 2.85, bpm: 120 }, { from: 5.125, to: 6, bpm: 120 }],
+    scenes: [
+      { id: "console-game", name: "Console power-on and arcade run", duration: 3.5, background: { type: "burst", color: "#ff1f8e" },
+        camera: { keys: [{ t: 0, zoom: 1, rotate: -4 }, { t: 0.75, zoom: 1.75, rotate: 0, focus: [540, 730], at: [540, 820], "@16:9": { at: [960, 560] } }, { t: 3.5, zoom: 1.85, ease: "linear" }],
+          shakes: [{ t: 2.85, dur: 0.22, amp: 9 }, { t: 3.36, dur: 0.2, amp: 7 }] },
+        components: [{ use: "device", id: "console" }, { use: "platformer", in: "console" }] },
+      { id: "explode-title", name: "Pixel explosion and GAME CONVO reveal", duration: 2.5, background: { type: "burst", color: "#ff1f8e" },
+        camera: { keys: [{ t: 0, zoom: 1.85, focus: [540, 730], at: [540, 820], "@16:9": { at: [960, 560] } }, { t: 0.08, zoom: 2.1, ease: "easeOut" },
+          { t: 0.9, zoom: 1, focus: [540, 960], at: [540, 960], "@16:9": { at: [960, 540] } }, { t: 2.5, zoom: 1.05 }],
+          shakes: [{ t: 0, dur: 0.55, amp: 42 }, { t: 1.56, dur: 0.18, amp: 9 }] },
+        components: [{ use: "device", id: "console", powerOn: null, explodeAt: 0 }, { use: "explosion", at: 0, source: "console" },
+          { use: "blockTitle", text: "GAME CONVO", at: 0.95, "@16:9": { maxCell: 44, maxWidth: 1500, center: [540, 960] } }] },
+    ],
+  };
+
+  return { FORMATS, FONT, COMPONENTS, EXAMPLE, compose, reference, guide, layoutTitle, resolveVariants };
+});

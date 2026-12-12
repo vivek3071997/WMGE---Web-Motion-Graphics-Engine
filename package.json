@@ -9,7 +9,7 @@
     "start": "node scripts/serve.cjs",
     "index:illustrations": "node scripts/index-local-illustrations.cjs",
     "import:illustrations": "node scripts/import-local-illustrations.cjs",
-    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs",
+    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "test:advanced": "node tests/advanced-browser.cjs",
     "test:catalog": "node tests/catalog-browser.cjs",
@@ -18,7 +18,10 @@
     "test:showcase:gallery": "node tests/showcase-browser.cjs",
     "build:vendor": "node scripts/build-vendor.cjs",
     "validate": "node scripts/validate.cjs",
-    "render": "node scripts/render.cjs"
+    "render": "node scripts/render.cjs",
+    "intro": "node scripts/build-game-intro.cjs",
+    "compose": "node scripts/compose.cjs",
+    "soundtrack": "node scripts/soundtrack.cjs"
   },
   "engines": {
     "node": ">=20"

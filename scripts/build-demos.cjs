@@ -10,6 +10,7 @@ const { spawnSync } = require("node:child_process");
 const { pathToFileURL } = require("node:url");
 const M = require("../src/engine.js");
 const D = require("../src/director.js");
+const C = require("../src/composer.js");
 
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "examples", "demos");
@@ -31,6 +32,12 @@ const BRIEFS = [
 ];
 
 const DEMOS = [
+  // Motion-spec demos: compiled by src/composer.js; the synced soundtrack is embedded in the project.
+  ...[["game-convo", "16:9", "Landscape"], ["game-convo-vertical", "9:16", "Vertical"]].map(([key, format, label]) => ({
+    key, category: "Game intros", title: `GAME CONVO / Arcade intro (${format})`, spec: { file: "examples/specs/game-convo.spec.json", format },
+    summary: `${label} 6-second intro with sound: a blue handheld console zooms in, a pixel runner jumps the poles and falls, the console explodes into pixel blocks that assemble the title.`,
+    project: `examples/demos/projects/${key}.motion.json`,
+    prompt: "docs/intro-prompts/game-convo.md", poster: { scene: 1, t: 2.5 }, tags: ["Sound", "3D", "Pixel art", "Motion spec", format] })),
   { key: "arm-architecture", category: "Explainers", title: "ARM Architecture",
     summary: "A 90-second technical film: a 3D chip assembles, then load/store, registers, pipelining, caches, the SoC and TrustZone explained step by step.",
     project: "examples/arm-architecture.motion.json", prompt: "docs/ARM_ARCHITECTURE.md", poster: { scene: 0, t: 7 }, tags: ["3D", "Glass", "Liquid metal", "Diagrams"] },
@@ -64,6 +71,13 @@ function writeDirectorProjects() {
   }
 }
 
+function writeSpecProjects() {
+  for (const d of DEMOS.filter((x) => x.spec)) {
+    const spec = JSON.parse(fs.readFileSync(path.join(root, d.spec.file), "utf8"));
+    fs.writeFileSync(path.join(root, d.project), JSON.stringify(C.compose(spec, { format: d.spec.format }).project) + "\n");
+  }
+}
+
 function manifest() {
   return DEMOS.map((d) => {
     const p = M.assertValid(JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8")));
@@ -73,6 +87,8 @@ function manifest() {
       project: d.project, poster: d.posterFile || `examples/demos/posters/${d.key}.jpg`,
       video: d.noVideo ? null : d.video || `examples/demos/renders/${d.key}.mp4`,
       ...(d.prompt ? { prompt: d.prompt } : {}), ...(d.brief ? { brief: d.brief } : {}),
+      ...(p.soundtrack ? { audio: true } : {}), ...(d.spec ? { spec: d.spec.file } : {}),
+      ...(p.height > p.width ? { orientation: "portrait" } : {}),
     };
   });
 }
@@ -88,6 +104,8 @@ async function posters(list) {
     fs.mkdirSync(path.join(out, "posters"), { recursive: true });
     for (const d of DEMOS.filter((x) => x.poster && (!only || only.includes(x.key)))) {
       const p = JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8"));
+      // Portrait projects get a portrait poster; the gallery letterboxes it instead of cropping.
+      await page.setViewportSize(p.height > p.width ? { width: 540, height: 960 } : { width: 960, height: 540 });
       await page.evaluate((p) => MotionForgeApp.setProject(p), p);
       const s = p.scenes[d.poster.scene];
       await page.evaluate(([id, t]) => MotionForgeApp.renderFrame(id, t, { image: false }), [s.id, Math.min(d.poster.t, s.duration)]);
@@ -105,14 +123,19 @@ function videos(list) {
     const file = path.join(root, d.video);
     if (fs.existsSync(file) && !flag("force")) { console.log("video exists", d.key); continue; }
     fs.mkdirSync(path.dirname(file), { recursive: true });
+    const p = JSON.parse(fs.readFileSync(path.join(root, d.project), "utf8")), portrait = p.height > p.width;
+    if (flag("force") && fs.existsSync(file)) fs.rmSync(file);
+    // Projects with an embedded soundtrack are muxed with sound automatically by render.cjs.
     const r = spawnSync(process.execPath, [path.join(__dirname, "render.cjs"), "--project", path.join(root, d.project), "--out", file,
-      "--format", "mp4", "--width", "1280", "--height", "720", "--crf", "20", "--preset", "medium", "--ffmpeg", ffmpeg], { stdio: "inherit" });
+      "--format", "mp4", "--width", portrait ? "720" : "1280", "--height", portrait ? "1280" : "720", "--crf", "20", "--preset", "medium",
+      "--ffmpeg", ffmpeg], { stdio: "inherit" });
     if (r.status !== 0) throw new Error(`Video render failed for ${d.key}`);
   }
 }
 
 (async () => {
   writeDirectorProjects();
+  writeSpecProjects();
   const list = manifest();
   fs.writeFileSync(path.join(out, "manifest.json"), JSON.stringify(list, null, 2) + "\n");
   console.log(`Wrote ${rel(path.join(out, "manifest.json"))}: ${list.length} demos.`);

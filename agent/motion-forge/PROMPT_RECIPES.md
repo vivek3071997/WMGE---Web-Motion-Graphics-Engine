@@ -35,7 +35,15 @@ Build a 10-second animated bar chart from the values and units below. Do not cha
 
 ## Graphic from a reference
 
-Use the reference for pacing, palette, spacing, camera choreography and typography hierarchy. Describe observable effects and build supported SVG/WebGL components using original text and supplied assets. Identify effects that require fluid simulation, arbitrary mesh modeling, audio or an external editor. Return valid editable JSON and the remaining production steps.
+Use the reference for pacing, palette, spacing, camera choreography and typography hierarchy. Describe observable effects and build supported SVG/WebGL components using original text and supplied assets. Identify effects that require fluid simulation, arbitrary mesh modeling, recorded audio or an external editor. Return valid editable JSON and the remaining production steps.
+
+## Short-form intro with sound (6 s, 9:16 or 16:9)
+
+Use the motion composer ([COMPOSER.md](COMPOSER.md)). The worked example, with the exact original prompt, is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md). Its 1.3 KB spec is [examples/specs/game-convo.spec.json](../../examples/specs/game-convo.spec.json), and [level-up.spec.json](../../examples/specs/level-up.spec.json) is a 1:1 logo sting. Brief shape:
+
+> Create a 6-second animated intro in 9:16 vertical format (also 16:9). Background: [colour] with radial burst rays. Hero object: [object], floating centre, soft shadow. 0–1.5 s: the camera zooms in fast and [hero action]. 1.5–3.5 s: [story beat with a clear, funny failure]. 3.5–4.5 s: the hero explodes into pixel blocks and fragments with a camera shake and zoom punch. 4.5–6 s: the particles assemble a chunky block title "[EXACT TITLE]" in [four colours] with dark outlines, extrusion and a neon glow. Sound: energetic 8-bit music, sound effects on every action, a big explosion, a whoosh and a logo hit. No other text or watermark. Duration exactly 6 seconds.
+
+Answer with a motion spec: one scene per hard cut, camera keys with `focus`/`at`, components, `music` cut on the failure beat, and `"@16:9"` overrides. Build it with `node scripts/compose.cjs spec.json --format all --preview` and check the contact sheet before rendering with `--video`.
 
 ## Glass product reveal
 
