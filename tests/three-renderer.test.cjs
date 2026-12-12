@@ -13,6 +13,7 @@ test("exports supported scene3d geometry and material types", () => {
     "cone",
     "cylinder",
     "plane",
+    "group",
   ]);
   assert.deepEqual(Motion3D.MATERIALS, [
     "standard",

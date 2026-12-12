@@ -12,8 +12,12 @@ const PRESETS = [
 ];
 const OPTIONS = new Set([
   "project", "out", "scene", "fps", "width", "height", "browser",
-  "format", "ffmpeg", "crf", "preset", "audio",
+  "format", "ffmpeg", "crf", "preset", "audio", "workers", "gpu",
 ]);
+// Hardware WebGL for headless Chromium (the default headless shell renders WebGL on the CPU).
+// Chromium falls back to software rendering by itself when no usable GPU exists.
+const GPU_ARGS = ["--enable-gpu", "--ignore-gpu-blocklist",
+  process.platform === "win32" ? "--use-angle=d3d11" : process.platform === "darwin" ? "--use-angle=metal" : "--use-angle=vulkan"];
 const AUDIO_TYPES = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus"];
 
 function args(argv = process.argv.slice(2)) {
@@ -29,7 +33,7 @@ function args(argv = process.argv.slice(2)) {
     result[name] = argv[i + 1];
   }
   if (!result.project || !result.out)
-    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium] [--audio soundtrack.wav]");
+    throw new Error("Usage: node scripts/render.cjs --project scene.motion.json --out folder-or-video [--format mp4|webm] [--scene id|all] [--fps 30] [--width 1920] [--height 1080] [--browser path] [--ffmpeg path] [--crf value] [--preset medium] [--audio soundtrack.wav|none] [--workers 1-16] [--gpu on|off]");
   return result;
 }
 
@@ -56,7 +60,10 @@ function settings(a, project) {
     maxCrf = a.format === "webm" ? 63 : 51;
   if (!Number.isInteger(crf) || crf < 0 || crf > maxCrf)
     throw new Error(`--crf must be an integer from 0 to ${maxCrf}.`);
-  return { fps, width, height, crf, format: a.format, preset: a.preset || "medium", audio: a.audio === "none" ? undefined : a.audio, audioOffset: 0 };
+  const workers = Number(a.workers ?? 1);
+  if (!Number.isInteger(workers) || workers < 1 || workers > 16) throw new Error("--workers must be an integer from 1 to 16.");
+  if (a.gpu !== undefined && !["on", "off"].includes(a.gpu)) throw new Error("--gpu must be on or off.");
+  return { fps, width, height, crf, format: a.format, preset: a.preset || "medium", audio: a.audio === "none" ? undefined : a.audio, audioOffset: 0, workers, gpu: a.gpu === "on" };
 }
 
 function encodingArgs(config, frameDir, output) {
@@ -110,7 +117,8 @@ function exists(file) {
 }
 
 async function main(argv = process.argv.slice(2)) {
-  let browser, privateDir;
+  let privateDir;
+  const browsers = [];
   try {
     const a = args(argv),
       project = M.assertValid(JSON.parse(fs.readFileSync(a.project, "utf8"))),
@@ -135,18 +143,8 @@ async function main(argv = process.argv.slice(2)) {
       throw new Error("Install render dependencies: npm install, then npx playwright install chromium.");
     }
     const executablePath = a.browser || process.env.BROWSER_PATH;
-    browser = await playwright.chromium.launch({
-      headless: true, ...(executablePath ? { executablePath } : {}),
-    });
-    const page = await browser.newPage({
-      viewport: { width, height }, deviceScaleFactor: 1,
-    });
-    await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href + "?export=1");
-    await page.waitForFunction(() => window.ready);
-    await page.evaluate((p) => window.MotionForgeApp.setProject(p), project);
-    await page.evaluate(() => document.fonts.ready);
     // Export has no editor chrome, margins, scrolling or responsive size limits.
-    await page.addStyleTag({ content: `
+    const exportCss = `
       html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
       body > :not(.workspace), .workspace > :not(.studio),
       .studio > :not(.canvas-wrap), .canvas-wrap > :not(#stage) { display: none !important; }
@@ -157,7 +155,7 @@ async function main(argv = process.argv.slice(2)) {
         max-width: none !important; max-height: none !important; border: 0 !important;
       }
       #stage > canvas, #stage > svg { width: 100% !important; height: 100% !important; }
-    ` });
+    `;
     let framesDir = out;
     if (a.format) {
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -175,23 +173,36 @@ async function main(argv = process.argv.slice(2)) {
       }
     } else fs.mkdirSync(out, { recursive: true });
     let index = 0;
-    const manifest = { project: project.name, width, height, fps, frames: 0, scenes: [] };
+    const manifest = { project: project.name, width, height, fps, frames: 0, scenes: [] }, jobs = [];
     for (const scene of scenes) {
       const count = Math.ceil(scene.duration * fps);
       manifest.scenes.push({
         id: scene.id, name: scene.name, firstFrame: index, frameCount: count,
         requestedDuration: scene.duration, renderedDuration: count / fps,
       });
-      for (let i = 0; i < count; i++) {
-        await page.evaluate(async ([id, t]) => { await window.renderFrame(id, t, { image: false }); }, [scene.id, i / fps]);
-        const frame = path.join(framesDir, `frame-${String(index++).padStart(6, "0")}.png`);
+      for (let i = 0; i < count; i++) jobs.push({ id: scene.id, t: i / fps, index: index++ });
+    }
+    // Frames depend only on absolute time, so independent browsers can render interleaved frames in parallel.
+    const workers = Math.min(config.workers, jobs.length);
+    await Promise.all(Array.from({ length: workers }, async (_, w) => {
+      const browser = await playwright.chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), ...(config.gpu ? { args: GPU_ARGS } : {}) });
+      browsers.push(browser);
+      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+      await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href + "?export=1");
+      await page.waitForFunction(() => window.ready);
+      await page.evaluate((p) => window.MotionForgeApp.setProject(p), project);
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: exportCss });
+      for (let j = w; j < jobs.length; j += workers) {
+        const job = jobs[j];
+        await page.evaluate(async ([id, t]) => { await window.renderFrame(id, t, { image: false }); }, [job.id, job.t]);
+        const frame = path.join(framesDir, `frame-${String(job.index).padStart(6, "0")}.png`);
         // Exclusive creation also protects files added after the initial folder check.
         fs.writeFileSync(frame, await page.screenshot({ omitBackground: true }), { flag: "wx" });
       }
-      console.log(`Rendered ${scene.id}: ${count} frames.`);
-    }
-    await browser.close();
-    browser = null;
+    }));
+    for (const s of manifest.scenes) console.log(`Rendered ${s.id}: ${s.frameCount} frames.`);
+    while (browsers.length) await browsers.pop().close();
     if (a.format) {
       const encoded = path.join(privateDir, `encoded.${a.format}`);
       await runFFmpeg(a.ffmpeg || "ffmpeg", encodingArgs(config, framesDir, encoded));
@@ -204,12 +215,12 @@ async function main(argv = process.argv.slice(2)) {
       console.log(`Done: ${index} frames. See docs/EXPORT.md for encoding.`);
     }
   } finally {
-    try { if (browser) await browser.close(); }
+    try { for (const b of browsers) await b.close(); }
     finally { if (privateDir) fs.rmSync(privateDir, { recursive: true, force: true }); }
   }
 }
 
-module.exports = { args, settings, encodingArgs, runFFmpeg, main };
+module.exports = { args, settings, encodingArgs, runFFmpeg, main, GPU_ARGS };
 if (require.main === module) main().catch((error) => {
   console.error(error.message);
   process.exitCode = 1;

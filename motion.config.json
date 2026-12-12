@@ -1,0 +1,11 @@
+{
+  "$comment": "Defaults for scripts/compose.cjs. mode 'consumer' = one clip, no tests or contact sheets during generation, stills for approval, one verification of the final video. Put machine-specific paths (ffmpeg, browser) in motion.config.local.json (git-ignored).",
+  "mode": "consumer",
+  "tests": false,
+  "verify": "final",
+  "quiet": true,
+  "stills": { "initial": 0.4, "size": 480 },
+  "render": { "workers": "auto", "gpu": true, "crf": 20, "preset": "veryfast" },
+  "ffmpeg": null,
+  "browser": null
+}

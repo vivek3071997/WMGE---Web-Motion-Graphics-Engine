@@ -4,12 +4,36 @@
    explosion, block title, ...); each expands into dozens of keyframed layers and emits
    its own sound cues, so an agent writes ~2 KB instead of ~400 KB of project JSON. */
 (function (root, factory) {
-  const api = factory(typeof module === "object" && module.exports ? require("./engine.js") : root.MotionForge);
-  if (typeof module === "object" && module.exports) module.exports = api;
+  const node = typeof module === "object" && module.exports;
+  const api = factory(node ? require("./engine.js") : root.MotionForge, node ? require("./physics.js") : root.MotionPhysics);
+  if (node) module.exports = api;
   else root.MotionComposer = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (M) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (M, Physics) {
   "use strict";
   const FORMATS = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
+  const FORMAT_LABELS = { "9:16": "Vertical 1080×1920 – Reels, Shorts, TikTok", "16:9": "Landscape 1920×1080 – YouTube, web",
+    "1:1": "Square 1080×1080 – feed posts", "4:5": "Portrait 1080×1350 – Instagram feed" };
+  // Named colour presets. Specs reference them as "$background", "$accent", ... so a palette switch
+  // needs no spec edits. glow/highlight are extra tokens for effects.
+  const PALETTES = {
+    "royal-blue": { label: "Royal blue – premium, clean", background: "#0b2a6f", surface: "#071d4f", accent: "#2f6fe0", secondary: "#f3d98a", text: "#f7fbff", muted: "#cfe6ff", line: "#1f4fbf", glow: "#8ec5ff", highlight: "#f3d98a" },
+    "arcade-pink": { label: "Arcade pink – playful, bold", background: "#ff1f8e", surface: "#1b1f4f", accent: "#18e0ff", secondary: "#ffe81a", text: "#ffffff", muted: "#ffc2e0", line: "#ff8ac6", glow: "#18e0ff", highlight: "#8a3bff" },
+    "midnight-neon": { label: "Midnight neon – tech, futuristic", background: "#0b0f2a", surface: "#161b45", accent: "#7c5cff", secondary: "#22e5c8", text: "#f4f6ff", muted: "#9aa6d6", line: "#2c3570", glow: "#22e5c8", highlight: "#ff4fd8" },
+    "sunset-warm": { label: "Sunset warm – friendly, energetic", background: "#ff6a3d", surface: "#3a1036", accent: "#ffd166", secondary: "#ef476f", text: "#fff8ef", muted: "#ffd9c2", line: "#ff9a76", glow: "#ffd166", highlight: "#3a1036" },
+    "fresh-mint": { label: "Fresh mint – natural, calm", background: "#0f6e5c", surface: "#0a3f36", accent: "#3ee0b0", secondary: "#ffe66d", text: "#f4fffb", muted: "#b9f2e1", line: "#1c8f78", glow: "#3ee0b0", highlight: "#ffe66d" },
+    "mono-luxe": { label: "Mono luxe – black and gold", background: "#121212", surface: "#1e1e1e", accent: "#d4af37", secondary: "#f5f5f5", text: "#ffffff", muted: "#a8a8a8", line: "#3a3220", glow: "#d4af37", highlight: "#e8c766" },
+  };
+  // Replaces exact "$token" strings with palette colours throughout a spec.
+  function applyPalette(v, palette) {
+    if (Array.isArray(v)) return v.map((x) => applyPalette(x, palette));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, applyPalette(x, palette)]));
+    if (typeof v === "string" && /^\$[a-z]+$/.test(v)) {
+      const c = palette[v.slice(1)];
+      if (!c) throw new Error(`Unknown colour token ${v}. Use ${Object.keys(palette).filter((k) => k !== "label").map((k) => "$" + k).join(", ")}.`);
+      return c;
+    }
+    return v;
+  }
   const EASE = {
     linear: (u) => u,
     easeIn: (u) => u * u * u,
@@ -105,6 +129,14 @@
         if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
         ctx.ids.add(layer.id);
         ctx.overlays.push({ enter: "none", ...layer });
+      },
+      // Root layer behind the camera rig (after the background and earlier back layers).
+      back(layer) {
+        if (ctx.ids.has(layer.id)) throw new Error(`Scene ${scene.id}: duplicate layer id ${layer.id}; give components unique ids.`);
+        if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
+        ctx.ids.add(layer.id);
+        const cam = ctx.layers.findIndex((l) => l.id === "cam");
+        ctx.layers.splice(cam < 0 ? ctx.layers.length : cam, 0, { enter: "none", ...layer });
       },
       cue(t, sound, extra = {}) {
         if (!g.autoSound || t < 0 || t > ctx.dur + 1e-9) return;
@@ -525,12 +557,12 @@
     },
 
     textTitle: {
-      doc: "Bold system-font title (any text, \\n for lines) with dark outline, extrusion and glow; entrance slam|rise|pop at `at`. Emits logoHit (slam/pop) or whoosh (rise).",
-      params: { id: "text", text: null, at: 0.3, center: null, fontSize: 150, weight: 900, color: "#ffffff", outline: INK, extrude: "#2a0650", glow: "#18e0ff", entrance: "slam", font: "sans" },
+      doc: "Bold system-font title (any text, \\n for lines) centred on `center` with dark outline, extrusion and glow; entrance slam|rise|pop at `at`; optional `end` with an `exit` fade. Emits logoHit (slam/pop) or whoosh (rise).",
+      params: { id: "text", text: null, at: 0.3, end: null, exit: 0.3, center: null, fontSize: 150, weight: 900, color: "#ffffff", outline: INK, extrude: "#2a0650", glow: "#18e0ff", entrance: "slam", font: "sans" },
       required: ["text"],
       build(ctx, p) {
         const { g } = ctx, P = (s) => `${p.id}-${s}`, [cx, cy] = p.center || [g.DW / 2, g.DH / 2];
-        const lines = String(p.text).split("\n").length, h = p.fontSize * 1.1 * lines, a = p.at, oy = cy - g.DH / 2;
+        const lines = String(p.text).split("\n").length, h = p.fontSize * 1.1 * lines, a = p.at, ox = cx - g.DW / 2, oy = cy - g.DH / 2;
         const enter = {
           slam: [ctx.trk("scale", [[a, 2.4], [a + 0.18, 0.94, "easeIn"], [a + 0.32, 1, "easeOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.08, 1]])],
           pop: [ctx.trk("scale", [[a, 0.2], [a + 0.35, 1, "backOut"]]), ctx.trk("opacity", [[a, 0], [a + 0.1, 1]])],
@@ -541,7 +573,9 @@
           ["ex", { shadowBlur: 0.1, shadowX: 0, shadowY: p.fontSize * 0.08, shadowColor: p.extrude }],
           ["o1", { shadowBlur: 0.1, shadowX: 4, shadowY: 4, shadowColor: p.outline }], ["o2", { shadowBlur: 0.1, shadowX: -4, shadowY: -4, shadowColor: p.outline }]];
         let parent = "cam";
-        wraps.forEach(([k, extra], i) => { ctx.add({ id: P(k), type: "group", parentId: parent, x: 0, y: i ? 0 : oy, width: g.DW, height: g.DH, start: a, ...extra }); parent = P(k); });
+        // The outer wrapper's box is centred on `center`, so slam/pop scale around the text itself.
+        const life = p.end !== null ? { end: Math.min(ctx.dur, p.end), exitDuration: p.exit } : {};
+        wraps.forEach(([k, extra], i) => { ctx.add({ id: P(k), type: "group", parentId: parent, x: i ? 0 : ox, y: i ? 0 : oy, width: g.DW, height: g.DH, start: a, ...(i ? {} : life), ...extra }); parent = P(k); });
         ctx.add({ id: P("t"), type: "text", parentId: parent, x: 0, y: g.DH / 2 - h / 2, width: g.DW, height: h, text: p.text, fontSize: p.fontSize, fontWeight: p.weight,
           align: "center", lineHeight: 1.1, fontFamily: p.font, fill: p.color, start: a });
         ctx.cue(p.entrance === "rise" ? a : a + 0.18, p.entrance === "rise" ? "whoosh" : "logoHit", p.entrance === "rise" ? { duration: 0.5 } : {});
@@ -571,6 +605,51 @@
       build(ctx, p) {
         ctx.overlay({ id: p.id, type: "rect", x: 0, y: 0, width: ctx.g.W, height: ctx.g.H, radius: 0, fill: p.color, start: p.at, end: Math.min(ctx.dur, p.at + p.dur),
           tracks: [ctx.trk("opacity", [[p.at, p.opacity], [p.at + p.dur, 0, "easeOut"]])] });
+      },
+    },
+
+    mist: {
+      doc: "Soft drifting gas mist behind everything (full stage, WebGL).",
+      params: { id: "mist", color: "$muted", opacity: 0.3, intensity: 0.18, speed: 0.3, seed: 4 },
+      build(ctx, p) {
+        ctx.back({ id: p.id, type: "effect", effect: "gas", fill: p.color, intensity: p.intensity, speed: p.speed, seed: p.seed,
+          x: 0, y: 0, width: ctx.g.W, height: ctx.g.H, opacity: p.opacity });
+      },
+    },
+
+    productJar: {
+      doc: "Original 3D cosmetic jar behind the camera rig: glass body, coloured fill, threaded neck and a rigid cap assembly (lid + metal lip + top inset, hinged on its back edge) on a mirror floor, slow spin, camera push-in + orbit. openAt pops the cap open with real physics (impulse, hinge spin, damped-spring settle to a hover) plus a warm glow and pop/chime sounds; open:true starts with the cap hovering. area [x,y,w,h] is a STAGE-px viewport.",
+      params: { id: "jar", area: null, body: "#f2f8ff", fill: "$highlight", lid: "$accent", rim: "$muted", glow: "$highlight", thread: "#dfe8f5",
+        openAt: null, open: false, distance: [7, 5.6], orbit: [-35, 20], elevation: [20, 10], mirror: true, spin: 0.25 },
+      build(ctx, p) {
+        const { g } = ctx, [x, y, w, h] = p.area || [0, 0, g.W, g.H], d = ctx.dur;
+        const kf = (prop, k) => ctx.trk(prop, k);
+        // The cap is one rigid body pivoting on its back edge (hinge at x = -1.1, the lid radius).
+        const hinge = -1.1, rest = { x: hinge, y: 0.05, rotationZ: 0 }, hover = { x: hinge + 0.5, y: 0.8, rotationZ: 26 }, o = p.openAt;
+        const cap = { id: "cap", geometry: "group", ...(p.open ? hover : rest) };
+        // Pop: upward + spin impulse, then damped springs settle the cap into its hover pose (~13% overshoot).
+        if (o !== null) cap.physics = { start: o, impulses: [{ t: o, vy: 2.4, vx: 0.6, spinZ: 70 }],
+          springs: { y: { to: hover.y, k: 55, c: 8, from: o + 0.06 }, rotationZ: { to: hover.rotationZ, k: 50, c: 7.5, from: o + 0.06 }, x: { to: hover.x, k: 40, c: 8, from: o + 0.06 } } };
+        else if (p.open) cap.tracks = [kf("y", [[0, hover.y], [d / 2, hover.y + 0.1], [d, hover.y]]), kf("rotationZ", [[0, hover.rotationZ], [d / 2, hover.rotationZ - 3], [d, hover.rotationZ]])];
+        const objects = [
+          { id: "body", geometry: "cylinder", material: "glass", color: p.body, transmission: 0.96, ior: 1.45, y: -0.775, scaleX: 2, scaleY: 1.5, scaleZ: 2, speed: p.spin },
+          { id: "fill", geometry: "cylinder", material: "standard", color: p.fill, roughness: 0.15, metalness: 0.05, y: -0.835, scaleX: 1.82, scaleY: 1.32, scaleZ: 1.82, speed: p.spin },
+          { id: "thread", geometry: "cylinder", material: "standard", color: p.thread, roughness: 0.45, y: -0.02, scaleX: 1.92, scaleY: 0.14, scaleZ: 1.92, speed: p.spin },
+          cap,
+          { id: "lid", parent: "cap", geometry: "cylinder", material: "standard", color: p.lid, roughness: 0.3, x: 1.1, y: 0.25, scaleX: 2.12, scaleY: 0.45, scaleZ: 2.12 },
+          { id: "lip", parent: "cap", geometry: "cylinder", material: "liquidMetal", color: p.rim, roughness: 0.2, x: 1.1, y: 0.06, scaleX: 2.2, scaleY: 0.08, scaleZ: 2.2 },
+          { id: "inset", parent: "cap", geometry: "cylinder", material: "standard", color: mix(p.lid, "#ffffff", 0.18), roughness: 0.25, x: 1.1, y: 0.515, scaleX: 1.7, scaleY: 0.02, scaleZ: 1.7 },
+        ];
+        if (o !== null || p.open) objects.push({ id: "glow", geometry: "sphere", material: "gas", color: p.glow, y: p.open ? 0.55 : 0.1, opacity: p.open ? 0.18 : 0,
+          scaleX: p.open ? 1.3 : 0.6, scaleY: p.open ? 1.3 : 0.6, scaleZ: p.open ? 1.3 : 0.6,
+          tracks: p.open ? [kf("opacity", [[0, 0.18], [d / 2, 0.12], [d, 0.18]])]
+            : [kf("opacity", [[o + 0.1, 0], [o + 0.8, 0.32, "easeOut"]]), kf("y", [[o + 0.1, 0.1], [o + 1.4, 0.55, "easeOut"]]),
+              ...["scaleX", "scaleY", "scaleZ"].map((s) => kf(s, [[o + 0.1, 0.6], [o + 1.1, 1.3, "easeOut"]]))] });
+        ctx.back({ id: p.id, type: "scene3d", x, y, width: w, height: h, mirror: p.mirror, ground: true, lightIntensity: 4, lightColor: "#f7fbff", fov: 45,
+          cameraDistance: p.distance[0], cameraAzimuth: p.orbit[0], cameraElevation: p.elevation[0],
+          tracks: [kf("cameraDistance", [[0, p.distance[0]], [d, p.distance[1], "easeInOut"]]), kf("cameraAzimuth", [[0, p.orbit[0]], [d, p.orbit[1], "easeInOut"]]),
+            kf("cameraElevation", [[0, p.elevation[0]], [d, p.elevation[1], "easeInOut"]])], objects });
+        if (o !== null) { ctx.cue(o + 0.05, "pop"); ctx.cue(o + 0.3, "chime", { note: 91 }); ctx.cue(o + 0.5, "chime", { note: 96 }); ctx.cue(o + 0.4, "hum", { duration: 1 }); }
       },
     },
   };
@@ -622,8 +701,8 @@
   }
 
   // ---------------- spec handling ----------------
-  const SPEC_KEYS = ["spec", "name", "format", "fps", "design", "fit", "seed", "theme", "music", "sounds", "autoSound", "volume", "scenes"];
-  const SCENE_KEYS = ["id", "name", "duration", "background", "camera", "components", "layers"];
+  const SPEC_KEYS = ["spec", "name", "format", "palette", "fps", "design", "fit", "seed", "theme", "music", "sounds", "duck", "autoSound", "volume", "scenes"];
+  const SCENE_KEYS = ["id", "name", "duration", "background", "camera", "backLayers", "components", "layers"];
   // Objects may carry "@16:9": {...} overrides merged in for that format; other "@..." keys are dropped.
   function resolveVariants(v, format) {
     if (Array.isArray(v)) return v.map((x) => resolveVariants(x, format));
@@ -642,7 +721,7 @@
     if (!def) throw new Error(`Unknown component "${c.use}". Use ${Object.keys(COMPONENTS).join(", ")}.`);
     checkKeys(c, ["use", "in", ...Object.keys(def.params)], `component ${c.use}${c.id ? ` "${c.id}"` : ""}`);
     for (const r of def.required || []) if (c[r] === undefined || c[r] === null) throw new Error(`component ${c.use} requires "${r}".`);
-    const p = { ...def.params, ...c };
+    const p = applyPalette({ ...def.params, ...c }, ctx.g.palette);
     const children = (ctx.scene.components || []).filter((k) => k.in && k.in === p.id);
     def.build(ctx, p, children, parent, box);
     if (c.use === "explosion") ctx.anchors.__lastExplosion = { ...ctx.anchors[p.id], screen: p.source ? ctx.anchors[p.source].screen : null };
@@ -679,14 +758,18 @@
     if (!input || input.spec !== 1) throw new Error('A motion spec needs "spec": 1.');
     const format = options.format || input.format || "16:9";
     if (!FORMATS[format]) throw new Error(`format must be one of ${Object.keys(FORMATS).join(", ")}.`);
-    const spec = resolveVariants(input, format);
+    // options.palette (the user's choice) overrides the spec's palette; tokens resolve before anything else.
+    const paletteName = options.palette || input.palette;
+    const palette = typeof paletteName === "object" && paletteName ? { ...PALETTES["royal-blue"], ...paletteName } : PALETTES[paletteName || "royal-blue"];
+    if (!palette) throw new Error(`palette must be one of ${Object.keys(PALETTES).join(", ")} or an object of colours.`);
+    const spec = applyPalette(resolveVariants(input, format), palette);
     checkKeys(spec, SPEC_KEYS, "spec");
     if (!Array.isArray(spec.scenes) || !spec.scenes.length) throw new Error("spec.scenes needs at least one scene.");
     const [W, H] = FORMATS[format], [DW, DH] = spec.design || FORMATS[input.format || format];
     const K = spec.fit ?? Math.min(W / DW, H / DH);
-    const g = { W, H, DW, DH, K, OX: (W - DW) / 2, OY: (H - DH) / 2, fps: spec.fps || 30, seed: spec.seed ?? 1, autoSound: spec.autoSound !== false };
+    const g = { W, H, DW, DH, K, OX: (W - DW) / 2, OY: (H - DH) / 2, fps: spec.fps || 30, seed: spec.seed ?? 1, autoSound: spec.autoSound !== false, palette };
     const project = { version: 1, name: spec.name || "Motion spec", width: W, height: H, fps: g.fps,
-      theme: { background: "#0b1020", surface: "#1b1f4f", accent: "#18e0ff", secondary: "#ffe81a", text: "#ffffff", muted: "#ffc2e0", line: "#ff8ac6", ...(spec.theme || {}) },
+      theme: { ...Object.fromEntries(["background", "surface", "accent", "secondary", "text", "muted", "line"].map((k) => [k, palette[k]])), ...(spec.theme || {}) },
       assets: {}, scenes: [] };
     const cues = [], ducks = [], report = { format, scenes: [] };
     let offset = 0, themeBg = null;
@@ -700,6 +783,8 @@
         background = { type: "solid", color };
         themeBg ??= color;
       } else if (sc.background) background = sc.background;
+      // backLayers sit behind the camera rig and every component (mist, 3D products, footage).
+      for (const l of sc.backLayers || []) ctx.add(l);
       ctx.add({ id: "cam", type: "group", name: "Camera rig", x: g.OX, y: g.OY, width: DW, height: DH,
         tracks: [ctx.sampled("scale", (t) => ctx.cam(t).s), ctx.sampled("x", (t) => ctx.cam(t).x), ctx.sampled("y", (t) => ctx.cam(t).y),
           ctx.sampled("rotation", (t) => ctx.cam(t).rot, 0, ctx.dur, 40)] });
@@ -712,6 +797,12 @@
       for (const c of sc.components || []) if (!c.in) buildComponent(ctx, c, "cam");
       for (const l of sc.layers || []) ctx.add(l);
       const layers = [...ctx.layers, ...ctx.overlays];
+      // Physics layer: scene3d objects may declare `physics`; it is simulated now and baked into tracks.
+      layers.forEach((l, li) => {
+        if (l.type !== "scene3d" || !Array.isArray(l.objects) || !l.objects.some((o) => o && o.physics)) return;
+        try { l.objects = Physics.bakeObjects(l.objects, { fps: g.fps, duration: sc.duration }); }
+        catch (e) { throw new Error(`Scene ${sc.id}, 3D layer ${l.id}: ${e.message}`); }
+      });
       if (layers.length > 400) throw new Error(`Scene ${sc.id} has ${layers.length} layers (max 400). Reduce fragments/cubes/blocks.`);
       project.scenes.push({ id: sc.id, name: sc.name || sc.id, duration: sc.duration, background, layers });
       cues.push(...ctx.cues); ducks.push(...ctx.ducks);
@@ -723,7 +814,8 @@
     for (const s of spec.sounds || []) cues.push({ ...s });
     const soundtrack = { version: 1, seed: spec.seed ?? 1, fadeOut: 0.08, cues: cues.sort((a, b) => a.time - b.time) };
     if (spec.music) soundtrack.music = spec.music;
-    if (ducks.length) soundtrack.duck = ducks;
+    ducks.push(...(spec.duck || []));
+    if (ducks.length) soundtrack.duck = ducks.sort((a, b) => a.time - b.time);
     if (spec.volume !== undefined) soundtrack.volume = spec.volume;
     if (cues.length || spec.music) project.soundtrack = soundtrack;
     M.assertValid(project);
@@ -741,27 +833,31 @@
   // The whole spec language in one prompt-sized block (shared by the studio prompt, CLI and COMPOSER.md).
   function guide() {
     return `MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
-{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
+{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: ${Object.keys(PALETTES).map((k) => `"${k}"`).join("|")} | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
  theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,bpm?,transpose?,drums?,lead?,bass?}] (absolute s; "to" is a hard cut),
- sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), autoSound?:true, volume?:0-1,
+ sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), duck?:[{time,depth,length}] (extra music dips), autoSound?:true, volume?:0-1,
  scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
    camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
-   components:[{use, id?, in?: device id, ...params}], layers?: raw engine layers (parentId "cam" = camera space)}]}
-Rules: component times are scene seconds; music/sounds use absolute video seconds. Components sit in a camera group ("cam") in design px; camera keys inherit missing fields and interpolate with the destination key's ease (linear|easeIn|easeOut|easeInOut|backOut). focus is the design point placed at stage point "at" with zoom. Any object may carry "@16:9" (or another format) overrides that are merged for that format, so one spec serves several aspects. Components emit their own sound cues (whoosh on fast push-ins); music is the only thing to time by hand. Give repeated components unique ids. Split hard cuts (e.g. an explosion) into separate scenes and redeclare persistent elements.
+   backLayers?: raw engine layers behind everything (mist, effect, scene3d products), components:[{use, id?, in?: device id, ...params}],
+   layers?: raw engine layers on top (parentId "cam" = camera space, none = fixed stage px)}]}
+Rules: write colours as palette tokens ($background $surface $accent $secondary $text $muted $line $glow $highlight) so the user's palette choice (--palette) restyles the clip without edits; hex is fine for fixed colours. Component times are scene seconds; music/sounds/duck use absolute video seconds. Components sit in a camera group ("cam") in design px; camera keys inherit missing fields and interpolate with the destination key's ease (linear|easeIn|easeOut|easeInOut|backOut). focus is the design point placed at stage point "at" with zoom. Any object may carry "@16:9" (or another format) overrides that are merged for that format, so one spec serves several aspects (for a different-shaped format also override design, e.g. "@9:16":{"design":[1080,1920]}). scene3d/effect layers must be root layers (no parentId) and ignore the camera rig: move them with their own tracks. Components emit their own sound cues (whoosh on fast push-ins); music is the only thing to time by hand. Give repeated components unique ids. Split hard cuts (e.g. an explosion) into separate scenes and redeclare persistent elements.
 COMPONENTS (* required)
-${reference()}`;
+${reference()}
+PHYSICS LAYER (scene3d objects in raw layers/backLayers): add "physics" to an object and the composer simulates it at build time and bakes keyframe tracks (deterministic):
+ {"physics":{"start":s,"gravity":9.8,"drag":0,"impulses":[{"t":s,"vx","vy","vz","spinX","spinY","spinZ"}],"springs":{"y":{"to":0.8,"k":55,"c":8,"from":s},...},"floor":{"y":-1.6,"restitution":0.3,"friction":0.2}}}
+ channels x y z rotationX rotationY rotationZ (degrees); springs with c < 2*sqrt(k) overshoot then settle. Rigid assemblies: {"id":"cap","geometry":"group",...pivot at the hinge, "physics":{...}} plus parts with "parent":"cap" in local coordinates, so parts never drift apart. Prefer productJar for jars and caps.`;
   }
 
   // Worked example (kept identical to examples/specs/game-convo.spec.json by tests).
   const EXAMPLE = {
-    spec: 1, name: "GAME CONVO – arcade game intro", format: "9:16", seed: 20261212, "@16:9": { fit: 0.8 },
+    spec: 1, name: "GAME CONVO – arcade game intro", format: "9:16", palette: "arcade-pink", seed: 20261212, "@16:9": { fit: 0.8 },
     music: [{ from: 0.5, to: 2.85, bpm: 120 }, { from: 5.125, to: 6, bpm: 120 }],
     scenes: [
-      { id: "console-game", name: "Console power-on and arcade run", duration: 3.5, background: { type: "burst", color: "#ff1f8e" },
+      { id: "console-game", name: "Console power-on and arcade run", duration: 3.5, background: { type: "burst", color: "$background" },
         camera: { keys: [{ t: 0, zoom: 1, rotate: -4 }, { t: 0.75, zoom: 1.75, rotate: 0, focus: [540, 730], at: [540, 820], "@16:9": { at: [960, 560] } }, { t: 3.5, zoom: 1.85, ease: "linear" }],
           shakes: [{ t: 2.85, dur: 0.22, amp: 9 }, { t: 3.36, dur: 0.2, amp: 7 }] },
         components: [{ use: "device", id: "console" }, { use: "platformer", in: "console" }] },
-      { id: "explode-title", name: "Pixel explosion and GAME CONVO reveal", duration: 2.5, background: { type: "burst", color: "#ff1f8e" },
+      { id: "explode-title", name: "Pixel explosion and GAME CONVO reveal", duration: 2.5, background: { type: "burst", color: "$background" },
         camera: { keys: [{ t: 0, zoom: 1.85, focus: [540, 730], at: [540, 820], "@16:9": { at: [960, 560] } }, { t: 0.08, zoom: 2.1, ease: "easeOut" },
           { t: 0.9, zoom: 1, focus: [540, 960], at: [540, 960], "@16:9": { at: [960, 540] } }, { t: 2.5, zoom: 1.05 }],
           shakes: [{ t: 0, dur: 0.55, amp: 42 }, { t: 1.56, dur: 0.18, amp: 9 }] },
@@ -770,5 +866,5 @@ ${reference()}`;
     ],
   };
 
-  return { FORMATS, FONT, COMPONENTS, EXAMPLE, compose, reference, guide, layoutTitle, resolveVariants };
+  return { FORMATS, FORMAT_LABELS, PALETTES, FONT, COMPONENTS, EXAMPLE, compose, reference, guide, layoutTitle, resolveVariants, applyPalette };
 });

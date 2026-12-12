@@ -195,7 +195,11 @@ multi-part models.
 
 Camera fields and light intensity are animated on the layer's regular tracks.
 Each object requires unique `id` and `geometry`:
-`box`, `sphere`, `torus`, `knot`, `cone`, `cylinder`, `plane`.
+`box`, `sphere`, `torus`, `knot`, `cone`, `cylinder`, `plane`, or `group`.
+A `group` is an invisible pivot. An object with `parent: "<group id>"` takes position, rotation
+and scale relative to that group, so assemblies (a cap with its lid, lip and inset) move as one
+rigid body. Put the group's origin on the hinge or pivot point. Parents must be groups in the same
+layer, with no cycles and at most 4 levels. Group material, colour and opacity are ignored.
 Optional `material`: `standard` (default), `glass`, `water`, `liquidMetal`, `gas`;
 `color`: hex or theme token (not `none`).
 

@@ -10,15 +10,17 @@ author engine layers directly, or add them to a spec through a scene's `layers`.
 
 ## Workflow (any LLM)
 
-1. Copy [examples/specs/game-convo.spec.json](../../examples/specs/game-convo.spec.json) or
-   [level-up.spec.json](../../examples/specs/level-up.spec.json) and change text, colours, times and components.
-2. Build and look: `node scripts/compose.cjs my.spec.json --format all --preview` writes
-   `*.motion.json` and a 12-frame `*.preview.png` contact sheet for each format. Pass `--times 0.5,1.2,...` to choose the frames.
-3. Fix what the sheet shows, then render: `--video --ffmpeg <path>` gives an MP4 with the synthesised soundtrack.
-4. Chat-only models: paste the spec into the studio's **AI workspace → Validate/Apply**. The studio compiles it,
+1. Ask the user to choose a format and a palette from options (`node scripts/compose.cjs --options` lists them).
+2. Copy the nearest starter: [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json)
+   or [level-up](../../examples/specs/level-up.spec.json). Change the copy, times and components; keep colours as `$tokens`.
+3. `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills` writes the opening and final frames in one
+   small PNG. Get the user's approval and iterate on stills only.
+4. Same command with `--video`: one MP4 with the synthesised soundtrack (GPU, parallel workers), checked once at the end.
+5. Chat-only models: paste the spec into the studio's **AI workspace → Validate/Apply**. The studio compiles it,
    previews it with sound and records it.
 
 Errors name the bad field and list the allowed ones; fix and rebuild instead of guessing.
+Development only: `--format all --preview` writes a 12-frame contact sheet per format.
 Quality bar: a hook in the first 0.5 s (camera push or burst), one clear story beat per scene, a payoff hit
 (explosion, slam or flash) on a cut, an exact readable title, a hold of at least 0.8 s, and music cut or ducked on the big moments.
 
@@ -26,13 +28,14 @@ Quality bar: a hook in the first 0.5 s (camera push or burst), one clear story b
 
 ```text
 MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
-{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
+{spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: "royal-blue"|"arcade-pink"|"midnight-neon"|"sunset-warm"|"fresh-mint"|"mono-luxe" | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
  theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,bpm?,transpose?,drums?,lead?,bass?}] (absolute s; "to" is a hard cut),
- sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), autoSound?:true, volume?:0-1,
+ sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), duck?:[{time,depth,length}] (extra music dips), autoSound?:true, volume?:0-1,
  scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
    camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
-   components:[{use, id?, in?: device id, ...params}], layers?: raw engine layers (parentId "cam" = camera space)}]}
-Rules: component times are scene seconds; music/sounds use absolute video seconds. Components sit in a camera group ("cam") in design px; camera keys inherit missing fields and interpolate with the destination key's ease (linear|easeIn|easeOut|easeInOut|backOut). focus is the design point placed at stage point "at" with zoom. Any object may carry "@16:9" (or another format) overrides that are merged for that format, so one spec serves several aspects. Components emit their own sound cues (whoosh on fast push-ins); music is the only thing to time by hand. Give repeated components unique ids. Split hard cuts (e.g. an explosion) into separate scenes and redeclare persistent elements.
+   backLayers?: raw engine layers behind everything (mist, effect, scene3d products), components:[{use, id?, in?: device id, ...params}],
+   layers?: raw engine layers on top (parentId "cam" = camera space, none = fixed stage px)}]}
+Rules: write colours as palette tokens ($background $surface $accent $secondary $text $muted $line $glow $highlight) so the user's palette choice (--palette) restyles the clip without edits; hex is fine for fixed colours. Component times are scene seconds; music/sounds/duck use absolute video seconds. Components sit in a camera group ("cam") in design px; camera keys inherit missing fields and interpolate with the destination key's ease (linear|easeIn|easeOut|easeInOut|backOut). focus is the design point placed at stage point "at" with zoom. Any object may carry "@16:9" (or another format) overrides that are merged for that format, so one spec serves several aspects (for a different-shaped format also override design, e.g. "@9:16":{"design":[1080,1920]}). scene3d/effect layers must be root layers (no parentId) and ignore the camera rig: move them with their own tracks. Components emit their own sound cues (whoosh on fast push-ins); music is the only thing to time by hand. Give repeated components unique ids. Split hard cuts (e.g. an explosion) into separate scenes and redeclare persistent elements.
 COMPONENTS (* required)
 - device: Floating 3D-styled handheld game console (680×1080 design px) with screen group (520×400) for `in` children, D-pad, A/B buttons, power LED, CRT power-on and bob. explodeAt: swells, flashes white and vanishes (pair with explosion source).
   params: id="console", x=null, y=null, color="#2e7dff", bezel="#1b1f4f", buttonA="#ff3d8b", buttonB="#ffe81a", screen="#10132e", powerOn=0.35, bob=true, presses=null, explodeAt=null, shadow="#7a003f80"
@@ -42,12 +45,19 @@ COMPONENTS (* required)
   params: id="boom", at=0, source=null, center=null, region=null, fragments=34, sparks=22, cubes=28, rings=["#18e0ff","#ffe81a","#8a3bff"], colors=null, screenFlash=true
 - blockTitle: Exact chunky pixel-block title (A-Z 0-9 ! ? - . & ', ≤24 chars, auto 1-3 lines) with dark outline, 2-step extrusion, neon glow pulse, slam ring, sparkles and rising bits. from:'explosion' blocks scatter from the latest explosion then assemble left→right at `at`; from:'edges' they fly in from off-frame. Emits whooshUp, arpRiser, drumFill, a panned tick per block, logoHit, chimes, hum.
   params: id="title", text*=null, at=0.95, from="explosion", center=null, maxCell=30, maxWidth=null, maxHeight=null, palettes=[["#8a3bff","#18e0ff","#ff3ff0","#ffe81a"],["#18e0ff","#ffe81a","#ff3ff0","#8a3bff"],["#ff3ff0","#ffe81a","#18e0ff","#8a3bff"]], outline="#1b0336", extrude=["#4d1590","#2a0650"], glow="#18e0ff", finale=true
-- textTitle: Bold system-font title (any text, \n for lines) with dark outline, extrusion and glow; entrance slam|rise|pop at `at`. Emits logoHit (slam/pop) or whoosh (rise).
-  params: id="text", text*=null, at=0.3, center=null, fontSize=150, weight=900, color="#ffffff", outline="#1b0336", extrude="#2a0650", glow="#18e0ff", entrance="slam", font="sans"
+- textTitle: Bold system-font title (any text, \n for lines) centred on `center` with dark outline, extrusion and glow; entrance slam|rise|pop at `at`; optional `end` with an `exit` fade. Emits logoHit (slam/pop) or whoosh (rise).
+  params: id="text", text*=null, at=0.3, end=null, exit=0.3, center=null, fontSize=150, weight=900, color="#ffffff", outline="#1b0336", extrude="#2a0650", glow="#18e0ff", entrance="slam", font="sans"
 - sparkles: Twinkling 4-point stars inside `area` [x,y,w,h] (design px) from `at`, with chime cues.
   params: id="sparkles", area*=null, at=0, count=10, colors=["#ffffff","#ffe81a"], size=30, spread=1.2
 - flash: Full-frame colour flash at `at` fading over `dur`.
   params: id="flash", at=0, dur=0.3, color="#ffffff", opacity=0.8
+- mist: Soft drifting gas mist behind everything (full stage, WebGL).
+  params: id="mist", color="$muted", opacity=0.3, intensity=0.18, speed=0.3, seed=4
+- productJar: Original 3D cosmetic jar behind the camera rig: glass body, coloured fill, threaded neck and a rigid cap assembly (lid + metal lip + top inset, hinged on its back edge) on a mirror floor, slow spin, camera push-in + orbit. openAt pops the cap open with real physics (impulse, hinge spin, damped-spring settle to a hover) plus a warm glow and pop/chime sounds; open:true starts with the cap hovering. area [x,y,w,h] is a STAGE-px viewport.
+  params: id="jar", area=null, body="#f2f8ff", fill="$highlight", lid="$accent", rim="$muted", glow="$highlight", thread="#dfe8f5", openAt=null, open=false, distance=[7,5.6], orbit=[-35,20], elevation=[20,10], mirror=true, spin=0.25
+PHYSICS LAYER (scene3d objects in raw layers/backLayers): add "physics" to an object and the composer simulates it at build time and bakes keyframe tracks (deterministic):
+ {"physics":{"start":s,"gravity":9.8,"drag":0,"impulses":[{"t":s,"vx","vy","vz","spinX","spinY","spinZ"}],"springs":{"y":{"to":0.8,"k":55,"c":8,"from":s},...},"floor":{"y":-1.6,"restitution":0.3,"friction":0.2}}}
+ channels x y z rotationX rotationY rotationZ (degrees); springs with c < 2*sqrt(k) overshoot then settle. Rigid assemblies: {"id":"cap","geometry":"group",...pivot at the hinge, "physics":{...}} plus parts with "parent":"cap" in local coordinates, so parts never drift apart. Prefer productJar for jars and caps.
 ```
 
 ## Worked example

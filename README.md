@@ -31,6 +31,16 @@ Open **`index.html`** in a current Chrome or Edge browser. No installation, acco
 
 ## Five-minute start
 
+**Make a clip (consumer mode).** With Node 20+, run `npm install` and `npx playwright install chromium`, and have FFmpeg available. Put its path in `motion.config.local.json` as `{"ffmpeg": "C:/path/ffmpeg.exe"}` if it isn't on PATH. Then:
+
+```sh
+npm run compose -- --options                                                      # formats and palettes to choose from
+npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palette sunset-warm --stills   # opening + final frame
+npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palette sunset-warm --video    # one verified MP4 with sound
+```
+
+`motion.config.json` sets the consumer defaults: one clip, stills for approval, GPU rendering with parallel workers, and a single check of the finished video. An AI agent following [AGENTS.md](AGENTS.md) runs this same flow and asks you to pick the format and colours from options.
+
 For examples of **every element, 3D geometry, material/effect, background and
 technical scene**, see the [detailed prompt cookbook](docs/EXAMPLE_COOKBOOK.md).
 Run `npm start` and open `http://127.0.0.1:4173/?demo=catalog` for the editable

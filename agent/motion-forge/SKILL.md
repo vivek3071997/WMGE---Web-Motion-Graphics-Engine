@@ -5,11 +5,39 @@ description: Design and edit Motion Forge motion graphics as portable JSON. Use 
 
 # Motion Forge agent
 
+## Default: consumer fast path (motion.config.json `"mode": "consumer"`)
+
+Goal: one good clip with the fewest tokens and the least waiting. Follow these steps in order and stop reading this file once the clip is delivered.
+
+1. **Ask once, using options instead of free text.** Show one form with two single-choice fields. Default to what the brief implies.
+   - **Format:** `9:16` Vertical 1080×1920 (Reels/Shorts/TikTok) · `16:9` Landscape 1920×1080 (YouTube/web) · `1:1` Square 1080×1080 (feed) · `4:5` Portrait 1080×1350 (Instagram feed).
+   - **Colours:** `royal-blue` Royal blue (premium, clean) · `arcade-pink` Arcade pink (playful, bold) · `midnight-neon` Midnight neon (tech) · `sunset-warm` Sunset warm (friendly) · `fresh-mint` Fresh mint (natural) · `mono-luxe` Mono luxe (black and gold).
+   Don't ask anything else unless the brief lacks the essential copy (brand, title or tagline).
+2. **Write the spec from the nearest starter.** Copy it into a working folder *outside* the engine repo:
+   - [product-reveal.spec.json](../../examples/specs/product-reveal.spec.json) – 8 s product or brand reveal with a 3D jar.
+   - [game-convo.spec.json](../../examples/specs/game-convo.spec.json) – 6 s arcade game intro.
+   - [level-up.spec.json](../../examples/specs/level-up.spec.json) – 4 s logo sting.
+   Change only the copy, timing and components the brief needs. Keep colours as `$tokens`, and keep the existing `"@format"` overrides. Read [COMPOSER.md](COMPOSER.md) only if you need a component the starter doesn't use. Don't read engine source, schemas or other docs.
+3. **Stills for approval:** `node scripts/compose.cjs my.spec.json --format <F> --palette <P> --stills`. This writes one small PNG with the opening and final frames, in about 5 s. Show it to the user and ask with options: **Approve and render** · **Change text** · **Change colours** · **Change format** · **Other**. Apply changes and re-run `--stills` until approved.
+4. **Render once:** run the same command with `--video` instead of `--stills`. The render uses the GPU and parallel workers; an 8 s clip takes about a minute. It finishes with one `verified: … s, WxH, audio` line, which is the only verification you need. Deliver the MP4 path and the spec path.
+
+**Token and time rules:**
+- Render **one clip** in **one format**. Never use `--format all`, `--preview`, `npm test`, `validate.cjs` or browser tests while generating; `compose` already validates.
+- Never open or print `*.motion.json`.
+- Look at images only at the stills step.
+- Keep messages to the user short.
+- On a compose error, fix the named field and rerun. The error lists the allowed values.
+- Machine paths (ffmpeg, browser) live in `motion.config.local.json`. If ffmpeg is missing, ask the user for its path once and write it there.
+
+Switch to the full workflow below only when the user asks for diagrams, explainers or engine work.
+
+## Full workflow
+
 Turn a creative brief into an editable, validated scene project. Use the user's language, factual content, dimensions, palette and timing. When unspecified, start with 1600×900, 30 fps and a short scene; explain assumptions briefly. Do not invent research evidence or numerical claims. Demo values must be labelled illustrative.
 
 ## Learn only what this scene needs
 
-- **Intros, logo stings, social clips, game-style moments, anything "with sound":** read [COMPOSER.md](COMPOSER.md) (about 1.8k tokens) and write a ~1–2 KB **motion spec**. Copy and adapt [examples/specs/](../../examples/specs/). Do not hand-write hundreds of keyframed layers: the composer builds the camera rig, particles, 3D, typography and synced sound for you. Build and review with `node scripts/compose.cjs spec.json --format all --preview`.
+- **Intros, logo stings, social clips, game-style moments, anything "with sound":** use the consumer fast path above (motion spec + stills + one render).
 - Read [scene format](../../references/scene-format.md) for coordinates, layer types, keyframes and limitations.
 - Use [project.schema.json](../../references/project.schema.json) for exact field names; run the semantic validator as well when tools are available.
 - Inspect [the icon catalog](../../assets/material-icons/catalog.json) to choose actual icon names. Do not invent icon IDs.
@@ -40,7 +68,7 @@ For punchy 3–15 s intros, logo stings and social clips, write a motion spec ([
 3. **Camera:** use 2–4 keys per scene. `focus` is the design point that `at` holds on stage while zooming. Use short decaying `shakes` on impacts.
 4. **Formats:** author one primary format and add `"@16:9": {...}` overrides only where the layout must change (camera `at`, `fit`, title `maxCell`/`center`).
 5. **Sound:** the components emit their own cues. Add `music` sections in absolute seconds, and cut them on the failure or impact beat. Use extra `sounds` only for hits the components don't cover.
-6. **Build, look, fix:** run `node scripts/compose.cjs spec.json --format all --preview`, read the contact sheet, adjust and rebuild. Add `--video` for the final MP4 with sound.
+6. **Approve, then render once:** use `--stills` (opening and final frames) for approval, then `--video`, which verifies the result automatically. `--format all --preview` (a 12-frame sheet per format) is for engine development only.
 
 Hand-written projects can also carry sound. Add an optional `soundtrack` (cues in absolute video seconds; see [scene format](../../references/scene-format.md#soundtrack)), and derive its cue times from the same values as your keyframes. The studio plays it, browser recording includes it, and `render.cjs` muxes it automatically. `--audio file` replaces it with the user's own music. Never fetch audio from the internet.
 

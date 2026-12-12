@@ -2,13 +2,14 @@
   "spec": 1,
   "name": "GAME CONVO – arcade game intro",
   "format": "9:16",
+  "palette": "arcade-pink",
   "seed": 20261212,
   "@16:9": { "fit": 0.8 },
   "music": [{ "from": 0.5, "to": 2.85, "bpm": 120 }, { "from": 5.125, "to": 6, "bpm": 120 }],
   "scenes": [
     {
       "id": "console-game", "name": "Console power-on and arcade run", "duration": 3.5,
-      "background": { "type": "burst", "color": "#ff1f8e" },
+      "background": { "type": "burst", "color": "$background" },
       "camera": {
         "keys": [
           { "t": 0, "zoom": 1, "rotate": -4 },
@@ -24,7 +25,7 @@
     },
     {
       "id": "explode-title", "name": "Pixel explosion and GAME CONVO reveal", "duration": 2.5,
-      "background": { "type": "burst", "color": "#ff1f8e" },
+      "background": { "type": "burst", "color": "$background" },
       "camera": {
         "keys": [
           { "t": 0, "zoom": 1.85, "focus": [540, 730], "at": [540, 820], "@16:9": { "at": [960, 560] } },

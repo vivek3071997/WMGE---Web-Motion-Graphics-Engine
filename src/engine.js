@@ -13,7 +13,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (icons, elements) {
   "use strict";
   const VERSION = "1.1.0";
-  const GEOMETRIES = ["box", "sphere", "torus", "knot", "cone", "cylinder", "plane"];
+  // "group" is an invisible pivot: objects with parent:<group id> move, rotate and scale with it (rigid assemblies, hinges).
+  const GEOMETRIES = ["box", "sphere", "torus", "knot", "cone", "cylinder", "plane", "group"];
   const MATERIALS = ["standard", "glass", "water", "liquidMetal", "gas"];
   const EFFECTS = ["gas", "water", "liquidMetal", "glass"];
   const MATERIAL_DEFAULTS = {
@@ -498,7 +499,7 @@
             l.objects.forEach((o, oi) => {
               const oa = `${a}.objects[${oi}]`;
               if (!obj(o)) { fail(oa, "expected an object"); return; }
-              keys(o, ["id", "geometry", "material", "color", "speed", "seed", "tracks", ...Object.keys(OBJECT_RANGES)], oa);
+              keys(o, ["id", "geometry", "material", "color", "speed", "seed", "tracks", "parent", ...Object.keys(OBJECT_RANGES)], oa);
               id(o.id, `${oa}.id`);
               if (objectIds.has(o.id)) fail(`${oa}.id`, "duplicate object id");
               objectIds.add(o.id);
@@ -533,6 +534,22 @@
                     if (kf.easing !== undefined && !Object.hasOwn(EASINGS, kf.easing)) fail(ta, "unknown easing");
                   }
                 });
+              }
+            });
+            // Rigid hierarchy: parents must be group objects in this layer, without cycles, at most 4 deep.
+            const byId = new Map(l.objects.filter(obj).map((o) => [o.id, o]));
+            l.objects.forEach((o, oi) => {
+              if (!obj(o) || o.parent === undefined) return;
+              const oa = `${a}.objects[${oi}].parent`;
+              const parent = byId.get(o.parent);
+              if (!parent || parent.geometry !== "group") { fail(oa, "must name a geometry:\"group\" object in this layer"); return; }
+              let q = o, depth = 0;
+              const seen = new Set([o.id]);
+              while (q.parent !== undefined && byId.has(q.parent)) {
+                if (seen.has(q.parent)) { fail(oa, "parent cycle"); break; }
+                seen.add(q.parent);
+                q = byId.get(q.parent);
+                if (++depth > 4) { fail(oa, "maximum object nesting is 4"); break; }
               }
             });
           }

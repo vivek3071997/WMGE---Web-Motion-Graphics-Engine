@@ -1,8 +1,10 @@
 # Motion Forge authoring and maintenance
 
-For a request to make a motion graphic, read `agent/motion-forge/SKILL.md`, then the relevant parts of `references/scene-format.md`. For intros, logo stings and short clips with sound, read `agent/motion-forge/COMPOSER.md` and write a motion spec (`node scripts/compose.cjs spec.json --format all --preview`) instead of hand-writing layers. Produce editable project JSON plus rendered previews when your environment supports rendering. Chat-only models should produce complete JSON that the user can validate and import.
+**Making a clip (consumer mode, the default in `motion.config.json`):** follow only the "consumer fast path" at the top of `agent/motion-forge/SKILL.md`. In order: one options form (format + colours) → a spec from a starter → `compose.cjs --stills` for approval → `compose.cjs --video`, which verifies itself. Do **not** run tests, validators, contact sheets or extra formats during generation. Verification happens once, on the final video.
 
-For engine development, keep `src/engine.js` deterministic and independent of the browser DOM. Scene files are data; never execute JavaScript, HTML, remote fetches or arbitrary expressions from a project. Extend validation, JSON Schema, documentation and meaningful tests together when changing the scene format. Maintain version-1 compatibility or introduce an explicit migration.
+For other motion graphics (diagrams, explainers), read the full workflow in `agent/motion-forge/SKILL.md`, then the relevant parts of `references/scene-format.md`. Chat-only models should produce complete JSON or a motion spec that the user can import.
+
+**Engine development only** (changing `src/`, `scripts/` or the format): the checks below apply. For engine development, keep `src/engine.js` deterministic and independent of the browser DOM. Scene files are data; never execute JavaScript, HTML, remote fetches or arbitrary expressions from a project. Extend validation, JSON Schema, documentation and meaningful tests together when changing the scene format. Maintain version-1 compatibility or introduce an explicit migration.
 
 The editor must remain usable offline by opening `index.html`. Do not introduce CDN fonts, trackers, API keys, model-service dependencies or a required bundler. Preserve Material icon licensing and provenance. Keep user projects, research, personal media, exported renders and machine-specific paths out of distributable source.
 

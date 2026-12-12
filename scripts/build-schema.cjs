@@ -173,7 +173,7 @@ const defs = {
   ),
 };
 defs.object3d = obj({
-  id: ref("id"), geometry: en(...M.GEOMETRIES), material: en(...M.MATERIALS),
+  id: ref("id"), geometry: en(...M.GEOMETRIES), material: en(...M.MATERIALS), parent: ref("id"),
   color: ref("colour"), speed: n(-10, 10), seed: { type: "integer", minimum: 0, maximum: 65535 },
   ...Object.fromEntries(Object.entries(M.OBJECT_RANGES).map(([key, range]) => [key, n(...range)])),
   tracks: {

@@ -17,6 +17,7 @@
     "cone",
     "cylinder",
     "plane",
+    "group",
   ]);
   const MATERIALS = Object.freeze([
     "standard",
@@ -365,9 +366,11 @@
     }
 
     _removeObject(record) {
-      this._scene.remove(record.mesh);
-      record.geometry.dispose();
-      record.material.dispose();
+      record.mesh.parent?.remove(record.mesh);
+      // Children of a removed group return to the scene on the next reparenting pass.
+      for (const child of [...record.mesh.children]) this._scene.add(child);
+      record.geometry?.dispose();
+      record.material?.dispose();
     }
 
     _syncObjects(layer, time, theme) {
@@ -388,16 +391,23 @@
           record = null;
         }
         if (!record) {
-          const geometry = createGeometry(THREE, geometryType);
-          const material = makeMaterial(THREE, materialType, this._environment);
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = materialType !== "gas";
-          material.depthWrite = materialType !== "gas";
-          mesh.receiveShadow = true;
-          this._scene.add(mesh);
-          record = { id, structure, geometry, material, mesh, alpha: 1, transparent: false };
+          if (geometryType === "group") {
+            const mesh = new THREE.Group();
+            this._scene.add(mesh);
+            record = { id, structure, geometry: null, material: null, mesh, alpha: 1, transparent: false, group: true };
+          } else {
+            const geometry = createGeometry(THREE, geometryType);
+            const material = makeMaterial(THREE, materialType, this._environment);
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.castShadow = materialType !== "gas";
+            material.depthWrite = materialType !== "gas";
+            mesh.receiveShadow = true;
+            this._scene.add(mesh);
+            record = { id, structure, geometry, material, mesh, alpha: 1, transparent: false };
+          }
           this._objects.set(id, record);
         }
+        record.parentId = object.parent === undefined ? null : String(object.parent);
 
         const values = {
           x: clamp(object.x, -50, 50, 0),
@@ -454,6 +464,12 @@
         const resolved = resolveColor(object.color || materialDefaults(materialType).color, theme);
         const alpha = clamp(values.opacity * resolved.alpha, 0, 1, 1);
         const material = record.material;
+        if (record.group) {
+          record.mesh.position.set(values.x, values.y, values.z);
+          record.mesh.rotation.set(degrees(values.rotationX), degrees(values.rotationY) + time * values.speed, degrees(values.rotationZ));
+          record.mesh.scale.set(values.scaleX, values.scaleY, values.scaleZ);
+          continue;
+        }
         material.color.set(resolved.color);
         material.roughness = values.roughness;
         material.metalness = values.metalness;
@@ -501,6 +517,12 @@
           this._removeObject(record);
           this._objects.delete(id);
         }
+      }
+      // Attach children to their group pivots (validated: parents are groups, no cycles).
+      for (const record of this._objects.values()) {
+        const parent = record.parentId ? this._objects.get(record.parentId) : null;
+        const target = parent && parent.group ? parent.mesh : this._scene;
+        if (record.mesh.parent !== target) target.add(record.mesh);
       }
     }
 

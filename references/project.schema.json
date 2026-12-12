@@ -280,7 +280,8 @@
             "knot",
             "cone",
             "cylinder",
-            "plane"
+            "plane",
+            "group"
           ]
         },
         "material": {
@@ -291,6 +292,9 @@
             "liquidMetal",
             "gas"
           ]
+        },
+        "parent": {
+          "$ref": "#/$defs/id"
         },
         "color": {
           "$ref": "#/$defs/colour"

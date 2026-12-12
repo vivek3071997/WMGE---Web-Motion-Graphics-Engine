@@ -71,6 +71,38 @@ test("raw layers mix with components and autoSound can be disabled", () => {
   assert.equal(project.soundtrack, undefined);
 });
 
+test("backLayers render behind components, textTitle honours centre and exit, spec duck reaches the soundtrack", () => {
+  const { project } = C.compose({ spec: 1, format: "16:9", duck: [{ time: 1, depth: 0.5, length: 0.3 }], scenes: [{ id: "s", duration: 3,
+    backLayers: [{ id: "mist", type: "effect", effect: "gas", x: 0, y: 0, width: 1920, height: 1080 }],
+    components: [{ use: "textTitle", id: "t", text: "Hi", at: 0.2, end: 2, exit: 0.4, center: [500, 300] }] }] });
+  const ids = project.scenes[0].layers.map((l) => l.id);
+  assert.ok(ids.indexOf("mist") < ids.indexOf("cam") && ids.indexOf("cam") < ids.indexOf("t-glow"));
+  const outer = project.scenes[0].layers.find((l) => l.id === "t-glow");
+  assert.deepEqual([outer.x + 1920 / 2, outer.y + 1080 / 2, outer.end, outer.exitDuration], [500, 300, 2, 0.4]);
+  assert.deepEqual(project.soundtrack.duck, [{ time: 1, depth: 0.5, length: 0.3 }]);
+});
+
+test("palettes restyle token-based specs without edits and reject unknown tokens", () => {
+  const spec = JSON.parse(fs.readFileSync(path.join(root, "examples/specs/product-reveal.spec.json"), "utf8"));
+  const blue = C.compose(spec, { format: "1:1" }).project, luxe = C.compose(spec, { format: "1:1", palette: "mono-luxe" }).project;
+  assert.equal(blue.scenes[0].background.color, C.PALETTES["royal-blue"].background);
+  assert.equal(luxe.scenes[0].background.color, C.PALETTES["mono-luxe"].background);
+  assert.equal(luxe.theme.accent, C.PALETTES["mono-luxe"].accent);
+  // Component defaults may use tokens too (productJar lid = $accent).
+  const lid = luxe.scenes[1].layers.find((l) => l.id === "jar").objects.find((o) => o.id === "lid");
+  assert.equal(lid.color, C.PALETTES["mono-luxe"].accent);
+  assert.throws(() => C.compose({ ...spec, palette: "rainbow" }), /palette must be one of/);
+  assert.throws(() => C.compose({ spec: 1, format: "1:1", scenes: [{ id: "s", duration: 1, background: { type: "solid", color: "$nope" } }] }), /Unknown colour token \$nope/);
+});
+
+test("productJar and mist render behind the camera rig, and the lid opening is heard", () => {
+  const { project } = C.compose({ spec: 1, format: "16:9", scenes: [{ id: "s", duration: 3,
+    components: [{ use: "textTitle", text: "Hi" }, { use: "mist" }, { use: "productJar", openAt: 1 }] }] });
+  const ids = project.scenes[0].layers.map((l) => l.id);
+  assert.ok(ids.indexOf("mist") < ids.indexOf("cam") && ids.indexOf("jar") < ids.indexOf("cam"));
+  assert.ok(project.soundtrack.cues.some((c) => c.sound === "pop" && Math.abs(c.time - 1.05) < 1e-9));
+});
+
 test("COMPOSER.md is generated from the current component registry", () => {
   const doc = fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8");
   assert.equal(doc, composerDoc(), "run node scripts/compose.cjs --docs");

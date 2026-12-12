@@ -55,6 +55,8 @@ WebM uses `libvpx-vp9` with constant-quality encoding. `--crf` is an integer 0�
 
 ### Sampling and browser selection
 
+**Speed:** `--workers N` (1–16, default 1) renders interleaved frames in N independent browsers, and `--gpu on` uses hardware WebGL. Playwright's headless shell otherwise renders WebGL on the CPU, so 3D and effect scenes can be about 10× slower. Chromium falls back to software rendering when no GPU is usable. `compose.cjs` takes both settings from `motion.config.json` (`render.workers: "auto"`, `render.gpu: true`). Measured on a laptop with an Intel GPU, an 8 s 1080×1080 clip with 3D took 313 s on the CPU with 4 workers, and 49 s on the GPU with 4 workers. GPU pixels can differ slightly between machines.
+
 `--scene all` (also the default) concatenates scenes in project order. A single ID renders only that scene. Each scene gets `ceil(duration × fps)` frames at `0, 1/fps, 2/fps, …`; its endpoint is not an extra frame. Non-frame-aligned durations round up by less than one frame. Async video seeking and compositing are awaited before each screenshot. The output viewport has no editor UI. Sampling is independent of render speed; visual repeatability still depends on the same browser, fonts, media decoders and graphics environment.
 
 Integer fps must be 1–60; each dimension must be 256–4096, including 3840 × 2160 4K. Unspecified fps/dimensions use project values. Unknown/duplicate options and invalid numeric values are errors.

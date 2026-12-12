@@ -1,0 +1,55 @@
+{
+  "spec": 1, "name": "Product reveal", "format": "16:9", "palette": "royal-blue", "seed": 11, "volume": 0.85,
+  "@9:16": { "design": [1080, 1920] }, "@1:1": { "design": [1080, 1080] }, "@4:5": { "design": [1080, 1350] },
+  "music": [{ "from": 0.3, "to": 5, "bpm": 90, "drums": false, "lead": 0.4, "bass": 0.7, "transpose": -3 },
+            { "from": 5.375, "to": 8, "bpm": 90, "lead": 0.6, "bass": 0.8, "transpose": -3 }],
+  "duck": [{ "time": 5.38, "depth": 0.5, "length": 0.4 }],
+  "scenes": [
+    { "id": "hook", "duration": 2,
+      "background": { "type": "radial", "color": "$background", "color2": "$line" },
+      "camera": { "keys": [{ "t": 0, "zoom": 1.12 }, { "t": 2, "zoom": 1, "ease": "easeOut" }] },
+      "components": [
+        { "use": "mist" },
+        { "use": "textTitle", "id": "hook", "text": "Your hook line goes here.", "at": 0.3, "end": 1.9, "exit": 0.3, "entrance": "rise",
+          "fontSize": 80, "weight": 700, "color": "$text", "glow": "$accent", "outline": "$surface", "extrude": "$surface",
+          "@9:16": { "fontSize": 64, "text": "Your hook line\ngoes here." }, "@1:1": { "fontSize": 60, "text": "Your hook line\ngoes here." }, "@4:5": { "fontSize": 62, "text": "Your hook line\ngoes here." } },
+        { "use": "sparkles", "area": [560, 380, 800, 320], "at": 0.7, "count": 6, "colors": ["$text", "$highlight"],
+          "@9:16": { "area": [140, 760, 800, 400] }, "@1:1": { "area": [140, 380, 800, 320] }, "@4:5": { "area": [140, 480, 800, 380] } }
+      ] },
+    { "id": "product", "duration": 3,
+      "background": { "type": "radial", "color": "$surface", "color2": "$line" },
+      "components": [
+        { "use": "mist", "opacity": 0.2 },
+        { "use": "productJar", "openAt": 1.8, "area": [860, 0, 1060, 1080],
+          "@9:16": { "area": [0, 560, 1080, 1360], "distance": [8.6, 6.8] }, "@1:1": { "area": [190, 300, 700, 780], "distance": [8, 6.4] },
+          "@4:5": { "area": [90, 360, 900, 990], "distance": [8.2, 6.6] } },
+        { "use": "textTitle", "id": "b1", "text": "First benefit.", "at": 0.4, "entrance": "rise", "fontSize": 60, "weight": 700,
+          "color": "$text", "glow": "$accent", "outline": "$surface", "extrude": "$surface", "center": [520, 510],
+          "@9:16": { "center": [540, 360] }, "@1:1": { "center": [540, 150], "fontSize": 54 }, "@4:5": { "center": [540, 190] } },
+        { "use": "textTitle", "id": "b2", "text": "Second benefit, briefly.", "at": 1.0, "entrance": "rise", "fontSize": 40, "weight": 500,
+          "color": "$muted", "glow": "$surface", "outline": "$surface", "extrude": "$surface", "center": [520, 590],
+          "@9:16": { "center": [540, 440] }, "@1:1": { "center": [540, 220], "fontSize": 36 }, "@4:5": { "center": [540, 265] } },
+        { "use": "sparkles", "id": "mouth", "area": [1190, 330, 400, 300], "at": 2.0, "count": 6, "colors": ["$text", "$highlight"],
+          "@9:16": { "area": [340, 1060, 400, 300] }, "@1:1": { "area": [390, 440, 300, 220] }, "@4:5": { "area": [370, 560, 340, 260] } }
+      ] },
+    { "id": "reveal", "duration": 3,
+      "background": { "type": "radial", "color": "$background", "color2": "$line" },
+      "camera": { "keys": [{ "t": 0, "zoom": 1.06 }, { "t": 0.45, "zoom": 1, "ease": "easeOut" }, { "t": 3, "zoom": 1.03, "ease": "linear" }],
+        "shakes": [{ "t": 0.53, "dur": 0.2, "amp": 6 }] },
+      "components": [
+        { "use": "mist", "opacity": 0.25 },
+        { "use": "productJar", "open": true, "distance": [6.2, 6.2], "orbit": [20, 32], "elevation": [10, 10], "area": [1060, 0, 820, 1080],
+          "@9:16": { "area": [140, 1100, 800, 720] }, "@1:1": { "area": [240, 480, 600, 560], "distance": [6.8, 6.8] },
+          "@4:5": { "area": [190, 560, 700, 760] } },
+        { "use": "flash", "id": "cut", "at": 0, "dur": 0.35, "color": "$text", "opacity": 0.5 },
+        { "use": "textTitle", "id": "brand", "text": "BRAND", "at": 0.35, "entrance": "slam", "fontSize": 190, "weight": 900,
+          "color": "$text", "outline": "$surface", "extrude": "$surface", "glow": "$glow", "center": [680, 470],
+          "@9:16": { "fontSize": 150, "center": [540, 820] }, "@1:1": { "fontSize": 130, "center": [540, 210] }, "@4:5": { "fontSize": 140, "center": [540, 270] } },
+        { "use": "textTitle", "id": "tagline", "text": "Product name or tagline", "at": 1.0, "entrance": "rise", "fontSize": 54, "weight": 600,
+          "color": "$highlight", "glow": "$surface", "outline": "$surface", "extrude": "$surface", "center": [680, 610],
+          "@9:16": { "center": [540, 960] }, "@1:1": { "center": [540, 320], "fontSize": 44 }, "@4:5": { "center": [540, 390], "fontSize": 48 } },
+        { "use": "sparkles", "id": "spark", "area": [250, 330, 860, 280], "at": 0.55, "count": 10, "colors": ["$text", "$highlight"],
+          "@9:16": { "area": [100, 690, 880, 280] }, "@1:1": { "area": [100, 100, 880, 250] }, "@4:5": { "area": [100, 150, 880, 280] } }
+      ] }
+  ]
+}

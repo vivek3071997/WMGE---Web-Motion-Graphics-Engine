@@ -65,6 +65,9 @@ test("--audio muxes a soundtrack padded/cut to the video length, and needs a vid
   assert.equal(settings(options({ audio: "none" }), project).audio, undefined, "--audio none disables a project soundtrack");
   const offset = encodingArgs({ ...settings(options({ audio: "a.wav" }), project), audioOffset: 3.5 }, "frames", "clip.mp4");
   assert.deepEqual(offset.slice(offset.indexOf("-ss"), offset.indexOf("-ss") + 4), ["-ss", "3.5", "-i", "a.wav"], "single-scene renders seek the audio");
+  assert.equal(settings(options(), project).workers, 1, "parallel rendering is opt-in");
+  assert.equal(settings(options({ workers: "4", gpu: "on" }), project).gpu, true);
+  for (const extra of [{ workers: "0" }, { workers: "17" }, { gpu: "yes" }]) assert.throws(() => settings(options(extra), project), JSON.stringify(extra));
 });
 
 test("FFmpeg missing executable and failed encodes report actionable errors", async () => {
