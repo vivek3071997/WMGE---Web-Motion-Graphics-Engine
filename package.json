@@ -7,9 +7,10 @@
   "main": "src/engine.js",
   "scripts": {
     "start": "node scripts/serve.cjs",
+    "connector": "node scripts/connector.cjs",
     "index:illustrations": "node scripts/index-local-illustrations.cjs",
     "import:illustrations": "node scripts/import-local-illustrations.cjs",
-    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs tests/flair.test.cjs",
+    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/connector.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs tests/flair.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "test:advanced": "node tests/advanced-browser.cjs",
     "test:catalog": "node tests/catalog-browser.cjs",
@@ -29,6 +30,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "lucide-static": "0.468.0",

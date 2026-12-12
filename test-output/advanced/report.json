@@ -1,0 +1,17 @@
+{
+  "checks": 13,
+  "errors": [],
+  "requests": [],
+  "formats": [
+    {
+      "value": "webm",
+      "label": "WebM",
+      "mimeType": "video/webm;codecs=vp9"
+    },
+    {
+      "value": "mp4",
+      "label": "MP4",
+      "mimeType": "video/mp4;codecs=avc1.42E01E"
+    }
+  ]
+}

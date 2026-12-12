@@ -1,0 +1,102 @@
+[
+  {
+    "story": "technology",
+    "format": "mp4",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 2800877
+  },
+  {
+    "story": "technology",
+    "format": "webm",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 1627213
+  },
+  {
+    "story": "scenery",
+    "format": "mp4",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 1727955
+  },
+  {
+    "story": "scenery",
+    "format": "webm",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 832240
+  },
+  {
+    "story": "food",
+    "format": "mp4",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 2160665
+  },
+  {
+    "story": "food",
+    "format": "webm",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 1237059
+  },
+  {
+    "story": "meeting",
+    "format": "mp4",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 2547422
+  },
+  {
+    "story": "meeting",
+    "format": "webm",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 1343756
+  },
+  {
+    "story": "social",
+    "format": "mp4",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 2368253
+  },
+  {
+    "story": "social",
+    "format": "webm",
+    "frames": 432,
+    "duration": 18,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "bytes": 1543958
+  }
+]

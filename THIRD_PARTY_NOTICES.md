@@ -36,6 +36,13 @@ No runtime network requests are required.
 
 Playwright is an optional development dependency, distributed separately through npm under Apache-2.0: https://github.com/microsoft/playwright . Browser binaries are installed separately and retain their own terms. Neither Playwright packages nor browser binaries are vendored in this source archive. FFmpeg is an optional external encoder and is not bundled.
 
+## Optional MCP connector dependencies
+
+The connector uses the Model Context Protocol TypeScript SDK and Zod, both
+distributed through npm under the MIT license. Their dependencies and licenses
+are distributed separately with the installed packages; none is bundled into
+the offline editor.
+
 ## unDraw illustrations - not bundled
 
 No unDraw files are included in this repository. The editor's **Image source → unDraw** mode only processes SVGs that the user downloads individually from https://undraw.co. It recolours the `#6C63FF` accent and records the asset credit "Illustration from unDraw (https://undraw.co), used under the unDraw License". Users are responsible for complying with https://undraw.co/license, which prohibits compiling or redistributing the illustrations as packs or inside apps, automated downloading, and AI/ML use. The optional `assets/undraw-local/` folder holds a user's own downloads for local use; it is git-ignored and excluded from FILE_MANIFEST.json. The browser test uses an original synthetic SVG, not unDraw artwork.

@@ -101,6 +101,8 @@ In the editor, open **AI workspace**, describe your scene (one line is enough; s
 
 For a coding agent, give it [AGENTS.md](AGENTS.md) and [the Motion Forge agent](agent/motion-forge/SKILL.md). For chat-only LLMs, use [the portable system prompt](agent/motion-forge/SYSTEM_PROMPT.txt) with the [scene reference](references/scene-format.md), icon catalog and one example. For intros and short clips with sound, also give it [COMPOSER.md](agent/motion-forge/COMPOSER.md) (about 1.8k tokens) so it can answer with a compact motion spec. No particular vendor or tool protocol is required.
 
+For remote Claude Code access, the optional [MCP connector](docs/CLAUDE_CONNECTOR.md) supports spec compilation, approval stills, video rendering and authenticated downloads. It requires a separately configured secure deployment; it is not publicly hosted by this project.
+
 An LLM can also embed local assets with:
 
 ```sh
