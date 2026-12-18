@@ -11,9 +11,8 @@ fs.mkdirSync(out, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
     headless: true,
-    ...(process.env.BROWSER_PATH
-      ? { executablePath: process.env.BROWSER_PATH }
-      : {}),
+    // BROWSER_PATH, Playwright's Chromium, or an installed Chrome/Edge (scripts/tools.cjs).
+    ...require("../scripts/tools.cjs").browserLaunch(undefined, require("playwright")).launch,
   });
   let checks = 0;
   const ok = (msg) => {

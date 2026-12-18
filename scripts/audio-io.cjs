@@ -12,7 +12,7 @@ const DEFAULT_LIBRARY = path.join(__dirname, "..", "assets", "music-local");
 function decodeAudio(ffmpeg, file, { sampleRate = 48000, channels = 2, maxSeconds = null } = {}) {
   const run = spawnSync(ffmpeg || "ffmpeg", ["-v", "error", "-i", file, ...(maxSeconds ? ["-t", String(maxSeconds)] : []),
     "-ac", String(channels), "-ar", String(sampleRate), "-f", "f32le", "-"], { maxBuffer: 1 << 30 });
-  if (run.error) throw new Error(`FFmpeg could not be started (${run.error.message}). Set "ffmpeg" in motion.config.local.json.`);
+  if (run.error) throw new Error(`FFmpeg could not be started (${run.error.message}). Install FFmpeg or set "ffmpeg": {"<os>": "/path/to/ffmpeg"} in motion.config.local.json.`);
   if (run.status !== 0) throw new Error(`Could not decode ${file}: ${String(run.stderr).trim().split("\n").pop()}`);
   const buf = run.stdout, frames = Math.floor(buf.length / 4 / channels), out = Array.from({ length: channels }, () => new Float32Array(frames));
   for (let i = 0; i < frames; i++) for (let c = 0; c < channels; c++) out[c][i] = buf.readFloatLE((i * channels + c) * 4);

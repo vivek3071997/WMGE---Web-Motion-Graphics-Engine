@@ -32,7 +32,7 @@ Open **`index.html`** in a current Chrome or Edge browser. No installation, acco
 
 ## Five-minute start
 
-**Make a clip (consumer mode).** With Node 20+, run `npm install` and `npx playwright install chromium`, and have FFmpeg available. Put its path in `motion.config.local.json` as `{"ffmpeg": "C:/path/ffmpeg.exe"}` if it isn't on PATH. Then:
+**Make a clip (consumer mode).** With Node 20+, run `npm install`, and have Chrome (or Edge/Chromium) and FFmpeg installed. Both are found automatically on PATH and in the standard install folders (Homebrew, WinGet, `/usr/bin`); otherwise put per-OS paths in `motion.config.local.json`, e.g. `{"ffmpeg": {"darwin": "/opt/homebrew/bin/ffmpeg", "win32": "C:/tools/ffmpeg.exe"}}`. Then:
 
 ```sh
 npm run compose -- --options                                                      # formats and palettes to choose from
@@ -118,11 +118,15 @@ The editor works without dependencies. The optional test/render tooling uses Pla
 
 ```sh
 npm install
-npx playwright install chromium
 npm test
 npm run test:browser
 node scripts/render.cjs --project examples/pipeline.motion.json --scene pipeline --out renders/pipeline --fps 30 --width 1920 --height 1080
+node scripts/render.cjs --project examples/pipeline.motion.json --stills          # labelled contact sheet: every scene's mid-point and final hold
+node scripts/render.cjs --batch examples/series                                   # validate + render a folder, skipping up-to-date clips
+node scripts/render.cjs --project overlay.motion.json --format prores4444 --out overlay.mov   # transparent overlay (or webm-alpha)
 ```
+
+A series of clips can share one look through a `series.style.json` (theme, background, type scale and reusable components such as a chapter tag or caption); see [examples/series](examples/series) and [the scene format](references/scene-format.md#series-styles). Add `--force` to replace an existing render.
 
 Rendering advances to exact timestamps independently of playback speed. See [export recipes](docs/EXPORT.md) for direct 4K MP4/WebM, soundtracks (`--audio`), alpha sequences, all-scene renders, custom Chrome paths and limitations. `examples/advanced.motion.json` contains five editable 3D/material scenes. Run `npm run test:advanced` for 3D/video integration checks. Browser recording is a real-time preview; use the CLI for final production.
 
@@ -146,7 +150,7 @@ This is a **hybrid SVG/WebGL motion graphics engine**. 3D modeling means procedu
 
 Video compositing does not mix source-video audio, and the editor has no audio mixer, full video editing timeline, After Effects import or automatic reconstruction of reference footage. A project's synthesised soundtrack makes stylised, synthesised music and effects, not recorded instruments or realistic sound; for a recorded score, use your own licensed track as a `bed` (**♫ Music** or `--music-file`) or replace the whole soundtrack with `--audio`. Browser MP4 depends on codec support and browser recording is real-time; deterministic final MP4/WebM requires a separately installed local FFmpeg. Existing version-1 SVG projects remain compatible and usable without WebGL.
 
-Text uses system fonts and explicit line breaks. `width` is a layout/selection box, not an automatic text-wrap rule. Check exported frames on the machine used for final rendering. SVG imports intentionally exclude text, scripts, filters, styles and external references; convert a complex logo to PNG first. Only local raster data is used in project image layers, avoiding network dependencies and canvas cross-origin failures.
+Text uses system fonts and explicit line breaks, or `wrap: true` to break at word boundaries within the layer `width` (deterministic built-in metrics, so wrapping is identical everywhere). Check exported frames on the machine used for final rendering. SVG imports intentionally exclude text, scripts, filters, styles and external references; convert a complex logo to PNG first. Only local raster data is used in project image layers, avoiding network dependencies and canvas cross-origin failures.
 
 Target: desktop Chrome/Edge. Responsive layout works on smaller screens, but dense diagrams are easier on desktop. Safari/Firefox may vary in video codec availability, SVG image decoding and local-file clipboard behaviour. No claim of full cross-browser parity is made.
 

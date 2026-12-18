@@ -126,6 +126,8 @@
     "cameraElevation",
     "fov",
     "lightIntensity",
+    "letterSpacing",
+    "dashOffset",
   ];
   const COLOR_PROPS = ["fill", "stroke"];
   const COMMON = [
@@ -155,7 +157,11 @@
     "shadowX",
     "shadowY",
     "shadowColor",
+    "clipTo",
   ];
+  // Layer types whose outline can be used as a clipping mask (clipTo) and that accept pixel dashes.
+  const CLIP_TYPES = ["rect", "circle", "path"];
+  const FONT_FAMILIES = ["sans", "mono", "serif"];
   const SPECIFIC = {
     text: [
       "text",
@@ -164,9 +170,11 @@
       "align",
       "lineHeight",
       "fontFamily",
+      "letterSpacing",
+      "wrap",
     ],
-    rect: [],
-    circle: [],
+    rect: ["dash", "dashOffset"],
+    circle: ["dash", "dashOffset"],
     icon: ["icon"],
     image: ["asset", "fit"],
     line: [
@@ -180,9 +188,10 @@
       "arrow",
       "particles",
       "dash",
+      "dashOffset",
       "progress",
     ],
-    path: ["d", "progress"],
+    path: ["d", "progress", "dash", "dashOffset"],
     counter: [
       "valueFrom",
       "valueTo",
@@ -192,6 +201,8 @@
       "fontSize",
       "fontWeight",
       "align",
+      "fontFamily",
+      "letterSpacing",
     ],
     chart: [
       "values",
@@ -200,6 +211,7 @@
       "maxValue",
       "barGap",
       "fontSize",
+      "fontFamily",
       "progress",
     ],
     group: [],
@@ -231,6 +243,31 @@
   const color = (v, theme) =>
     v?.startsWith("$") ? theme[v.slice(1)] || theme.text : v || "none";
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  // Up to three close names for an unknown icon or symbol, so errors point at a real choice.
+  function hint(name, names) {
+    if (typeof name !== "string" || !name) return "";
+    const q = name.toLowerCase().replace(/[\s_]+/g, "-");
+    const distance = (a, b) => {
+      if (Math.abs(a.length - b.length) > 2) return 9;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= b.length; j++)
+          row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = row;
+      }
+      return prev[b.length];
+    };
+    const scored = names
+      .map((n) => {
+        const k = n.toLowerCase().replace(/_/g, "-");
+        return [n, k === q ? 0 : k.startsWith(q) || k.split("-").includes(q) ? 1 : distance(q, k) <= 2 ? 2 : 9];
+      })
+      .filter(([, d]) => d < 9)
+      .sort((x, y) => x[1] - y[1] || x[0].length - y[0].length || (x[0] < y[0] ? -1 : 1))
+      .slice(0, 3);
+    return scored.length ? ` (did you mean ${scored.map(([n]) => n).join(", ")}?)` : "";
+  }
 
   function validate(p) {
     const errors = [];
@@ -267,9 +304,12 @@
         "assets",
         "scenes",
         "soundtrack",
+        "style",
       ],
       "project",
     );
+    if (p.style !== undefined)
+      fail("style", "series style is not inlined yet; validate or render with the CLI (scripts/validate.cjs file --inline out.json writes a self-contained project)");
     if (p.version !== 1) fail("version", "expected 1");
     string(p.name, 160, "name", true);
     number(p.width, 256, 4096, "width", false);
@@ -378,6 +418,10 @@
           fail(a, "expected an object");
           return;
         }
+        if (l.use !== undefined && l.type === undefined) {
+          fail(a, `component "${l.use}" comes from a series style; inline the style first (scripts/validate.cjs file --inline out.json)`);
+          return;
+        }
         if (!TYPES.includes(l.type)) {
           fail(`${a}.type`, `use ${TYPES.join(", ")}`);
           return;
@@ -436,11 +480,28 @@
         if (l.type === "text") {
           string(l.text, 5000, `${a}.text`, true);
           number(l.lineHeight, 0.5, 3, `${a}.lineHeight`);
-          if (
-            l.fontFamily !== undefined &&
-            !["sans", "mono", "serif"].includes(l.fontFamily)
-          )
-            fail(`${a}.fontFamily`, "use sans, mono or serif");
+          if (l.wrap !== undefined && typeof l.wrap !== "boolean")
+            fail(`${a}.wrap`, "expected true or false");
+        }
+        if (["text", "counter", "chart"].includes(l.type) &&
+            l.fontFamily !== undefined && !FONT_FAMILIES.includes(l.fontFamily))
+          fail(`${a}.fontFamily`, "use sans, mono or serif");
+        number(l.letterSpacing, -50, 200, `${a}.letterSpacing`);
+        if (l.dash !== undefined) {
+          string(l.dash, 80, `${a}.dash`);
+          if (typeof l.dash === "string" &&
+              (!/^\s*\d*\.?\d+([\s,]+\d*\.?\d+)*\s*$/.test(l.dash) ||
+               !l.dash.split(/[\s,]+/).filter(Boolean).some((v) => Number(v) > 0)))
+            fail(`${a}.dash`, "use pixel dash lengths such as \"10 8\" (at least one above 0)");
+        }
+        number(l.dashOffset, -100000, 100000, `${a}.dashOffset`);
+        if (l.clipTo !== undefined) {
+          const target = ids.get(l.clipTo);
+          if (l.clipTo === l.id) fail(`${a}.clipTo`, "a layer cannot clip itself");
+          else if (!target || !CLIP_TYPES.includes(target.type))
+            fail(`${a}.clipTo`, "must reference a rect, circle or path layer in this scene");
+          if (["scene3d", "effect", "video"].includes(l.type))
+            fail(`${a}.clipTo`, "composited layers cannot be clipped; clip SVG layers or groups");
         }
         if (["text", "counter", "chart"].includes(l.type)) {
           number(l.fontSize, 1, 500, `${a}.fontSize`);
@@ -454,10 +515,17 @@
         if (l.type === "icon" && !Object.hasOwn(icons, l.icon))
           fail(
             `${a}.icon`,
-            "unknown Material icon; see assets/material-icons/catalog.json",
+            typeof l.icon === "string" && Object.hasOwn(elements, l.icon)
+              ? `"${l.icon}" is a Lucide symbol, not a Material icon: use {"type":"symbol","symbol":"${l.icon}"}`
+              : `unknown Material icon${hint(l.icon, Object.keys(icons))}; see assets/material-icons/catalog.json, or assets/lucide/catalog.json for type symbol`,
           );
         if (l.type === "symbol" && !Object.hasOwn(elements, l.symbol))
-          fail(`${a}.symbol`, "unknown Lucide symbol");
+          fail(
+            `${a}.symbol`,
+            typeof l.symbol === "string" && Object.hasOwn(icons, l.symbol)
+              ? `"${l.symbol}" is a Material icon, not a Lucide symbol: use {"type":"icon","icon":"${l.symbol}"}`
+              : `unknown Lucide symbol${hint(l.symbol, Object.keys(elements))}; see assets/lucide/catalog.json`,
+          );
         if (["image", "video"].includes(l.type)) {
           if (!Object.hasOwn(p.assets || {}, l.asset))
             fail(`${a}.asset`, "missing asset id");
@@ -555,10 +623,11 @@
           }
         }
         if (l.type === "line") {
-          if (l.parentId !== undefined)
+          // Free-endpoint lines live in their parent group's space; connectors stay in stage space.
+          if (l.parentId !== undefined && (l.from !== undefined || l.to !== undefined))
             fail(
               `${a}.parentId`,
-              "connectors must be root layers in stage coordinates",
+              "connectors (from/to) must be root layers in stage coordinates; free-endpoint lines may have a parent group",
             );
           for (const k of ["from", "to"])
             if (
@@ -580,9 +649,6 @@
           number(l.particles, 0, 20, `${a}.particles`);
           if (l.arrow !== undefined && typeof l.arrow !== "boolean")
             fail(`${a}.arrow`, "expected true or false");
-          string(l.dash, 80, `${a}.dash`);
-          if (l.dash !== undefined && !/^[\d.,\s]+$/.test(l.dash))
-            fail(`${a}.dash`, "use dash lengths only");
         }
         if (
           l.type === "path" &&
@@ -673,6 +739,7 @@
                 if (["opacity", "progress", "intensity"].includes(tr.property))
                   number(kf.value, 0, 1, `${ka}.value`, false);
                 const range = {
+                  letterSpacing: [-50, 200], dashOffset: [-100000, 100000],
                   speed: [-10, 10], shadowBlur: [0, 100], shadowX: [-500, 500], shadowY: [-500, 500],
                   cameraDistance: [2, 30], cameraAzimuth: [-36000, 36000],
                   cameraElevation: [-85, 85], fov: [15, 100], lightIntensity: [0, 20],
@@ -906,6 +973,55 @@
       l.y + cy - s * cx - c * cy,
     ];
   }
+  // Deterministic text metrics (no DOM): Arial advance widths in 1/1000 em for printable ASCII.
+  // Used for wrap: true so layout is identical in Node, the studio and every export.
+  const ARIAL = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const FONT_STACKS = {
+    sans: "Arial, Helvetica, sans-serif",
+    mono: "monospace",
+    serif: "Georgia, serif",
+  };
+  function measureText(text, fontSize = 40, family = "sans", weight = 500, letterSpacing = 0) {
+    let em = 0;
+    for (const ch of String(text)) {
+      const c = ch.codePointAt(0);
+      if (family === "mono") em += c >= 0x2e80 ? 1 : 0.6;
+      else em += (c >= 32 && c < 127 ? ARIAL[c - 32] / 1000 : c >= 0x2e80 ? 1 : 0.6) * (family === "serif" ? 1.08 : 1);
+    }
+    const bold = family !== "mono" && weight >= 600 ? 1.06 : 1;
+    return em * fontSize * bold + [...String(text)].length * letterSpacing;
+  }
+  // Greedy word wrap within width; explicit \n breaks are kept and over-long words are split.
+  function wrapText(text, width, fontSize = 40, family = "sans", weight = 500, letterSpacing = 0) {
+    const fits = (t) => measureText(t, fontSize, family, weight, letterSpacing) <= width + 0.01;
+    const out = [];
+    for (const para of String(text).split("\n")) {
+      const words = para.split(/ +/).filter((w, i, all) => w || all.length === 1);
+      let line = "";
+      for (let word of words) {
+        const joined = line ? `${line} ${word}` : word;
+        if (fits(joined)) { line = joined; continue; }
+        if (line) out.push(line);
+        line = "";
+        while (word.length > 1 && !fits(word)) {
+          const chars = [...word];
+          let n = chars.length - 1;
+          while (n > 1 && !fits(chars.slice(0, n).join(""))) n--;
+          out.push(chars.slice(0, n).join(""));
+          word = chars.slice(n).join("");
+        }
+        line = word;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  const invert = (m) => {
+    const det = m[0] * m[3] - m[1] * m[2];
+    if (!det) return null;
+    return [m[3] / det, -m[1] / det, -m[2] / det, m[0] / det,
+      (m[2] * m[5] - m[3] * m[4]) / det, (m[1] * m[4] - m[0] * m[5]) / det];
+  };
   const point = (m, x, y) => ({
     x: m[0] * x + m[2] * y + m[4],
     y: m[1] * x + m[3] * y + m[5],
@@ -970,16 +1086,15 @@
     function textSVG(l, txt) {
       const fs = l.fontSize || 40,
         a = l.align || "left",
-        x = a === "center" ? l.width / 2 : a === "right" ? l.width : 0;
-      const font = {
-        sans: "Arial, Helvetica, sans-serif",
-        mono: "monospace",
-        serif: "Georgia, serif",
-      }[l.fontFamily || "sans"];
-      return `<text x="${x}" y="${fs}" font-family="${font}" font-size="${fs}" font-weight="${l.fontWeight || 500}" text-anchor="${{ left: "start", center: "middle", right: "end" }[a]}">${String(
-        txt,
-      )
-        .split("\n")
+        ls = num(l.letterSpacing),
+        family = FONT_STACKS[l.fontFamily] ? l.fontFamily : "sans",
+        // SVG adds letter-spacing after every glyph, the last included; shift so alignment stays optical.
+        x = (a === "center" ? l.width / 2 : a === "right" ? l.width : 0) +
+          (a === "center" ? ls / 2 : a === "right" ? ls : 0);
+      const lines = l.wrap && l.width > 0
+        ? wrapText(txt, l.width, fs, family, l.fontWeight || 500, ls)
+        : String(txt).split("\n");
+      return `<text x="${x}" y="${fs}" font-family="${FONT_STACKS[family]}" font-size="${fs}" font-weight="${l.fontWeight || 500}"${ls ? ` letter-spacing="${round(ls)}"` : ""} text-anchor="${{ left: "start", center: "middle", right: "end" }[a]}">${lines
         .map(
           (line, i) =>
             `<tspan x="${x}" dy="${i ? fs * (l.lineHeight || 1.2) : 0}">${esc(line)}</tspan>`,
@@ -992,15 +1107,44 @@
       defs.push(`<filter id="${shadowId}" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="${l.shadowX ?? 0}" dy="${l.shadowY ?? 10}" stdDeviation="${l.shadowBlur / 2}" flood-color="${color(l.shadowColor || "#00000080", theme)}"/></filter>`);
       return ` filter="url(#${shadowId})"`;
     }
+    // Pixel dashes (layer units, so they follow the layer's own scale like strokeWidth).
+    const dashAttrs = (l) =>
+      l.dash ? ` stroke-dasharray="${esc(l.dash.trim())}" stroke-dashoffset="${round(num(l.dashOffset))}"` : "";
+    // "draw" entrance for dashed strokes: reveal through a mask so the dash pattern stays in pixels.
+    function drawMask(l, d, width) {
+      const id = `mf-draw-${l.id}`;
+      defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><path d="${d}" fill="none" stroke="#fff" stroke-width="${round(width)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${round(1 - clamp(l.progress))}"/></mask>`);
+      return ` mask="url(#${id})"`;
+    }
+    // The outline of a rect, circle or path layer, placed in the coordinate space given by m.
+    function clipShape(target, m) {
+      const tf = ` transform="matrix(${m.map(round).join(" ")})"`;
+      if (target.type === "rect")
+        return `<rect width="${target.width}" height="${target.height}" rx="${target.radius ?? 20}"${tf}/>`;
+      if (target.type === "circle")
+        return `<ellipse cx="${target.width / 2}" cy="${target.height / 2}" rx="${target.width / 2}" ry="${target.height / 2}"${tf}/>`;
+      return `<path d="${esc(target.d)}"${tf}/>`;
+    }
+    // clipTo: wrap the layer in a clip path made from another layer's current (keyframed) shape.
     function draw(l) {
+      const out = drawLayer(l);
+      if (!l.clipTo || options.hitOnly) return out;
+      const target = map.get(l.clipTo);
+      if (!target || !CLIP_TYPES.includes(target.type)) return out;
+      const id = `mf-clipto-${l.id}`,
+        inv = invert(l.parentId && map.has(l.parentId) ? world(map.get(l.parentId)) : [1, 0, 0, 1, 0, 0]);
+      defs.push(`<clipPath id="${id}" clipPathUnits="userSpaceOnUse">${inv ? clipShape(target, mul(inv, world(target))) : ""}</clipPath>`);
+      return `<g clip-path="url(#${id})">${out}</g>`;
+    }
+    function drawLayer(l) {
       let content = "",
         fill = color(l.fill, theme),
         stroke = color(l.stroke, theme),
         r = l.radius ?? 20;
       if (l.type === "rect")
-        content = `<rect width="${l.width}" height="${l.height}" rx="${r}"/>`;
+        content = `<rect width="${l.width}" height="${l.height}" rx="${r}"${dashAttrs(l)}/>`;
       if (l.type === "circle")
-        content = `<ellipse cx="${l.width / 2}" cy="${l.height / 2}" rx="${l.width / 2}" ry="${l.height / 2}"/>`;
+        content = `<ellipse cx="${l.width / 2}" cy="${l.height / 2}" rx="${l.width / 2}" ry="${l.height / 2}"${dashAttrs(l)}/>`;
       if (l.type === "text") content = textSVG(l, l.text);
       if (l.type === "counter") {
         const v =
@@ -1029,8 +1173,13 @@
           content = `<image href="${esc(asset.src)}" width="${l.width}" height="${l.height}" preserveAspectRatio="${l.fit === "stretch" ? "none" : l.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet"}" clip-path="url(#${clip})"/>`;
         }
       }
-      if (l.type === "path")
-        content = `<path d="${esc(l.d)}" pathLength="1" ${l.enter === "draw" ? `stroke-dasharray="1" stroke-dashoffset="${1 - clamp(l.progress)}"` : ""}/>`;
+      if (l.type === "path") {
+        if (!l.dash)
+          content = `<path d="${esc(l.d)}" pathLength="1" ${l.enter === "draw" ? `stroke-dasharray="1" stroke-dashoffset="${1 - clamp(l.progress)}"` : ""}/>`;
+        else if (l.enter === "draw")
+          content = `<path d="${esc(l.d)}" stroke="none"/><path d="${esc(l.d)}" fill="none"${dashAttrs(l)}${drawMask(l, esc(l.d), num(l.strokeWidth, 2) + 4)}/>`;
+        else content = `<path d="${esc(l.d)}"${dashAttrs(l)}/>`;
+      }
       if (l.type === "chart") {
         const vals = l.values,
           max = l.maxValue || Math.max(...vals, 1),
@@ -1041,7 +1190,7 @@
         content = vals
           .map((v, i) => {
             const bh = h * clamp(v / max) * clamp(l.progress);
-            return `<g><rect x="${i * step + (step * gap) / 2}" y="${h - bh}" width="${step * (1 - gap)}" height="${bh}" rx="${Math.min(r, step / 4, bh / 2)}" fill="${color(l.colors?.[i % l.colors.length] || l.fill, theme)}"/><text x="${i * step + step / 2}" y="${h + fs * 1.4}" font-family="Arial, sans-serif" font-size="${fs}" fill="${theme.muted}" stroke="none" text-anchor="middle">${esc(l.labels?.[i] ?? String(i + 1))}</text></g>`;
+            return `<g><rect x="${i * step + (step * gap) / 2}" y="${h - bh}" width="${step * (1 - gap)}" height="${bh}" rx="${Math.min(r, step / 4, bh / 2)}" fill="${color(l.colors?.[i % l.colors.length] || l.fill, theme)}"/><text x="${i * step + step / 2}" y="${h + fs * 1.4}" font-family="${FONT_STACKS[l.fontFamily] || FONT_STACKS.sans}" font-size="${fs}" fill="${theme.muted}" stroke="none" text-anchor="middle">${esc(l.labels?.[i] ?? String(i + 1))}</text></g>`;
           })
           .join("");
       }
@@ -1051,7 +1200,8 @@
           .map(draw)
           .join("");
       if (l.type === "line") {
-        // Linked connectors are rendered in stage space. Their parent transform is intentionally excluded.
+        // Connectors (from/to) are rendered in stage space. A free-endpoint line with a parentId is drawn
+        // inside its group's transform, so its x/y/x2/y2 are local to that group.
         const a = l.from
             ? anchor(l.from, l.fromAnchor || "right")
             : { x: l.x, y: l.y },
@@ -1103,7 +1253,16 @@
           defs.push(
             `<marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="${stroke === "none" ? fill : stroke}" stroke-width="1.5"/></marker>`,
           );
-        content = `<path d="${d}" fill="none" stroke="${stroke === "none" ? fill : stroke}" stroke-width="${l.strokeWidth}" pathLength="1" stroke-dasharray="${l.enter === "draw" ? "1" : esc(l.dash || "none")}" stroke-dashoffset="${l.enter === "draw" ? 1 - clamp(l.progress) : 0}" ${l.arrow ? 'marker-end="url(#' + marker + ')"' : ""}/>`;
+        const lineColour = stroke === "none" ? fill : stroke,
+          arrowAttr = l.arrow ? ` marker-end="url(#${marker})"` : "";
+        if (!l.dash)
+          content = `<path d="${d}" fill="none" stroke="${lineColour}" stroke-width="${l.strokeWidth}" pathLength="1" stroke-dasharray="${l.enter === "draw" ? "1" : "none"}" stroke-dashoffset="${l.enter === "draw" ? 1 - clamp(l.progress) : 0}"${arrowAttr}/>`;
+        else if (l.enter === "draw")
+          // The arrowhead rides on an unstroked copy so the reveal mask never crops it.
+          content = `<path d="${d}" fill="none" stroke="${lineColour}" stroke-width="${l.strokeWidth}"${dashAttrs(l)}${drawMask(l, d, l.strokeWidth + 4)}/>` +
+            (l.arrow ? `<path d="${d}" fill="none" stroke="none" stroke-width="${l.strokeWidth}"${arrowAttr}/>` : "");
+        else
+          content = `<path d="${d}" fill="none" stroke="${lineColour}" stroke-width="${l.strokeWidth}"${dashAttrs(l)}${arrowAttr}/>`;
         for (let i = 0; i < (l.particles || 0); i++) {
           const u = ((t - l.start) * 0.22 + i / l.particles) % 1;
           if (u < 0 || u > l.progress) continue;
@@ -1153,6 +1312,10 @@
     renderSVG,
     sample,
     sampleObject,
+    measureText,
+    wrapText,
+    FONT_FAMILIES,
+    CLIP_TYPES,
     trackValue,
     color,
     esc,

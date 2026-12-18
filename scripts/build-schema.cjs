@@ -45,22 +45,27 @@ const common = {
   shadowX: n(-500, 500),
   shadowY: n(-500, 500),
   shadowColor: ref("colour"),
+  clipTo: ref("id"),
   tracks: { type: "array", maxItems: 20, items: ref("track") },
 };
 const font = {
   fontSize: n(1, 500),
   fontWeight: n(100, 900),
   align: en("left", "center", "right"),
+  fontFamily: en(...M.FONT_FAMILIES),
 };
+// Pixel dash lengths such as "10 8"; dashOffset is keyframeable for marching ants.
+const dash = { dash: { type: "string", maxLength: 80, pattern: "^\\s*[0-9]*\\.?[0-9]+([\\s,]+[0-9]*\\.?[0-9]+)*\\s*$" }, dashOffset: n(-100000, 100000) };
 const specifics = {
   text: {
     ...font,
     text: str(5000),
     lineHeight: n(0.5, 3),
-    fontFamily: en("sans", "mono", "serif"),
+    letterSpacing: n(-50, 200),
+    wrap: bool,
   },
-  rect: {},
-  circle: {},
+  rect: { ...dash },
+  circle: { ...dash },
   icon: { icon: en(...Object.keys(M.icons)) },
   image: { asset: ref("id"), fit: en("contain", "cover", "stretch") },
   line: {
@@ -73,7 +78,7 @@ const specifics = {
     curve: en("straight", "bezier", "step"),
     arrow: bool,
     particles: n(0, 20),
-    dash: { type: "string", maxLength: 80, pattern: "^[0-9.,\\s]+$" },
+    ...dash,
     progress: n(0, 1),
   },
   path: {
@@ -83,6 +88,7 @@ const specifics = {
       pattern: "^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\\s-]+$",
     },
     progress: n(0, 1),
+    ...dash,
   },
   counter: {
     ...font,
@@ -91,6 +97,7 @@ const specifics = {
     decimals: n(0, 6),
     prefix: str(80),
     suffix: str(80),
+    letterSpacing: n(-50, 200),
   },
   chart: {
     values: { type: "array", minItems: 1, maxItems: 50, items: n(0, 1e12) },
@@ -99,6 +106,7 @@ const specifics = {
     maxValue: n(0.001, 1e12),
     barGap: n(0, 0.9),
     fontSize: n(1, 500),
+    fontFamily: en(...M.FONT_FAMILIES),
     progress: n(0, 1),
   },
   group: {},
@@ -189,7 +197,8 @@ defs.object3d = obj({
 }, ["id", "geometry"]);
 for (const [type, props] of Object.entries(specifics)) {
   const c = { ...common };
-  if (["line", "video", "scene3d", "effect"].includes(type)) delete c.parentId;
+  // Free-endpoint lines may have a parentId (connectors with from/to may not: checked by validate.cjs).
+  if (["video", "scene3d", "effect"].includes(type)) { delete c.parentId; delete c.clipTo; }
   defs[type] = obj({ ...c, type: { const: type }, ...props }, [
     "id",
     "type",
@@ -236,7 +245,7 @@ const schema = {
   $id: "urn:motion-forge:project:v1",
   title: "Motion Forge project v1",
   description:
-    "Run scripts/validate.cjs as well: references, cycles, unique IDs, time order, colour track types and combined asset limits require semantic checks.",
+    "Run scripts/validate.cjs as well: references, cycles, unique IDs, time order, colour track types and combined asset limits require semantic checks. A project with \"style\" references a series style file; validate.cjs --inline writes the self-contained project this schema describes.",
   ...obj(
     {
       version: { const: 1 },

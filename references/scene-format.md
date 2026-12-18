@@ -43,12 +43,13 @@ Background types: `solid`, `linear`, `radial`, `transparent`. Optional fields: `
 | `id`, `type` | Required; see supported types below |
 | `name` | Optional display label |
 | `x`, `y` | Top-left position in parent coordinates; default 0 |
-| `width`, `height` | Declared local box; default 180×100. Text and paths do **not** automatically scale or wrap to it. |
+| `width`, `height` | Declared local box; default 180×100. Paths do not scale to it; text wraps to `width` only with `wrap: true`. |
 | `rotation`, `scale` | Degrees / scalar, default 0 / 1. Applied about the declared box centre. |
 | `opacity` | 0–1, default 1 |
 | `fill`, `stroke`, `strokeWidth` | Default `$accent`, `none`, 2 |
 | `radius` | Rounded-rectangle / image-crop radius; default 20 |
-| `parentId` | Optional group ID, max depth 8, no cycles. Connectors, video, scene3d and effect must be root layers. |
+| `parentId` | Optional group ID, max depth 8, no cycles. Connectors (lines with `from`/`to`), video, scene3d and effect must be root layers. Free-endpoint lines may have a parent and then rotate and scale with it. |
+| `clipTo` | Optional ID of a `rect`, `circle` or `path` layer in this scene. Its current shape (size, radius, path and keyframed transform, including its parents) masks this layer or group. The mask layer is usually `hidden: true`; keyframe it for wipes and moving windows. Not for video, scene3d or effect. |
 | `start`, `end` | Visible interval in scene seconds; default 0 to scene duration |
 | `enter` | `none`, `fade`, `rise`, `slide`, `scale`, `draw`; default `fade` |
 | `enterDuration` | Entrance duration, default 0.6 seconds |
@@ -65,22 +66,22 @@ Root layers render in array order from back to front. Children render in their p
 
 | Type | Additional fields |
 | --- | --- |
-| `text` | Required `text`; `fontSize` (default 40), `fontWeight` (default 500), `align` (`left`, `center`, `right`), `lineHeight` (default 1.2), `fontFamily` (`sans`, `mono`, `serif`). Use explicit newline characters. |
-| `rect` | Uses common width, height and radius. |
-| `circle` | An ellipse that fits width/height; equal values make a circle. |
+| `text` | Required `text`; `fontSize` (default 40), `fontWeight` (default 500), `align` (`left`, `center`, `right`), `lineHeight` (default 1.2), `fontFamily` (`sans`, `mono`, `serif`), `letterSpacing` (px, −50 to 200, keyframeable; alignment compensates for trailing space), `wrap` (boolean, default false: break at word boundaries within `width`; explicit newlines still break; over-long words split). Wrapping uses deterministic built-in font metrics, so it is identical in Node, the studio and every export. |
+| `rect` | Uses common width, height and radius. `dash`: pixel dash lengths such as `"10 8"`; `dashOffset` (keyframeable, e.g. a looping track for marching ants). Dashes follow the layer's own `scale`, like `strokeWidth`. |
+| `circle` | An ellipse that fits width/height; equal values make a circle. `dash`, `dashOffset` as for rect. |
 | `icon` | Required `icon`: an exact name in the local Material catalog. Square glyph fits inside width/height. `fill` recolours it. |
 | `image` | Required `asset` ID; `fit`: `contain` (default), `cover`, `stretch`. `radius` clips corners. Set radius 0 for an unrounded logo. |
-| `line` | Free endpoint: common x/y and `x2`, `y2`. Connected endpoint: `from`, `to` layer IDs with `fromAnchor`, `toAnchor` (`left`, `right`, `top`, `bottom`, `center`). `curve`: `straight`, `bezier`, `step`; `arrow`: boolean; `particles`: 0–20; `dash`: numeric SVG dash string; `progress`: 0–1. |
-| `path` | Required `d`: SVG path commands and numbers only. `progress`: 0–1. Path coordinates are local; resizing the declared box does not rewrite the path. Use common `scale` to scale it. |
-| `counter` | `valueFrom` (default 0), `valueTo` (default 100), `decimals` (0–6, floored), `prefix`, `suffix`, `fontSize`, `fontWeight`, `align`. |
-| `chart` | Required `values`: 1–50 non-negative numbers. `labels`: matching strings; `colors`: palette colours by bar; `maxValue`: positive fixed scale; `barGap`: 0–0.9; `fontSize`; `progress`: 0–1. Add separate text layers for units, source and axis labels. |
+| `line` | Free endpoint: common x/y and `x2`, `y2`. Connected endpoint: `from`, `to` layer IDs with `fromAnchor`, `toAnchor` (`left`, `right`, `top`, `bottom`, `center`). `curve`: `straight`, `bezier`, `step`; `arrow`: boolean; `particles`: 0–20; `dash`: pixel dash lengths (`"4 18"`); `dashOffset`; `progress`: 0–1. The `draw` entrance keeps the dash pattern (it reveals through a mask). |
+| `path` | Required `d`: SVG path commands and numbers only. `progress`: 0–1; `dash`, `dashOffset` in pixels. Path coordinates are local; resizing the declared box does not rewrite the path. Use common `scale` to scale it. |
+| `counter` | `valueFrom` (default 0), `valueTo` (default 100), `decimals` (0–6, floored), `prefix`, `suffix`, `fontSize`, `fontWeight`, `align`, `fontFamily`, `letterSpacing`. |
+| `chart` | Required `values`: 1–50 non-negative numbers. `labels`: matching strings; `colors`: palette colours by bar; `maxValue`: positive fixed scale; `barGap`: 0–0.9; `fontSize`; `fontFamily` (labels); `progress`: 0–1. Add separate text layers for units, source and axis labels. |
 | `group` | Transform container for layers with this parentId. No visible shape of its own. |
-| `symbol` | Required `symbol`: exact Lucide name in `src/elements.js`. Vector strokes use layer `fill` as colour. |
+| `symbol` | Required `symbol`: exact Lucide name (1,544, searchable with tags in `assets/lucide/catalog.json`, e.g. `sun`, `cloud-rain`, `trophy`). Vector strokes use layer `fill` as colour. Use it for shapes the Material catalog lacks. |
 | `video` | Required video `asset`; `fit` contain/cover/stretch, `trim` 0-36000 source seconds, `playbackRate` .1-8 (1), `loop` boolean (false). Root layer. |
 | `effect` | Required `effect`: gas/water/liquidMetal/glass. `intensity` 0-1 (.25), `speed` -10..10 (.5), integer `seed` 0-65535 (1). Fill sets colour. Root layer. |
 | `scene3d` | Required `objects` (1-40). Camera/light/ground/mirror fields below. Root layer. |
 
-Connectors render in **stage coordinates**. Their endpoints follow sampled world transforms of referenced nodes, including parent transforms. They cannot reference another connector. Line `x2/y2` are absolute stage endpoints; rotation/scale/width/height do not transform a connector. For a moving free line, animate x/y for the first endpoint or connect it to animated nodes. Connector endpoints still exist when the target is invisible: choreograph line `start/end` with node visibility. A Bézier or step line routes horizontally through the midpoint; for other routing use a custom path.
+Connectors (lines with `from` or `to`) render in **stage coordinates**. A free-endpoint line with a `parentId` is drawn in its group's local coordinates, so a group of free lines rotates and scales as one rigid drawing. Their endpoints follow sampled world transforms of referenced nodes, including parent transforms. They cannot reference another connector. Line `x2/y2` are absolute stage endpoints; rotation/scale/width/height do not transform a connector. For a moving free line, animate x/y for the first endpoint or connect it to animated nodes. Connector endpoints still exist when the target is invisible: choreograph line `start/end` with node visibility. A Bézier or step line routes horizontally through the midpoint; for other routing use a custom path.
 
 `chart.maxValue` clips taller values at the plot maximum. Choose and label an honest scale. The engine does not infer scientific units, percentages, source credibility or chart semantics.
 
@@ -146,6 +147,28 @@ After applying the project, the editor imports each named file once, recolours i
 
 In code, `MotionDirector.build(brief, {library})` returns `{project, plan, analysis}` in this shape. `MotionDirector.depthPlan(project, library)` returns placements for an existing project. `MotionForgeApp.applyIllustrationPlan(plan)`, `direct(brief)` and `autoDepth()` apply them in the editor. `?brief=<text>` builds on startup.
 
+## Series styles
+
+A project may reference a shared style file instead of repeating a series look: `"style": "../series.style.json"` (a relative path ending in `.style.json`). The CLI (`validate.cjs`, `render.cjs`, `--batch`) reads it and **inlines** it before validation; `validate.cjs file --inline out.json` writes the self-contained project that the studio imports and the schema describes. The engine itself rejects an un-inlined `style`.
+
+```json
+{
+  "version": 1, "width": 1920, "height": 1080, "fps": 30,
+  "theme": {"background": "#0d0f14", "surface": "#1b1f29", "accent": "#ff5a36", "secondary": "#4fd1c5", "text": "#f3f1ec", "muted": "#9aa1ad", "line": "#343a48"},
+  "background": {"type": "radial", "color": "$background", "color2": "$surface"},
+  "assets": {},
+  "typeScale": {"caption": {"fontSize": 34, "fill": "$text", "wrap": true}},
+  "components": {
+    "caption": {"params": {"text": ""}, "layer": {"type": "text", "textStyle": "caption", "text": "{{text}}", "x": 160, "y": 900, "width": 1600, "height": 120}},
+    "chapterTag": {"params": {"label": "CHAPTER"}, "width": 320, "height": 48, "layers": [
+      {"id": "bar", "type": "rect", "width": 8, "height": 48, "radius": 0},
+      {"id": "label", "type": "text", "text": "{{label}}", "x": 24, "y": 8, "fontSize": 22}]}
+  }
+}
+```
+
+Merging: project `width`/`height`/`fps`/`theme` keys/`assets` win over the style's; a scene `background` is merged over the style background. In layers, `"textStyle": "<typeScale name>"` applies a preset under the layer's own fields. `{"use": "<component>", "id": "...", "with": {...}, ...fields}` expands a component: a one-`layer` component becomes that layer with the instance fields on top; a `layers` component becomes a group with the instance id (its `x`, `y`, timing and transform come from the instance) whose children get ids `<instance>-<child>` (`from`, `to`, `clipTo` and `parentId` references inside the component are renamed too). `{{name}}` placeholders take `with` values, falling back to the component's `params`; a string that is exactly `"{{name}}"` keeps the value's type. Unknown components, parameters and type styles are errors. Components cannot use other components.
+
 ## Engine and browser APIs
 
 ```js
@@ -154,7 +177,7 @@ M.assertValid(project);
 const svg = M.renderSVG(project, 'intro', 2.5);
 ```
 
-In a browser, the same API is `window.MotionForge`. `validate(project)` returns error strings; `assertValid(project)` throws if invalid. Validate untrusted data before calling `renderSVG`; the low-level renderer assumes a validated project. `sample(layer,time,scene,theme)` and `trackValue(track,time,theme)` expose deterministic interpolation for integrations.
+In a browser, the same API is `window.MotionForge`. `validate(project)` returns error strings; `assertValid(project)` throws if invalid. Validate untrusted data before calling `renderSVG`; the low-level renderer assumes a validated project. `sample(layer,time,scene,theme)` and `trackValue(track,time,theme)` expose deterministic interpolation for integrations. `measureText(text,fontSize,family,weight,letterSpacing)` and `wrapText(text,width,...)` expose the deterministic metrics used by `wrap`. `src/series.js` (`MotionSeries.inline(project, style)`) is the pure style resolver.
 
 The editor exposes `MotionForgeApp.getProject()`, `setProject(project)` (validates), async `renderFrame(sceneId,seconds)`, `select(layerId)`, `getTime()`, `importImage(file)` and `importVideo(file)`. Always await `renderFrame` before capture: it returns SVG for 2D scenes or a PNG data URI for mixed scenes. `renderSVG` explicitly rejects mixed scenes instead of dropping content. `setProject` does not snapshot or autosave; save explicitly. `window.ready` indicates startup completion. `?export=1&scene=intro&t=2.5` opens clean rendering; IDs must exist. Escape leaves interactive clean preview.
 

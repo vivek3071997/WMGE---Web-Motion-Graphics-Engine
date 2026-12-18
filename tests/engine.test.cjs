@@ -206,8 +206,10 @@ test("unsafe path strings, malformed colours and out-of-order keys are rejected"
 });
 test("nested connectors and duplicate property tracks are rejected", () => {
   const q = withLayer({ id: "g", type: "group" });
-  q.scenes[0].layers.push({ id: "line", type: "line", parentId: "g" });
+  q.scenes[0].layers.push({ id: "box", type: "rect" }, { id: "line", type: "line", parentId: "g", from: "box" });
   assert.ok(M.validate(q).some((e) => e.includes("root layers")));
+  q.scenes[0].layers[2] = { id: "line", type: "line", parentId: "g", x: 0, y: 0, x2: 10, y2: 10 };
+  assert.deepEqual(M.validate(q), [], "free-endpoint lines may live in groups");
   const track = {
     property: "x",
     keyframes: [

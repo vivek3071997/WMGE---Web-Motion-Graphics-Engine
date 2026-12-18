@@ -89,7 +89,8 @@
         }],
       };
     }
-    async paint(canvas, project, sceneId, t) {
+    // options.background === false leaves the scene background out (transparent overlay export).
+    async paint(canvas, project, sceneId, t, options = {}) {
       const s = project.scenes.find((s) => s.id === sceneId);
       if (!s) throw new Error(`Unknown scene ${sceneId}.`);
       t = Math.max(0, Math.min(t, s.duration));
@@ -97,9 +98,9 @@
       if (!ctx) throw new Error("Canvas 2D compositing is unavailable.");
       ctx.resetTransform();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const opts = { placeholders: true };
+      const opts = { placeholders: true }, bg = options.background === false ? { background: false } : {};
       if (!hasMedia(s)) {
-        await this.svg(ctx, M.renderSVG(project, s.id, t), canvas.width, canvas.height);
+        await this.svg(ctx, M.renderSVG(project, s.id, t, bg), canvas.width, canvas.height);
         return;
       }
       for (const [id, entry] of this.videos) {
@@ -109,7 +110,7 @@
           this.videos.delete(id);
         }
       }
-      await this.svg(ctx, M.renderSVG(project, s.id, t, { ...opts, rootIds: [] }), canvas.width, canvas.height);
+      await this.svg(ctx, M.renderSVG(project, s.id, t, { ...opts, ...bg, rootIds: [] }), canvas.width, canvas.height);
       let batch = [];
       const flush = async () => {
         if (!batch.length) return;

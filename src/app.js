@@ -6,7 +6,9 @@
     $ = (id) => document.getElementById(id),
     esc = M.esc;
   const params = new URLSearchParams(location.search),
-    exportMode = params.get("export") === "1";
+    exportMode = params.get("export") === "1",
+    // ?export=1&alpha=1: frames without the scene background, for transparent overlay video.
+    alphaExport = exportMode && params.get("alpha") === "1";
   let project = E.project(),
     sceneId = project.scenes[0].id,
     selected = null,
@@ -57,7 +59,7 @@
         try {
           previewBuffer.width = exportMode ? window.innerWidth : job.p.width;
           previewBuffer.height = exportMode ? window.innerHeight : job.p.height;
-          await previewCompositor.paint(previewBuffer, job.p, job.id, job.t);
+          await previewCompositor.paint(previewBuffer, job.p, job.id, job.t, { background: !alphaExport });
           if (job.p === project && job.id === scene().id && $("stage").contains(previewCanvas)) {
             previewCanvas.width = previewBuffer.width;
             previewCanvas.height = previewBuffer.height;
@@ -203,6 +205,7 @@
         !exportMode &&
         !document.body.classList.contains("presentation") &&
         $("safe-area").checked,
+      background: !alphaExport,
     };
     const hybrid = window.MotionCompositor.hasMedia(s);
     $("stage").classList.toggle("hybrid-stage", hybrid);
@@ -345,12 +348,14 @@
           [900, "Heavy"],
         ],
       )}</div>${dropdown("Alignment", "align", l.align || "left", ["left", "center", "right"])}`;
+    if (["text", "counter", "chart"].includes(l.type))
+      html += dropdown("Typeface", "fontFamily", l.fontFamily || "sans", M.FONT_FAMILIES);
+    if (["text", "counter"].includes(l.type))
+      html += input("Letter spacing (px)", "letterSpacing", l.letterSpacing ?? 0, "number", 'min="-50" max="200" step="0.5"');
     if (l.type === "text")
-      html += dropdown("Typeface", "fontFamily", l.fontFamily || "sans", [
-        "sans",
-        "mono",
-        "serif",
-      ]);
+      html += `<label><input type="checkbox" data-key="wrap" ${l.wrap ? "checked" : ""}> Wrap lines to layer width</label>`;
+    if (["rect", "circle", "path", "line"].includes(l.type))
+      html += `<div class="row">${input("Dash (px)", "dash", l.dash || "", "text", 'placeholder="10 8"')}${input("Dash offset", "dashOffset", l.dashOffset ?? 0)}</div>`;
     if (l.type === "icon")
       html += dropdown(
         "Material icon",
@@ -446,6 +451,16 @@
           .layers.filter((n) => n.type === "group" && n.id !== l.id)
           .map((n) => [n.id, n.name || n.id]),
       ],
+    )}${["scene3d", "effect", "video"].includes(l.type) ? "" : dropdown(
+      "Clip to shape",
+      "clipTo",
+      l.clipTo || "",
+      [
+        ["", "No clipping"],
+        ...scene()
+          .layers.filter((n) => M.CLIP_TYPES.includes(n.type) && n.id !== l.id)
+          .map((n) => [n.id, n.name || n.id]),
+      ],
     )}<label><input type="checkbox" data-key="hidden" ${l.hidden ? "checked" : ""}> Hide layer</label><h3>APPEARANCE</h3>${colour("Fill", "fill", l.fill || "$accent")}${colour("Stroke", "stroke", l.stroke || "none")}<div class="swatch-row">${Object.entries(
       project.theme,
     )
@@ -461,9 +476,12 @@
     $("kf-property").innerHTML = options(
       [...M.NUM_PROPS.filter((property) =>
         (!["intensity", "speed"].includes(property) || l.type === "effect") &&
-        (!["cameraDistance", "cameraAzimuth", "cameraElevation", "fov", "lightIntensity"].includes(property) || l.type === "scene3d")),
+        (!["cameraDistance", "cameraAzimuth", "cameraElevation", "fov", "lightIntensity"].includes(property) || l.type === "scene3d") &&
+        (property !== "letterSpacing" || ["text", "counter"].includes(l.type)) &&
+        (property !== "dashOffset" || ["rect", "circle", "path", "line"].includes(l.type))),
       "fill", "stroke"], "x");
-    if (["video", "scene3d", "effect", "line"].includes(l.type)) {
+    // Connectors stay in stage space; free-endpoint lines can ride on a group.
+    if (["video", "scene3d", "effect"].includes(l.type) || (l.type === "line" && (l.from || l.to))) {
       host.querySelector('[data-key="parentId"]').disabled = true;
     }
     if (l.type === "scene3d") {
@@ -509,8 +527,8 @@
           change(() => {
             const key = el.dataset.key;
             if (
-              (key === "parentId" || key === "from" || key === "to") &&
-              !el.value
+              ["parentId", "from", "to", "clipTo", "dash"].includes(key) &&
+              !el.value.trim()
             )
               delete currentLayer()[key];
             else
@@ -1946,23 +1964,23 @@ Plan a clear shot progression with foreground typography, midground subjects, ba
 Canvas ${project.width}x${project.height}, ${project.fps} fps. Use 5% safe margins. All tracks use scene-relative seconds; no accumulated simulation. Preserve existing asset IDs and KEEP_EXISTING_EMBEDDED_ASSET markers; the editor restores image/video bytes. Request missing video rather than inventing it.
 ${directorSection}
 QUALITY CHECKLIST
-Every scene: background atmosphere (light orbs, particles, grid, mist or effect), midground subject (illustration, 3D or diagram) and foreground typography with soft shadows. Stagger entrances 0.2-0.5s apart; nothing static for more than 2s (float, drift, camera orbit, counters, drawn connectors); hold the final composition at least 1.5s. One idea per scene, short headlines (at most 8 words), body copy at least 20px, wrap text manually with \\n. Recurring rails (chapter label, scene counter, progress bar) and a quick accent transition wipe at scene starts give a produced feel.
+Every scene: background atmosphere (light orbs, particles, grid, mist or effect), midground subject (illustration, 3D or diagram) and foreground typography with soft shadows. Stagger entrances 0.2-0.5s apart; nothing static for more than 2s (float, drift, camera orbit, counters, drawn connectors); hold the final composition at least 1.5s. One idea per scene, short headlines (at most 8 words), body copy at least 20px; give captions and long labels wrap:true and a width instead of manual \\n breaks. Recurring rails (chapter label, scene counter, progress bar) and a quick accent transition wipe at scene starts give a produced feel.
 ${illustrationSection}
 SCHEMA GUIDE
 Project: {version:1,name,width,height,fps,theme:{background,surface,accent,secondary,text,muted,line},assets:{id:{name,src,credit?,source?}},scenes:[{id,name,duration,background:{type:"solid|linear|radial|transparent",color,color2?,angle?,grid?,gridSize?,gridOpacity?},layers:[]}]}
 Palette: six-digit hex. Layer colours: hex, none or $themeToken. IDs: letter then letters/digits/_/-. Limits: 60 scenes, 400 layers/scene, 40 objects/3D layer. Layers back-to-front.
-Common fields: id,type,name,x,y,width,height,rotation,scale,opacity,fill,stroke,strokeWidth,radius,start,end,enter,enterDuration,exitDuration,parentId,hidden,tracks,shadowBlur(0..100),shadowX/shadowY(-500..500),shadowColor.
-Stage positions: pixels, top-left. Text y is line-box top, no auto-wrap. Groups: local coordinates; transform about declared width/height centre. Connectors, video, scene3d and effect must be root layers.
+Common fields: id,type,name,x,y,width,height,rotation,scale,opacity,fill,stroke,strokeWidth,radius,start,end,enter,enterDuration,exitDuration,parentId,hidden,tracks,shadowBlur(0..100),shadowX/shadowY(-500..500),shadowColor,clipTo(id of a rect|circle|path layer whose current shape masks this layer or group; the mask layer may be hidden and keyframed: magnifiers, window reveals, wipes).
+Stage positions: pixels, top-left. Text y is line-box top; text wraps only with wrap:true. Groups: local coordinates; transform about declared width/height centre. Connectors (lines with from/to), video, scene3d and effect must be root layers; free-endpoint lines may have a parentId and then rotate/scale with their group.
 Entrances: none,fade,rise,slide,scale,draw. Use enter:none for entirely keyframed motion.
 Types:
-text: text,fontSize,fontWeight,align(left|center|right),lineHeight,fontFamily(sans|mono|serif).
-rect,circle,group: common fields.
-icon: icon (Material name). symbol: symbol (Lucide name).
+text: text,fontSize,fontWeight,align(left|center|right),lineHeight,fontFamily(sans|mono|serif),letterSpacing(px, -50..200, keyframeable),wrap(boolean: break at word boundaries within width).
+rect,circle: dash("10 8" in pixels),dashOffset(keyframeable for marching ants). group: common fields.
+icon: icon (one of ${Object.keys(M.icons).length} Material names). symbol: symbol (one of ${Object.keys(M.elements).length} Lucide names, e.g. sun, cloud-rain, moon, flame, trophy; catalog assets/lucide/catalog.json). Prefer symbol when Material lacks the shape.
 image: asset,fit(contain|cover|stretch).
-line: from,to,fromAnchor,toAnchor(left|right|top|bottom|center),x2,y2,curve(straight|bezier|step),arrow,particles,dash,progress.
-path: d(SVG commands),progress.
-counter: valueFrom,valueTo,decimals,prefix,suffix,fontSize,fontWeight,align.
-chart: values,labels,colors,maxValue,barGap,fontSize,progress.
+line: from,to,fromAnchor,toAnchor(left|right|top|bottom|center),x2,y2,curve(straight|bezier|step),arrow,particles,dash(px),dashOffset,progress.
+path: d(SVG commands),progress,dash(px),dashOffset.
+counter: valueFrom,valueTo,decimals,prefix,suffix,fontSize,fontWeight,align,fontFamily,letterSpacing.
+chart: values,labels,colors,maxValue,barGap,fontSize,fontFamily,progress.
 video: asset(MP4/WebM),fit,trim(source seconds),playbackRate(0.1..8),loop(boolean). Place before graphic layers for overlays. Source audio is not mixed. Hold last frame unless loop:true.
 effect: effect(${M.EFFECTS.join("|")}),intensity(0..1),speed(-10..10),seed(integer0..65535). Fill sets colour. These are stylized WebGL effects, not fluid simulations.
 scene3d: objects,cameraDistance(2..30),cameraAzimuth(degrees),cameraElevation(-85..85),fov(15..100),lightIntensity(0..20),lightColor,mirror(boolean single horizontal planar reflection). Its x/y/width/height is a pixel viewport; objects inside use world units around origin. Camera looks at origin.

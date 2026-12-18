@@ -13,18 +13,14 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { pathToFileURL } = require("node:url");
 const C = require("../src/composer.js");
 
 const FLAGS = new Set(["preview", "stills", "video", "reference", "docs", "options"]);
 const OPTIONS = new Set(["format", "palette", "out", "name", "times", "ffmpeg", "browser", "music", "music-file"]);
 
-// motion.config.json holds shared defaults; motion.config.local.json (git-ignored) holds machine paths.
-function loadConfig() {
-  const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/^\uFEFF/, "")); } catch { return {}; } };
-  const base = read("motion.config.json"), local = read("motion.config.local.json");
-  return { ...base, ...local, stills: { ...base.stills, ...local.stills }, render: { ...base.render, ...local.render } };
-}
+// Config, tool detection and contact sheets are shared with render.cjs (scripts/tools.cjs).
+const T = require("./tools.cjs");
+const loadConfig = T.loadConfig;
 
 function parse(argv) {
   const a = { _: [] };
@@ -38,42 +34,7 @@ function parse(argv) {
   return a;
 }
 
-const EXPORT_CSS = `
-  html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
-  body > :not(.workspace), .workspace > :not(.studio), .studio > :not(.canvas-wrap), .canvas-wrap > :not(#stage) { display: none !important; }
-  .workspace, .studio, .canvas-wrap, #stage { position: static !important; margin: 0 !important; padding: 0 !important;
-    width: 100vw !important; height: 100vh !important; min-width: 0 !important; min-height: 0 !important;
-    max-width: none !important; max-height: none !important; border: 0 !important; }
-  #stage > canvas, #stage > svg { width: 100% !important; height: 100% !important; }`;
-
-// Renders labelled frames at absolute times into one PNG so an agent can review a whole clip in one image.
-async function contactSheet(project, file, times, browserPath, { size = 360, cols = null, gpu = false } = {}) {
-  const { chromium } = require("playwright");
-  const total = project.scenes.reduce((s, x) => s + x.duration, 0);
-  times = times || Array.from({ length: 12 }, (_, i) => Math.round(((i + 0.5) / 12) * total * 100) / 100);
-  const scale = size / Math.max(project.width, project.height), w = Math.round(project.width * scale), h = Math.round(project.height * scale);
-  const browser = await chromium.launch({ headless: true, ...(gpu ? { args: require("./render.cjs").GPU_ARGS } : {}),
-    ...(browserPath || process.env.BROWSER_PATH ? { executablePath: browserPath || process.env.BROWSER_PATH } : {}) });
-  try {
-    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href + "?export=1");
-    await page.waitForFunction(() => window.ready);
-    await page.evaluate((p) => window.MotionForgeApp.setProject(p), project);
-    await page.addStyleTag({ content: EXPORT_CSS });
-    const shots = [];
-    for (const t of times) {
-      let rest = Math.max(0, Math.min(t, total - 1e-6)), scene = project.scenes[0];
-      for (const s of project.scenes) { scene = s; if (rest < s.duration) break; rest -= s.duration; }
-      await page.evaluate(async ([id, st]) => { await window.renderFrame(id, st, { image: false }); }, [scene.id, Math.min(rest, scene.duration)]);
-      shots.push({ t, scene: scene.id, src: "data:image/png;base64," + (await page.screenshot()).toString("base64") });
-    }
-    cols = cols || (project.width > project.height ? 3 : 6);
-    const sheet = await browser.newPage({ viewport: { width: cols * (w + 8) + 8, height: 200 }, deviceScaleFactor: 1 });
-    await sheet.setContent(`<body style="margin:0;background:#111;font:12px monospace;color:#eee"><div id="g" style="display:grid;grid-template-columns:repeat(${cols},${w}px);gap:8px;padding:8px">${
-      shots.map((s) => `<figure style="margin:0"><img src="${s.src}" width="${w}" height="${h}" style="display:block"><figcaption>${s.t.toFixed(2)}s · ${s.scene}</figcaption></figure>`).join("")}</div></body>`);
-    await sheet.locator("#g").screenshot({ path: file });
-  } finally { await browser.close(); }
-}
+const contactSheet = T.contactSheet;
 
 // agent/motion-forge/COMPOSER.md is generated from the composer so it never drifts from the code.
 function composerDoc() {
@@ -141,7 +102,11 @@ async function main(argv = process.argv.slice(2)) {
   const formats = a.format === "all" ? Object.keys(C.FORMATS).filter((f) => f === spec.format || JSON.stringify(spec).includes(`"@${f}"`)) : [a.format || spec.format || "16:9"];
   const outDir = path.resolve(a.out || path.dirname(a._[0]));
   const stem = a.name || path.basename(a._[0]).replace(/\.spec\.json$|\.json$/i, "");
-  const ffmpeg = a.ffmpeg || cfg.ffmpeg || "ffmpeg", browser = a.browser || cfg.browser || undefined;
+  // Chrome and FFmpeg are auto-detected (PATH, standard install folders, per-OS motion.config.local.json).
+  const needsFfmpeg = a.video || a["music-file"];
+  const ffmpegTool = needsFfmpeg ? T.ffmpegPath(a.ffmpeg) : { path: "ffmpeg" };
+  if (ffmpegTool.missing) throw new Error(ffmpegTool.hint);
+  const ffmpeg = ffmpegTool.path, browser = a.browser || undefined;
   fs.mkdirSync(outDir, { recursive: true });
   for (const format of formats) {
     let { project, report } = C.compose(spec, { format, palette: a.palette });
@@ -192,10 +157,9 @@ async function main(argv = process.argv.slice(2)) {
     }
     if (a.video) {
       const mp4 = `${base}.mp4`, r = cfg.render || {};
-      if (fs.existsSync(mp4)) fs.rmSync(mp4);
       const workers = r.workers === "auto" || r.workers === undefined ? Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2))) : r.workers;
       const t0 = Date.now();
-      const run = spawnSync(process.execPath, [path.join(__dirname, "render.cjs"), "--project", `${base}.motion.json`, "--out", mp4, "--format", "mp4",
+      const run = spawnSync(process.execPath, [path.join(__dirname, "render.cjs"), "--project", `${base}.motion.json`, "--out", mp4, "--format", "mp4", "--force",
         "--crf", String(r.crf ?? 18), "--preset", r.preset || "medium", "--workers", String(workers), "--gpu", r.gpu ? "on" : "off", "--ffmpeg", ffmpeg,
         ...(musicDir ? ["--music-dir", musicDir] : []), ...(browser ? ["--browser", browser] : [])], { stdio: cfg.quiet ? ["ignore", "ignore", "inherit"] : "inherit" });
       if (run.status !== 0) throw new Error("Video render failed.");

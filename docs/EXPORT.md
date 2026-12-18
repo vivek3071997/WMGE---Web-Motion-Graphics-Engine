@@ -20,8 +20,16 @@ Use Node 20 or newer. Install the optional render dependencies once:
 
 ```powershell
 npm install
-npx playwright install chromium
 ```
+
+Chrome and FFmpeg are found automatically, so a fresh checkout renders with no flags. The browser comes from `--browser`, `BROWSER_PATH`, `motion.config.local.json`, Playwright's own Chromium (`npx playwright install chromium`, optional), then an installed Chrome, Edge or Chromium at the standard locations for macOS, Windows and Linux. FFmpeg comes from `--ffmpeg`, `FFMPEG_PATH`, `motion.config.local.json`, `PATH`, then Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`), WinGet, Scoop, Chocolatey and `/usr/bin`. A config path can be per OS, so one git-ignored file works on every machine:
+
+```json
+{ "ffmpeg": { "darwin": "/opt/homebrew/bin/ffmpeg", "win32": "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe" },
+  "browser": { "linux": "/usr/bin/chromium" } }
+```
+
+A configured path written for another OS (a `C:\\…` path on a Mac, for example) is skipped with a one-line warning. If nothing usable is found, the error is one line that names the problem and the fix.
 
 Run these examples from the package folder. Paths with spaces must be quoted.
 
@@ -31,7 +39,7 @@ Run these examples from the package folder. Paths with spaces must be quoted.
 node scripts\render.cjs --project examples\pipeline.motion.json --scene pipeline --out "C:\Motion exports\pipeline frames" --fps 30 --width 1920 --height 1080
 ```
 
-Without `--format`, `--out` is a new or empty directory. Existing files are never overwritten, and the renderer never deletes your frame folder. Files are named `frame-000000.png`, `frame-000001.png`, etc. `render-manifest.json` records dimensions, fps, scene boundaries, requested durations and rendered durations.
+Without `--format`, `--out` is a new or empty directory. Existing files are never overwritten, and the renderer never deletes your frame folder. `--force` replaces a folder that holds only a previous render (`frame-*.png` and `render-manifest.json`); any other file stops the render. Files are named `frame-000000.png`, `frame-000001.png`, etc. `render-manifest.json` records dimensions, fps, scene boundaries, requested durations and rendered durations.
 
 ### MP4 / H.264
 
@@ -49,9 +57,46 @@ MP4 uses `libx264`, `yuv420p` and `+faststart`. Width and height must be even. `
 node scripts\render.cjs --project examples\systems-in-motion.motion.json --scene all --format webm --out "C:\Motion exports\storyboard.webm" --fps 30 --width 1920 --height 1080 --crf 30
 ```
 
-WebM uses `libvpx-vp9` with constant-quality encoding. `--crf` is an integer 0–63 (default 30). `--preset` is MP4-only. Both video formats use 4:2:0 color and do not preserve alpha. Use even dimensions for maximum codec/player compatibility.
+WebM uses `libvpx-vp9` with constant-quality encoding. `--crf` is an integer 0–63 (default 30). `--preset` is MP4-only. Both formats use 4:2:0 color and do not preserve alpha; see the alpha formats below. Use even dimensions for maximum codec/player compatibility.
 
-`--out` must end in the selected container extension and must not already exist. Video export first samples all frames into a private, uniquely named `.motion-render-*` working directory beside the output. FFmpeg is launched directly with argument arrays, without a shell. Only a completed encode is published, using exclusive creation. The exact working directory is removed on success or error; user frame directories are never deleted. No video-side manifest is generated.
+`--out` must end in the selected container extension and must not already exist, unless you pass `--force`: then the finished file replaces the old one in a single rename, only after a successful encode. Video export first samples all frames into a private, uniquely named `.motion-render-*` working directory beside the output. FFmpeg is launched directly with argument arrays, without a shell. Only a completed encode is published, using exclusive creation. The exact working directory is removed on success or error; user frame directories are never deleted. No video-side manifest is generated.
+
+### Transparent overlays: ProRes 4444 or WebM with alpha
+
+```powershell
+node scripts\render.cjs --project lower-third.motion.json --format prores4444 --out lower-third.mov
+node scripts\render.cjs --project lower-third.motion.json --format webm-alpha --out lower-third.webm
+```
+
+Both leave every scene background out (whatever its `background.type`), keep the alpha channel of each frame and encode in one step. `prores4444` writes a `.mov` (ProRes 4444, `yuva444p10le`, 16-bit alpha, PCM audio) that drops onto a Premiere, Resolve or Final Cut track with working transparency; `--crf` does not apply. `webm-alpha` writes VP9 `yuva420p` with alt-ref frames off (`--crf` 0–63), for browsers and OBS. Soft shadows and partly transparent layers keep their partial alpha.
+
+### Approval stills (contact sheet)
+
+```powershell
+node scripts\render.cjs --project explainer.motion.json --stills
+node scripts\render.cjs --project explainer.motion.json --stills --times 2.5,8 --out review\sheet.png
+```
+
+Writes one labelled PNG (`explainer.stills.png` next to the project by default): the mid-point and final hold of every scene, or the absolute times given with `--times`. Each frame is captioned with its time and scene name. Works for any `.motion.json`, including series projects; `compose.cjs --stills` does the same for motion specs.
+
+### Batch: a whole folder or series
+
+```powershell
+node scripts\render.cjs --batch "C:\RAGE graphics" --jobs 2
+node scripts\render.cjs --batch series --format prores4444 --out renders --force
+```
+
+Validates every `*.motion.json` in the folder (with its series style inlined), skips videos that are newer than both their project and its `style` file, renders the rest as parallel child processes (`--jobs`, default about a quarter of the CPU cores; `--workers` per clip) and prints a table:
+
+```text
+project          length  status       render  note
+---------------  ------  -----------  ------  -------------------
+mg01-intro       12.0s   up to date   -       mg01-intro.mp4
+mg02-timeline    18.0s   re-rendered  41s     mg02-timeline.mp4
+mg03-broken      -       invalid      -       scenes[0].layers[2].clipTo: must reference a rect, circle or path layer in this scene
+```
+
+Videos go next to each project, or into `--out`. `--force` re-renders everything. Invalid or failed projects don't stop the others; the command exits with status 1 if any had errors. Editing a shared `series.style.json` marks every clip that uses it as changed, so one batch run recolours a whole series.
 
 ### Sampling and browser selection
 
@@ -61,7 +106,7 @@ WebM uses `libvpx-vp9` with constant-quality encoding. `--crf` is an integer 0�
 
 Integer fps must be 1–60; each dimension must be 256–4096, including 3840 × 2160 4K. Unspecified fps/dimensions use project values. Unknown/duplicate options and invalid numeric values are errors.
 
-Use a locally installed browser instead of Playwright's downloaded Chromium:
+To force a particular browser:
 
 ```powershell
 $env:BROWSER_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"

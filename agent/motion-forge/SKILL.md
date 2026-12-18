@@ -13,6 +13,7 @@ description: Design and edit Motion Forge motion graphics as portable JSON. Use 
 | An intro, logo sting, social clip or game moment, 3–15 s | **Consumer fast path** with a motion spec | [product-reveal](../../examples/specs/product-reveal.spec.json), [game-convo](../../examples/specs/game-convo.spec.json), [level-up](../../examples/specs/level-up.spec.json) |
 | A one-line idea for a 24–36 s illustrated explainer (recipe, lesson, data story, travel) in the studio | The studio's **✦ AI workspace → Build it for me** (`src/director.js`) | The user's sentence |
 | Diagrams, architecture, timelines, data charts, evidence boards or exact layouts | **Full workflow**: hand-written project JSON | `examples/*.motion.json` |
+| A **series** of clips sharing one look (documentary graphics, an episode package) | **Full workflow** + a shared [series style](#series-of-clips) and `render.cjs --batch` | [examples/series](../../examples/series) |
 | An existing project that needs music | `node scripts/music.cjs suggest|apply`, or **♫ Music** in the studio | The project or spec |
 | A long, detailed clip (scenery, software tour, broadcast intro, music visualiser, particles) | Adapt a **master prompt**: a per-second template with a matching demo | [docs/PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) and `examples/prompt-demos/*.cjs` |
 
@@ -39,7 +40,7 @@ Goal: one good clip with the fewest tokens and the least waiting. Follow these s
 - Keep messages to the user short.
 - On a compose error, fix the named field and rerun. The error lists the allowed values.
 - Edit spec files as JSON (parse, change, write). `music.cjs apply --write` reformats them, so text search-and-replace on a spec is unreliable.
-- Machine paths (ffmpeg, browser) live in `motion.config.local.json`. If ffmpeg is missing, ask the user for its path once and write it there.
+- Chrome/Edge and FFmpeg are found automatically (PATH, Homebrew and standard install folders). Only if a command reports one missing, ask the user for its path once and write it to `motion.config.local.json`, per OS: `{"ffmpeg": {"darwin": "/opt/homebrew/bin/ffmpeg"}}`.
 
 ### Product films with components
 
@@ -58,8 +59,8 @@ Goal: one good clip with the fewest tokens and the least waiting. Follow these s
 - Tracks need at least 2 strictly increasing keys inside the scene. A `"@9:16"` override **replaces** whole arrays such as `tracks` and `distance`; it doesn't merge them.
 - `textTitle` glow/outline/extrude accept `"none"` for clean flat type. `burst` backgrounds add confetti unless `"confetti": 0`.
 - `--palette` overrides the spec's `palette`.
-- Text never wraps: use `\n`. Long card text widens the card; keep feature lines under about 28 characters.
-- Material icon names must exist in `assets/material-icons/catalog.json` (for example `photo`, not `camera`).
+- In composer components, text never wraps: use `\n`. Long card text widens the card; keep feature lines under about 28 characters. (Hand-written `text` layers can use `wrap: true`.)
+- Material icon names must exist in `assets/material-icons/catalog.json` (for example `photo`, not `camera`). For anything Material lacks (sun, weather, trophy, flame…) use a Lucide `symbol` from `assets/lucide/catalog.json` (1,544 names with search tags). The validator suggests close names.
 
 Switch to the full workflow below only when the routing table says so.
 
@@ -156,6 +157,15 @@ node scripts/validate.cjs final.motion.json
 ```
 
 Manifest paths are relative to the manifest. Embedding accepts PNG/JPEG/WebP and MP4/WebM and refuses to overwrite an existing output file. It replaces/creates the requested asset entries and validates the final project. A draft may therefore have missing assets until this step. Other than this temporary draft, deliver valid self-contained project JSON. Store original source/credit strings when known. Credit metadata is not automatically drawn on the stage: add a visible text layer when needed.
+
+## Series of clips
+
+For several clips with one look, write the shared parts once in a `series.style.json` next to the projects and reference it from each project with `"style": "series.style.json"`. A style holds `width/height/fps`, `theme` (palette or theme name), the default scene `background`, `assets`, a `typeScale` (named text presets used as `"textStyle": "caption"`) and `components`. A component is either one `layer` (instance fields override it) or a group of `layers` (the instance becomes a group at its `x/y`; child ids are prefixed with the instance id). Use a component with `{"use": "chapterTag", "id": "tag", "x": 120, "y": 80, "with": {"label": "CHAPTER 3"}}`; `{{label}}` placeholders take `with` values (a bare `"{{x}}"` keeps the value's type). Projects override only what differs. See [examples/series](../../examples/series).
+
+- `node scripts/validate.cjs clip.motion.json` checks a project with its style inlined; `--inline out.json` writes the self-contained project (the studio only imports self-contained projects).
+- `node scripts/render.cjs --project clip.motion.json --stills` writes `clip.stills.png`: the mid-point and final hold of every scene, labelled. Add `--times 2.5,8` for exact moments.
+- `node scripts/render.cjs --batch folder` validates every `*.motion.json`, skips MP4s newer than their project and style, renders the rest in parallel and prints a table of what changed. Changing the style re-renders the whole series.
+- `--force` replaces an existing output; without it renders never overwrite. `--format prores4444` (`.mov`) or `webm-alpha` (`.webm`) export transparent overlays (the scene background is left out).
 
 ## Validate the deliverable
 
