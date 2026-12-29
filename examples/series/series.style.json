@@ -1,0 +1,49 @@
+{
+  "$comment": "Shared look for every clip in this folder. Projects reference it with \"style\": \"series.style.json\" and override only what differs. Change the accent here and re-run: node scripts/render.cjs --batch examples/series",
+  "version": 1,
+  "name": "Documentary series",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "background": "#0d0f14", "surface": "#1b1f29", "accent": "#ff5a36", "secondary": "#4fd1c5",
+    "text": "#f3f1ec", "muted": "#9aa1ad", "line": "#343a48"
+  },
+  "background": { "type": "radial", "color": "$background", "color2": "$surface", "grid": true, "gridSize": 80, "gridOpacity": 0.06 },
+  "typeScale": {
+    "title": { "fontSize": 84, "fontWeight": 800, "fontFamily": "sans", "fill": "$text" },
+    "caption": { "fontSize": 34, "fontWeight": 500, "fontFamily": "sans", "fill": "$text", "lineHeight": 1.3, "wrap": true },
+    "data": { "fontSize": 96, "fontWeight": 700, "fontFamily": "mono", "fill": "$accent" },
+    "small": { "fontSize": 22, "fontWeight": 600, "fontFamily": "mono", "fill": "$muted", "letterSpacing": 3 }
+  },
+  "components": {
+    "chapterTag": {
+      "params": { "label": "CHAPTER" },
+      "width": 320, "height": 48,
+      "layers": [
+        { "id": "bar", "type": "rect", "x": 0, "y": 0, "width": 8, "height": 48, "radius": 0, "fill": "$accent" },
+        { "id": "label", "type": "text", "textStyle": "small", "text": "{{label}}", "x": 24, "y": 8, "width": 296, "height": 40, "fill": "$text" }
+      ]
+    },
+    "caption": {
+      "params": { "text": "" },
+      "layer": { "type": "text", "textStyle": "caption", "text": "{{text}}", "x": 160, "y": 900, "width": 1600, "height": 120, "enter": "rise" }
+    },
+    "illustrationTag": {
+      "width": 300, "height": 40,
+      "layers": [
+        { "id": "box", "type": "rect", "x": 0, "y": 0, "width": 300, "height": 40, "radius": 6, "fill": "none", "stroke": "$muted", "strokeWidth": 1.5, "dash": "6 5" },
+        { "id": "label", "type": "text", "textStyle": "small", "text": "SIMPLIFIED ILLUSTRATION", "letterSpacing": 1.5, "fontSize": 15, "x": 0, "y": 10, "width": 300, "height": 24, "align": "center" }
+      ]
+    },
+    "card": {
+      "params": { "title": "Card", "body": "" },
+      "width": 520, "height": 260,
+      "layers": [
+        { "id": "bg", "type": "rect", "x": 0, "y": 0, "width": 520, "height": 260, "radius": 18, "fill": "$surface", "stroke": "$line", "strokeWidth": 2 },
+        { "id": "title", "type": "text", "text": "{{title}}", "x": 32, "y": 28, "width": 456, "height": 50, "fontSize": 36, "fontWeight": 700, "fill": "$text" },
+        { "id": "body", "type": "text", "textStyle": "caption", "fontSize": 26, "text": "{{body}}", "x": 32, "y": 92, "width": 456, "height": 150, "fill": "$muted" }
+      ]
+    }
+  }
+}

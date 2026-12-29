@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "name": "Engine features: dashes, wrap, spacing",
+  "style": "series.style.json",
+  "scenes": [
+    {
+      "id": "slots",
+      "name": "Dashed slots",
+      "duration": 4,
+      "layers": [
+        { "use": "chapterTag", "id": "tag", "x": 120, "y": 80, "with": { "label": "CHAPTER 2 · ENGINE" } },
+        { "id": "title", "type": "text", "textStyle": "title", "text": "GAME OF THE YEAR", "x": 160, "y": 200, "width": 1600, "height": 110, "align": "center",
+          "tracks": [{ "property": "letterSpacing", "keyframes": [{ "time": 0, "value": 0 }, { "time": 2.5, "value": 12, "easing": "easeOut" }] }] },
+        { "id": "slotA", "type": "rect", "x": 260, "y": 420, "width": 400, "height": 260, "radius": 20, "fill": "none", "stroke": "$muted", "strokeWidth": 3, "dash": "10 8",
+          "tracks": [{ "property": "dashOffset", "loop": true, "keyframes": [{ "time": 0, "value": 0 }, { "time": 1, "value": -36, "easing": "linear" }] }] },
+        { "id": "slotB", "type": "circle", "x": 810, "y": 420, "width": 300, "height": 260, "fill": "none", "stroke": "$secondary", "strokeWidth": 3, "dash": "14 10" },
+        { "id": "slotC", "type": "path", "d": "M 1260 680 L 1460 420 L 1660 680 Z", "fill": "none", "stroke": "$accent", "strokeWidth": 3, "dash": "4 10", "enter": "draw", "enterDuration": 1.5 },
+        { "id": "link", "type": "line", "from": "slotA", "to": "slotB", "stroke": "$accent", "strokeWidth": 3, "dash": "4 18", "arrow": true, "enter": "draw", "enterDuration": 1.2, "start": 0.6 },
+        { "use": "caption", "id": "cap", "with": { "text": "Three empty slots — physics, AI and animation — waiting for middleware. The caption wraps to its layer width instead of hand-placed line breaks." } },
+        { "use": "illustrationTag", "id": "tagIllo", "x": 1500, "y": 90 }
+      ]
+    },
+    {
+      "id": "counter",
+      "name": "Mono counter",
+      "duration": 3,
+      "layers": [
+        { "id": "count", "type": "counter", "textStyle": "data", "valueFrom": 0, "valueTo": 1544, "x": 560, "y": 380, "width": 800, "height": 120, "align": "center", "letterSpacing": 4, "enterDuration": 2.4 },
+        { "id": "chart", "type": "chart", "values": [3, 7, 12, 20], "labels": ["2001", "2004", "2008", "2013"], "fontFamily": "mono", "x": 560, "y": 560, "width": 800, "height": 300 },
+        { "use": "card", "id": "card", "x": 1340, "y": 120, "with": { "title": "Mono numbers", "body": "Counters and chart labels can now use the series mono font." } }
+      ]
+    }
+  ]
+}

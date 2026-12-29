@@ -25,3 +25,16 @@ fs.writeFileSync(path.join(root, "src", "elements.js"),
   '(function(root){const icons=' + JSON.stringify(icons) +
   ';if(typeof module==="object"&&module.exports)module.exports=icons;else root.MotionElements=icons;})(globalThis);\n');
 console.log(`Bundled Three.js 0.160.1 and ${Object.keys(icons).length} Lucide elements.`);
+// Searchable catalog of the bundled Lucide symbols (type "symbol"), next to the Material icon catalog.
+const tags = JSON.parse(fs.readFileSync(path.join(root, "node_modules", "lucide-static", "tags.json"), "utf8"));
+fs.mkdirSync(path.join(root, "assets", "lucide"), { recursive: true });
+fs.writeFileSync(path.join(root, "assets", "lucide", "catalog.json"), JSON.stringify({
+  upstream: "https://github.com/lucide-icons/lucide",
+  version: "0.468.0",
+  license: "ISC",
+  licenseFile: "assets/vendor/LUCIDE-LICENSE.txt",
+  usage: 'Use as {"type": "symbol", "symbol": "<name>"}; stroke-only, coloured by fill. Material icons (type "icon") are in assets/material-icons/catalog.json.',
+  count: Object.keys(icons).length,
+  symbols: Object.keys(icons).map((name) => ({ name, tags: tags[name] || [] })),
+}, null, 1) + "\n");
+console.log("Wrote assets/lucide/catalog.json.");

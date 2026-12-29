@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Magnifier and rigid line figure",
+  "style": "series.style.json",
+  "scenes": [
+    {
+      "id": "lens",
+      "name": "Magnifier",
+      "duration": 5,
+      "layers": [
+        { "use": "chapterTag", "id": "tag", "x": 120, "y": 80, "with": { "label": "CHAPTER 9 · SHADOWS" } },
+        { "id": "scene", "type": "group", "x": 0, "y": 0, "width": 1920, "height": 1080, "enter": "none" },
+        { "id": "sun", "type": "symbol", "symbol": "sun", "parentId": "scene", "x": 1500, "y": 140, "width": 160, "height": 160, "fill": "$accent" },
+        { "id": "wall", "type": "rect", "parentId": "scene", "x": 520, "y": 380, "width": 360, "height": 300, "radius": 4, "fill": "$surface", "stroke": "$line" },
+        { "id": "shadow", "type": "path", "parentId": "scene", "d": "M 520 680 L 880 680 L 700 860 L 340 860 Z", "fill": "#00000088" },
+        { "id": "lensShape", "type": "circle", "x": 1100, "y": 420, "width": 360, "height": 360, "hidden": true,
+          "tracks": [{ "property": "x", "keyframes": [{ "time": 0.5, "value": 1180 }, { "time": 4, "value": 1260, "easing": "easeInOut" }] }] },
+        { "id": "zoom", "type": "group", "x": 0, "y": 0, "width": 1920, "height": 1080, "scale": 1, "clipTo": "lensShape", "enter": "fade" },
+        { "id": "zoomed", "type": "group", "parentId": "zoom", "x": 560, "y": -220, "width": 1920, "height": 1080, "scale": 2,
+          "tracks": [{ "property": "x", "keyframes": [{ "time": 0.5, "value": 560 }, { "time": 4, "value": 640, "easing": "easeInOut" }] }] },
+        { "id": "zWall", "type": "rect", "parentId": "zoomed", "x": 520, "y": 380, "width": 360, "height": 300, "radius": 4, "fill": "$surface", "stroke": "$line" },
+        { "id": "zShadow", "type": "path", "parentId": "zoomed", "d": "M 520 680 L 880 680 L 700 860 L 340 860 Z", "fill": "#00000088", "stroke": "$secondary", "strokeWidth": 1, "dash": "3 3" },
+        { "id": "ring", "type": "circle", "x": 1180, "y": 420, "width": 360, "height": 360, "fill": "none", "stroke": "$text", "strokeWidth": 6,
+          "tracks": [{ "property": "x", "keyframes": [{ "time": 0.5, "value": 1180 }, { "time": 4, "value": 1260, "easing": "easeInOut" }] }] },
+        { "use": "caption", "id": "cap", "with": { "text": "The lens is a group holding a 2× copy of the scene, clipped to a hidden circle that moves with the ring." } }
+      ]
+    },
+    {
+      "id": "figure",
+      "name": "Rigid line figure",
+      "duration": 4,
+      "layers": [
+        { "id": "fig", "type": "group", "x": 860, "y": 300, "width": 200, "height": 400,
+          "tracks": [{ "property": "rotation", "keyframes": [{ "time": 0, "value": 0 }, { "time": 1.2, "value": 18, "easing": "easeOut" }, { "time": 2.4, "value": -6, "easing": "easeInOut" }, { "time": 3.2, "value": 0, "easing": "backOut" }] }] },
+        { "id": "head", "type": "circle", "parentId": "fig", "x": 70, "y": 0, "width": 60, "height": 60, "fill": "none", "stroke": "$text", "strokeWidth": 6 },
+        { "id": "spine", "type": "line", "parentId": "fig", "x": 100, "y": 60, "x2": 100, "y2": 230, "stroke": "$text", "strokeWidth": 6, "enter": "none" },
+        { "id": "armL", "type": "line", "parentId": "fig", "x": 100, "y": 110, "x2": 30, "y2": 190, "stroke": "$text", "strokeWidth": 6, "enter": "none" },
+        { "id": "armR", "type": "line", "parentId": "fig", "x": 100, "y": 110, "x2": 170, "y2": 190, "stroke": "$text", "strokeWidth": 6, "enter": "none" },
+        { "id": "legL", "type": "line", "parentId": "fig", "x": 100, "y": 230, "x2": 50, "y2": 390, "stroke": "$text", "strokeWidth": 6, "enter": "none" },
+        { "id": "legR", "type": "line", "parentId": "fig", "x": 100, "y": 230, "x2": 150, "y2": 390, "stroke": "$text", "strokeWidth": 6, "enter": "none" },
+        { "id": "ground", "type": "line", "x": 600, "y": 700, "x2": 1320, "y2": 700, "stroke": "$muted", "strokeWidth": 2, "dash": "12 10", "enter": "none" },
+        { "use": "caption", "id": "cap", "with": { "text": "Six free lines in one group tip and recover as a single rigid body." } }
+      ]
+    }
+  ]
+}
