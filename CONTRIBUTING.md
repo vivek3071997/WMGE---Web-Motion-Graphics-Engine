@@ -20,6 +20,7 @@
 | `docs/prompts/EXAMPLE_COOKBOOK.md`, `examples/projects/catalog.motion.json` | `node scripts/build/catalog.cjs` |
 | `examples/showcase/*.json`, `docs/prompts/showcase-prompts/` | `npm run build:showcase` |
 | `docs/prompts/prompt-library/*.md` | `npm run prompt-demos` |
+| `docs/images/*.jpg` | `npm run build:screenshots`, after a change to how the studio looks |
 | `src/generated/icons.js` | `node scripts/build/icons.cjs` |
 | `src/generated/elements.js`, `assets/vendor/` | `npm run build:vendor` |
 

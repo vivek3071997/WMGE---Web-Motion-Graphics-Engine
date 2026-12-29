@@ -31,6 +31,7 @@
     "build:logo": "node scripts/build/image-logo.cjs",
     "test:showcase": "node scripts/build/preview-showcase.cjs",
     "test:showcase:gallery": "node tests/browser/showcase.cjs",
+    "build:screenshots": "node scripts/build/screenshots.cjs",
     "build:vendor": "node scripts/build/vendor.cjs",
     "validate": "node scripts/validate.cjs",
     "render": "node scripts/render.cjs",

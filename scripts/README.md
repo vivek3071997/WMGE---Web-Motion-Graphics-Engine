@@ -41,6 +41,7 @@ Only needed when you change what these files are made from.
 | [image-logo.cjs](build/image-logo.cjs) | The logo animation example | `npm run build:logo` |
 | [showcase.cjs](build/showcase.cjs) | The five showcase stories; their sources are in `build/showcase/` | `npm run build:showcase` |
 | [preview-showcase.cjs](build/preview-showcase.cjs) | Checks the stories and redraws their preview pictures | `npm run test:showcase` |
+| [screenshots.cjs](build/screenshots.cjs) | The README pictures in `docs/images/` | `npm run build:screenshots` |
 | [render-showcase.cjs](build/render-showcase.cjs) | The stories' videos | |
 
 ## `lib/`: shared code, not commands

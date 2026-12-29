@@ -1,5 +1,18 @@
 # Editor guide
 
+![The editor, with a title selected](../images/studio.jpg)
+
+- **Top:** undo, demos, music, AI workspace and export. Below them, the storyboard holds your scenes.
+- **Left:** add layers, or open **Assets** for images and icons.
+- **Middle:** the stage, playback and timeline. Drag a layer on the stage to move it.
+- **Right:** settings for the selected layer, or for the whole scene and its colours.
+
+## Starter scenes
+
+Choose one under **Start from a template** and click **Add template**. Every part can be edited.
+
+![Six starter scenes: pipeline, architecture, data, signal, timeline and evidence](../images/template-gallery.png)
+
 ## Demos
 
 Click **▶ Demos** in the top bar to browse the ready-made demos. **Watch** plays a demo from 0:00, using its MP4 if one has been rendered and the live engine otherwise. **Open in studio** loads it for editing. Loading a project or selecting a scene always resets the playhead to 0:00.

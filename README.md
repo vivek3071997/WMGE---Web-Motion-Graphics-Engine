@@ -1,19 +1,38 @@
 # WMGE — Web Motion Graphics Engine
 
-**A local studio and command line for editable 2D/3D motion graphics, built for people and AI agents.** The editor inside WMGE is called Motion Forge.
+**Make 2D and 3D motion graphics on your own computer, by hand or with an AI agent.** WMGE is an editor and a command line that turn one JSON file into a finished video with sound. The editor is called Motion Forge.
 
-![Motion Forge editor](docs/images/studio-preview.png)
+[Quick start](#quick-start) · [Features](#what-it-can-do) · [Demos](#demos) · [Documentation](docs/README.md) · [Architecture](docs/developers/ARCHITECTURE.md) · [MIT licence](LICENSE)
 
-Every clip is one JSON file. You can edit it in the browser, write it by hand, or let an AI agent write it, and it always renders the same way. There is no account, API key, CDN or build step, and the code is plain JavaScript in small files.
+![The Motion Forge editor: layers on the left, the stage and timeline in the middle, and settings for the selected title on the right](docs/images/studio.jpg)
+
+- **Works offline.** No account, API key, CDN or build step. Open `index.html` and start.
+- **Every clip is one JSON file.** Edit it in the browser, write it by hand, or let an AI agent write it.
+- **Repeatable.** On the same computer, a file gives the same frame at the same moment every time, so the preview matches the final video.
+
+These six frames come from the [demos](#demos) in this repo:
+
+![Six frames: a 3D laptop product film, an esports trophy, an ARM processor explainer, a software tour, an arcade title and a fjord landscape](docs/images/clips.jpg)
 
 ## Quick start
 
-**Open the editor.** Open `index.html` in Chrome or Edge. Nothing needs installing. For the demo gallery and the other pages, run `npm start` (Node 20+) and open the address it prints.
+### Open the editor
 
-**Render a video with sound.** You need Node 20+, Chrome (or Edge/Chromium) and FFmpeg. The browser and FFmpeg are found automatically.
+Open `index.html` in Chrome or Edge. Nothing needs installing. For the demo gallery and the other pages, run `npm start` (Node 20+) and open the address it prints.
+
+### Render a video with sound
+
+You need Node 20+, Chrome (or Edge/Chromium) and FFmpeg. The browser and FFmpeg are found automatically.
 
 ```sh
+git clone https://github.com/vivek3071997/WMGE---Web-Motion-Graphics-Engine.git
+cd WMGE---Web-Motion-Graphics-Engine
 npm install
+```
+
+Then look at the choices, check a few frames, and render:
+
+```sh
 npm run compose -- --options                                                                              # formats and palettes
 npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palette sunset-warm --stills   # frames to approve
 npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palette sunset-warm --video    # one checked MP4
@@ -21,7 +40,9 @@ npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palet
 
 If FFmpeg or Chrome isn't found, see [finding Chrome and FFmpeg](docs/guides/EXPORT.md#deterministic-cli-frames-mp4-or-webm).
 
-**Use an AI agent.** Point a coding agent at this folder: [AGENTS.md](AGENTS.md) tells it what to do. With a chat-only model, use **AI workspace → Copy smart prompt** in the editor and paste the answer back.
+### Use an AI agent
+
+Point a coding agent at this folder: [AGENTS.md](AGENTS.md) tells it what to do. With a chat-only model, use **AI workspace → Copy smart prompt** in the editor and paste the answer back.
 
 ## What it can do
 
@@ -36,6 +57,18 @@ If FFmpeg or Chrome isn't found, see [finding Chrome and FFmpeg](docs/guides/EXP
 | **Export** | MP4, WebM, transparent MOV/WebM, PNG and SVG, up to 4096 px per side |
 | **Series** | One shared style for many clips, and one command to render a whole folder |
 | **Extensions** | Add-on components for one subject, such as the [Character Builder Engine](docs/extensions/CHARACTER_BUILDER_ENGINE.md) |
+
+### From one sentence
+
+Type an idea in the **AI workspace**. The smart director works out the genre, pacing and palette on your computer, with no AI model, and builds a film you can edit.
+
+![The AI workspace with a one-line brief and the director's plan for it](docs/images/ai-workspace.jpg)
+
+### With music that fits
+
+The **Music creator** reads your clip's pace and mood, then ranks music styles for it. Each style is synthesised on your computer and arranged around your scenes.
+
+![The Music creator showing six suggested styles with a score and reasons for each](docs/images/music.jpg)
 
 ## How it works
 
@@ -72,7 +105,11 @@ flowchart LR
 
 ## Demos
 
-Run `npm start` and click **▶ Demos**, or open `http://127.0.0.1:4173/examples/demos/`. **Watch** plays a demo and **Open in studio** lets you edit it. `index.html?demo=<key>&play=1` links straight to one.
+The repo includes 24 editable demos: product films, game intros, explainers, stories and more. Run `npm start` and click **▶ Demos**, or open `http://127.0.0.1:4173/examples/demos/`.
+
+![The demo gallery with category filters and the first three demos](docs/images/demos.jpg)
+
+**Watch** plays a demo and **Open in studio** lets you edit it. `index.html?demo=<key>&play=1` links straight to one.
 
 ## Project structure
 
