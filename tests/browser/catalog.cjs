@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, "../..");
   const browser = await chromium.launch({ headless: true, ...require("../../scripts/lib/tools.cjs").browserLaunch(undefined, require("playwright")).launch });
   try {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    // Test the core studio, whichever extensions this computer has installed.
+    await page.route("**/extensions/installed.js", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });

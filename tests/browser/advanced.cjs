@@ -18,6 +18,8 @@ fs.mkdirSync(out, { recursive: true });
   const pass = (message) => { checks++; console.log("PASS", message); };
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+    // Test the core studio, whichever extensions this computer has installed.
+    await page.route("**/extensions/installed.js", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("request", (request) => { if (/^https?:/.test(request.url())) requests.push(request.url()); });

@@ -51,6 +51,12 @@ const server = http.createServer((req, res) => {
       throw new Error("Forbidden");
     if (fs.existsSync(target) && fs.statSync(target).isDirectory())
       target = path.join(target, "index.html");
+    // No extensions installed yet: answer with an empty list so the browser logs no 404.
+    if (target === path.join(root, "extensions", "installed.js") && !fs.existsSync(target)) {
+      res.writeHead(200, { "Content-Type": "text/javascript", "Cache-Control": "no-cache" });
+      res.end();
+      return;
+    }
     const real = fs.realpathSync(target);
     if (!real.startsWith(root + path.sep) && !insideLinkedExtension(target, real)) throw new Error("Forbidden");
     const stat = fs.statSync(real);

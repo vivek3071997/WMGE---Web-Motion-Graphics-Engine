@@ -11,6 +11,8 @@ const keys = ["technology", "scenery", "food", "meeting", "social"];
   const browser = await chromium.launch({ headless: true, ...require("../../scripts/lib/tools.cjs").browserLaunch(undefined, require("playwright")).launch });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    // Test the core studio, whichever extensions this computer has installed.
+    await page.route("**/extensions/installed.js", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
