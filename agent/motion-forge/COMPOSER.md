@@ -31,7 +31,7 @@ Quality bar: a hook in the first 0.5 s (camera push or burst), one clear story b
 ```text
 MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
 {spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: "royal-blue"|"arcade-pink"|"midnight-neon"|"sunset-warm"|"fresh-mint"|"mono-luxe"|"material-dark"|"material-light" | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
- theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,style?:chiptune|cinematic-tech|synthwave|epic-trailer|corporate-uplift|lofi-chill|ambient-calm|edm-drop|hiphop-trap|acoustic-warm|data-minimal,role?:intro|build|main|drop|break|outro,bpm?,energy?:0-1,transpose?,drums?,lead?,bass?,pad?}] (absolute s; "to" is a hard cut; no style = 8-bit chiptune; easiest: node scripts/music.cjs apply spec.json --style auto --write picks, arranges and fits it to the scenes), bed?:{name,gain?,offset?,fadeIn?,fadeOut?} (user music file next to the spec instead of music),
+ theme?:{background,surface,accent,secondary,text,muted,line}, extensions?:["<id>" | "<id>@^1"] (installed extensions the spec needs), music?:[{from,to,style?:chiptune|cinematic-tech|synthwave|epic-trailer|corporate-uplift|lofi-chill|ambient-calm|edm-drop|hiphop-trap|acoustic-warm|data-minimal,role?:intro|build|main|drop|break|outro,bpm?,energy?:0-1,transpose?,drums?,lead?,bass?,pad?}] (absolute s; "to" is a hard cut; no style = 8-bit chiptune; easiest: node scripts/music.cjs apply spec.json --style auto --write picks, arranges and fits it to the scenes), bed?:{name,gain?,offset?,fadeIn?,fadeOut?} (user music file next to the spec instead of music),
  sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), duck?:[{time,depth,length}] (extra music dips), autoSound?:true, volume?:0-1,
  scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
    camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
@@ -71,6 +71,14 @@ PHYSICS LAYER (scene3d objects in raw layers/backLayers): add "physics" to an ob
  {"physics":{"start":s,"gravity":9.8,"drag":0,"impulses":[{"t":s,"vx","vy","vz","spinX","spinY","spinZ"}],"springs":{"y":{"to":0.8,"k":55,"c":8,"from":s},...},"floor":{"y":-1.6,"restitution":0.3,"friction":0.2}}}
  channels x y z rotationX rotationY rotationZ (degrees); springs with c < 2*sqrt(k) overshoot then settle. Rigid assemblies: {"id":"cap","geometry":"group",...pivot at the hinge, "physics":{...}} plus parts with "parent":"cap" in local coordinates, so parts never drift apart. Prefer productJar for jars and caps.
 ```
+
+## Extensions
+
+Extra components (for example detailed characters from the Character Builder Engine) come from extensions
+installed with `node scripts/extensions.cjs install <folder>`. Run `node scripts/extensions.cjs list` to see what is
+installed and `node scripts/compose.cjs --reference` for their parameters. Declare them in the spec
+(`"extensions": ["cbe"]`) and use the full component name (`{"use": "cbe.character", ...}`). Never write an extension's
+code, path or URL into a spec. This file documents the core only; see [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md).
 
 ## Worked example
 

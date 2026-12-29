@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, ".."),
 const mime = {
   ".html": "text/html",
   ".js": "text/javascript",
+  ".cjs": "text/javascript",
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
@@ -17,6 +18,18 @@ const mime = {
   ".md": "text/plain",
   ".txt": "text/plain",
 };
+// A development extension installed with `extensions.cjs install --link` is a junction/symlink at
+// extensions/<id>; serve files from inside that linked folder only, never anything else outside root.
+function insideLinkedExtension(target, real) {
+  const rel = path.relative(path.join(root, "extensions"), target).split(path.sep);
+  if (rel.length < 2 || rel[0] === ".." || !/^[a-z][a-z0-9-]{1,31}$/.test(rel[0])) return false;
+  try {
+    const linkRoot = fs.realpathSync(path.join(root, "extensions", rel[0]));
+    return real.startsWith(linkRoot + path.sep);
+  } catch {
+    return false;
+  }
+}
 function byteRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header);
   if (!match || (!match[1] && !match[2]) || size === 0) return null;
@@ -39,7 +52,7 @@ const server = http.createServer((req, res) => {
     if (fs.existsSync(target) && fs.statSync(target).isDirectory())
       target = path.join(target, "index.html");
     const real = fs.realpathSync(target);
-    if (!real.startsWith(root + path.sep)) throw new Error("Forbidden");
+    if (!real.startsWith(root + path.sep) && !insideLinkedExtension(target, real)) throw new Error("Forbidden");
     const stat = fs.statSync(real);
     if (!stat.isFile()) throw new Error("Not a file");
     const headers = {

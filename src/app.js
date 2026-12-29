@@ -2252,6 +2252,13 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
     }
     window.ready = true;
   });
+  // Installed extensions (extensions/registry.js) register composer components; tell the user once they load.
+  if (window.MotionForgeExtensions)
+    window.MotionForgeExtensions.ready.then((list) => {
+      const errors = window.MotionForgeExtensions.errors;
+      if (list.length) toast(`Extensions: ${list.map((x) => `${x.id} ${x.version}`).join(", ")}`);
+      if (errors.length) toast(`Extension problem: ${errors.join("; ")}`);
+    });
   function startPlayback() {
     sceneId = project.scenes[0].id;
     time = 0;

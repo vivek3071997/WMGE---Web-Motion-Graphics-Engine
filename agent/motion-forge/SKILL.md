@@ -15,6 +15,7 @@ description: Design and edit Motion Forge motion graphics as portable JSON. Use 
 | Diagrams, architecture, timelines, data charts, evidence boards or exact layouts | **Full workflow**: hand-written project JSON | `examples/*.motion.json` |
 | An existing project that needs music | `node scripts/music.cjs suggest|apply`, or **♫ Music** in the studio | The project or spec |
 | A long, detailed clip (scenery, software tour, broadcast intro, music visualiser, particles) | Adapt a **master prompt**: a per-second template with a matching demo | [docs/PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) and `examples/prompt-demos/*.cjs` |
+| Detailed characters (heroes, fighters, mascots with acting), or anything an installed extension covers | **Extension components** in a motion spec: run `node scripts/extensions.cjs list` first | [Extensions](#extensions-characters-and-other-add-ons) below |
 
 Specs can also carry raw `layers` and `backLayers` (including your own `scene3d` models). Mixing components with raw layers beats switching to the full workflow.
 
@@ -63,6 +64,16 @@ Goal: one good clip with the fewest tokens and the least waiting. Follow these s
 
 Switch to the full workflow below only when the routing table says so.
 
+## Extensions: characters and other add-ons
+
+Some capabilities ship as installable extensions instead of core components, so the engine stays small. The main one planned is the **Character Builder Engine** (`cbe`): curved, inked, shaded characters with personas and an action library ([plan](../../docs/CHARACTER_BUILDER_ENGINE.md)).
+
+1. **Check what is installed:** `node scripts/extensions.cjs list`. Extension components are named `<extension>.<component>`, for example `cbe.character`. For their parameters, run `node scripts/compose.cjs --reference` (which includes installed extensions) instead of reading extension source.
+2. **Use them in the spec:** add `"extensions": ["<id>"]` (or `"<id>@^1"`) and use the full component name. Mix them with core components and raw layers as usual. The compiled project needs no extension to render.
+3. **When the brief needs detailed characters and `cbe` is not installed:** say so in one line and offer the choices: install CBE (the user runs `node scripts/extensions.cjs install <folder>`), or continue with simple shape characters built from raw layers. Never hand-build a large character rig inside a clip's working folder as a substitute without the user agreeing.
+4. **Never** put extension code, file paths or URLs in a spec or project, and never install, link or uninstall extensions unless the user asks. Installing runs third-party code.
+5. **New capability that does not belong in the core** (large libraries, a domain such as characters, maps or charts): build it as an extension. `node scripts/extensions.cjs new <id>` scaffolds one outside the repo; [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md) has the API and rules. Check it with `node scripts/extensions.cjs check <id>`.
+
 ## Full workflow
 
 Turn a creative brief into an editable, validated scene project. Use the user's language, factual content, dimensions, palette and timing. When unspecified, start with 1600×900, 30 fps and a short scene; explain assumptions briefly. Do not invent research evidence or numerical claims. Demo values must be labelled illustrative.
@@ -98,7 +109,7 @@ For colour and life in hand-authored projects, use `src/flair.js` (`MotionFlair`
 For punchy 3–15 s intros, logo stings and social clips, write a motion spec ([COMPOSER.md](COMPOSER.md)); the worked example is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md).
 
 1. **Plan beats as scenes:** a hook (a fast camera push or burst), the story beat, the payoff hit on a hard cut (explosion, slam or flash), then the title and a hold of at least 0.8 s. Put a new scene at each hard cut, and redeclare persistent elements in it (for example `device` with `explodeAt`).
-2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. For products, use `device3D`, `specCard`, `leaderLabels`, `barCompare`, `ctaFinale` and `productJar`. Use raw `layers` (with `parentId: "cam"`) for anything else.
+2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. For products, use `device3D`, `specCard`, `leaderLabels`, `barCompare`, `ctaFinale` and `productJar`. Use raw `layers` (with `parentId: "cam"`) for anything else, or an installed extension's components (see [Extensions](#extensions-characters-and-other-add-ons)).
 3. **Camera:** use 2–4 keys per scene. `focus` is the design point that `at` holds on stage while zooming. Use short decaying `shakes` on impacts.
 4. **Formats:** author one primary format and add `"@16:9": {...}` overrides only where the layout must change (camera `at`, `fit`, title `maxCell`/`center`).
 5. **Sound:** the components emit their own cues. Choose music with `node scripts/music.cjs suggest|apply` (it analyses the clip, ranks styles and arranges the chosen one: intro/build/drop/outro, bpm fitted to cuts, hard stops on hits), or add `music` sections in absolute seconds yourself. Use extra `sounds` only for hits the components don't cover.

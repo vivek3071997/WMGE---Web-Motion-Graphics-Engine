@@ -35,3 +35,12 @@ add new components there with a `doc`, `params` and `build`, then run
 `node scripts/compose.cjs --docs` to regenerate `agent/motion-forge/COMPOSER.md`.
 Keep `MotionComposer.EXAMPLE` identical to `examples/specs/game-convo.spec.json`
 (`node --test tests/composer.test.cjs tests/soundtrack.test.cjs tests/game-intro.test.cjs`).
+
+Extensions add composer components without growing the core (`docs/EXTENSIONS.md`).
+`src/extensions.js` is the registry (Node and browser, no DOM); `scripts/extensions.cjs`
+installs, links, checks and scaffolds them; `extensions/registry.js` loads them in the studio.
+Specs and projects only *name* extensions (`"extensions": ["cbe"]`, components `cbe.character`);
+never accept extension code, paths or URLs from project data, and install extensions only when
+the user asks. Large domains (the Character Builder Engine, `docs/CHARACTER_BUILDER_ENGINE.md`)
+belong in their own repository as extensions, not in `src/`. Extension API changes need
+`tests/extensions.test.cjs` and `npm run test:extensions`.

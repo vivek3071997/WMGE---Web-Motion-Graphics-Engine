@@ -6,10 +6,11 @@
    its own sound cues, so an agent writes ~2 KB instead of ~400 KB of project JSON. */
 (function (root, factory) {
   const node = typeof module === "object" && module.exports;
-  const api = factory(node ? require("./engine.js") : root.MotionForge, node ? require("./physics.js") : root.MotionPhysics);
+  const api = factory(node ? require("./engine.js") : root.MotionForge, node ? require("./physics.js") : root.MotionPhysics,
+    node ? require("./extensions.js") : root.MotionForgeExtensions);
   if (node) module.exports = api;
   else root.MotionComposer = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (M, Physics) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (M, Physics, Ext) {
   "use strict";
   const FORMATS = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
   const FORMAT_LABELS = { "9:16": "Vertical 1080×1920 – Reels, Shorts, TikTok", "16:9": "Landscape 1920×1080 – YouTube, web",
@@ -127,6 +128,16 @@
         if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
         ctx.layers.push({ enter: "none", ...layer });
         return layer;
+      },
+      // Embeds an image (PNG/JPEG/WebP data URI) once per project and returns its asset id, for image layers.
+      // Used by extensions that ship painted or pre-rasterised art (for example CBE cut-out puppets).
+      asset(key, a) {
+        if (!/^[A-Za-z][\w-]{0,63}$/.test(key || "")) throw new Error(`asset id "${key}" must be letters, digits, "_" or "-".`);
+        if (!a || typeof a.src !== "string" || !/^data:image\/(png|jpeg|webp);base64,/.test(a.src)) throw new Error(`asset ${key} needs src as a PNG/JPEG/WebP base64 data URI.`);
+        const prev = g.assets[key];
+        if (prev && prev.src !== a.src) throw new Error(`asset id ${key} is already used by a different image.`);
+        if (!prev) g.assets[key] = { name: a.name || key, src: a.src, ...(a.credit ? { credit: a.credit } : {}), ...(a.source ? { source: a.source } : {}) };
+        return key;
       },
       overlay(layer) {
         if (layer.tracks) layer.tracks = layer.tracks.filter(Boolean);
@@ -993,7 +1004,7 @@
   }
 
   // ---------------- spec handling ----------------
-  const SPEC_KEYS = ["spec", "name", "format", "palette", "fps", "design", "fit", "seed", "theme", "music", "bed", "sounds", "duck", "autoSound", "volume", "scenes"];
+  const SPEC_KEYS = ["spec", "name", "format", "palette", "fps", "design", "fit", "seed", "theme", "music", "bed", "sounds", "duck", "autoSound", "volume", "extensions", "scenes"];
   const SCENE_KEYS = ["id", "name", "duration", "background", "camera", "backLayers", "components", "layers"];
   // Objects may carry "@16:9": {...} overrides merged in for that format; other "@..." keys are dropped.
   function resolveVariants(v, format) {
@@ -1009,13 +1020,19 @@
     if (bad.length) throw new Error(`${at}: unknown field${bad.length > 1 ? "s" : ""} ${bad.join(", ")}. Allowed: ${allowed.join(", ")}.`);
   }
   function buildComponent(ctx, c, parent, box) {
-    const def = COMPONENTS[c.use];
-    if (!def) throw new Error(`Unknown component "${c.use}". Use ${Object.keys(COMPONENTS).join(", ")}.`);
+    const def = COMPONENTS[c.use] || (Ext && typeof c.use === "string" && c.use.includes(".") ? Ext.component(c.use) : null);
+    if (!def) {
+      if (typeof c.use === "string" && c.use.includes("."))
+        throw new Error(`Component "${c.use}" comes from the "${c.use.split(".")[0]}" extension, which is not installed (node scripts/extensions.cjs list).`);
+      throw new Error(`Unknown component "${c.use}". Use ${[...Object.keys(COMPONENTS), ...(Ext ? Ext.componentNames() : [])].join(", ")}.`);
+    }
     checkKeys(c, ["use", "in", ...Object.keys(def.params)], `component ${c.use}${c.id ? ` "${c.id}"` : ""}`);
     for (const r of def.required || []) if (c[r] === undefined || c[r] === null) throw new Error(`component ${c.use} requires "${r}".`);
     const p = applyPalette({ ...def.params, ...c }, ctx.g.palette);
     const children = (ctx.scene.components || []).filter((k) => k.in && k.in === p.id);
-    def.build(ctx, p, children, parent, box);
+    if (def.extension) {
+      try { def.build(ctx, p, children, parent, box); } catch (e) { throw new Error(`${c.use}${p.id ? ` "${p.id}"` : ""} (extension ${def.extension}): ${e.message}`); }
+    } else def.build(ctx, p, children, parent, box);
     if (c.use === "explosion") ctx.anchors.__lastExplosion = { ...ctx.anchors[p.id], screen: p.source ? ctx.anchors[p.source].screen : null };
   }
 
@@ -1056,13 +1073,15 @@
     if (!palette) throw new Error(`palette must be one of ${Object.keys(PALETTES).join(", ")} or an object of colours.`);
     const spec = applyPalette(resolveVariants(input, format), palette);
     checkKeys(spec, SPEC_KEYS, "spec");
+    if (Ext) Ext.requireAll(spec.extensions);
+    else if (spec.extensions && spec.extensions.length) throw new Error("This spec needs extensions, but the extension registry (src/extensions.js) is not loaded.");
     if (!Array.isArray(spec.scenes) || !spec.scenes.length) throw new Error("spec.scenes needs at least one scene.");
     const [W, H] = FORMATS[format], [DW, DH] = spec.design || FORMATS[input.format || format];
     const K = spec.fit ?? Math.min(W / DW, H / DH);
-    const g = { W, H, DW, DH, K, OX: (W - DW) / 2, OY: (H - DH) / 2, fps: spec.fps || 30, seed: spec.seed ?? 1, autoSound: spec.autoSound !== false, palette };
+    const g = { W, H, DW, DH, K, OX: (W - DW) / 2, OY: (H - DH) / 2, fps: spec.fps || 30, seed: spec.seed ?? 1, autoSound: spec.autoSound !== false, palette, assets: {} };
     const project = { version: 1, name: spec.name || "Motion spec", width: W, height: H, fps: g.fps,
       theme: { ...Object.fromEntries(["background", "surface", "accent", "secondary", "text", "muted", "line"].map((k) => [k, palette[k]])), ...(spec.theme || {}) },
-      assets: {}, scenes: [] };
+      assets: g.assets, scenes: [] };
     const cues = [], ducks = [], report = { format, scenes: [] };
     let offset = 0, themeBg = null;
     spec.scenes.forEach((sc, si) => {
@@ -1124,10 +1143,15 @@
       `- ${name}: ${d.doc}\n  params: ${Object.entries(d.params).map(([k, v]) => `${k}${(d.required || []).includes(k) ? "*" : ""}=${fmt(v)}`).join(", ")}`).join("\n");
   }
   // The whole spec language in one prompt-sized block (shared by the studio prompt, CLI and COMPOSER.md).
+  // Installed extensions append their own components (names are "<extension>.<component>").
   function guide() {
+    const ext = Ext && Ext.list().length ? `\nINSTALLED EXTENSIONS (add "extensions":["<id>"] to the spec and use their components by full name):\n${Ext.reference()}` : "";
+    return baseGuide() + ext;
+  }
+  function baseGuide() {
     return `MOTION SPEC v1 - compact JSON that compiles to a full project with an embedded synced soundtrack.
 {spec:1, name, format:"9:16"|"16:9"|"1:1"|"4:5", palette?: ${Object.keys(PALETTES).map((k) => `"${k}"`).join("|")} | {colours}, fps?:30, seed?, design?:[w,h] (default: the format's size), fit?: camera base scale,
- theme?:{background,surface,accent,secondary,text,muted,line}, music?:[{from,to,style?:${M.MUSIC_STYLES.join("|")},role?:${M.MUSIC_ROLES.join("|")},bpm?,energy?:0-1,transpose?,drums?,lead?,bass?,pad?}] (absolute s; "to" is a hard cut; no style = 8-bit chiptune; easiest: node scripts/music.cjs apply spec.json --style auto --write picks, arranges and fits it to the scenes), bed?:{name,gain?,offset?,fadeIn?,fadeOut?} (user music file next to the spec instead of music),
+ theme?:{background,surface,accent,secondary,text,muted,line}, extensions?:["<id>" | "<id>@^1"] (installed extensions the spec needs), music?:[{from,to,style?:${M.MUSIC_STYLES.join("|")},role?:${M.MUSIC_ROLES.join("|")},bpm?,energy?:0-1,transpose?,drums?,lead?,bass?,pad?}] (absolute s; "to" is a hard cut; no style = 8-bit chiptune; easiest: node scripts/music.cjs apply spec.json --style auto --write picks, arranges and fits it to the scenes), bed?:{name,gain?,offset?,fadeIn?,fadeOut?} (user music file next to the spec instead of music),
  sounds?:[{time,sound,gain?,pan?,duration?,note?,bus?}] (extra absolute cues), duck?:[{time,depth,length}] (extra music dips), autoSound?:true, volume?:0-1,
  scenes:[{id, name?, duration, background?: {type:"burst",color,rays?,spin?,confetti?,center?,parallax?} | engine background,
    camera?:{keys:[{t,zoom?,focus?:[x,y] design px,at?:[x,y] stage px,rotate?,ease?}], shakes:[{t,dur,amp}]},
@@ -1159,5 +1183,8 @@ PHYSICS LAYER (scene3d objects in raw layers/backLayers): add "physics" to an ob
     ],
   };
 
-  return { FORMATS, FORMAT_LABELS, PALETTES, FONT, COMPONENTS, EXAMPLE, compose, reference, guide, layoutTitle, resolveVariants, applyPalette };
+  // Small, stable helpers for extension authors (extension API v1); extensions may also bundle their own.
+  const helpers = Object.freeze({ mix, rng, lerp, clamp, EASE, r2, r4, applyPalette, layoutTitle });
+
+  return { FORMATS, FORMAT_LABELS, PALETTES, FONT, COMPONENTS, EXAMPLE, compose, reference, guide, layoutTitle, resolveVariants, applyPalette, helpers, Extensions: Ext || null };
 });

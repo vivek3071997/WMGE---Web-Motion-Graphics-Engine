@@ -28,6 +28,7 @@ Open **`index.html`** in a current Chrome or Edge browser. No installation, acco
 - **Motion composer:** describe a clip as a ~1–2 KB **motion spec** of high-level components (camera, burst background, device, platformer, explosion, block or text title, sparkles, flash). Product films add `device3D` (procedural laptop or phone), `specCard`, `leaderLabels`, `barCompare` and `ctaFinale`; start from the 60 s [product-film](examples/specs/product-film.spec.json) or 30 s [product-film-30](examples/specs/product-film-30.spec.json) starters. A spec compiles into a full project with synced sound, in any aspect from one file: `node scripts/compose.cjs spec.json --format all --preview --video`. Any LLM can write specs ([COMPOSER.md](agent/motion-forge/COMPOSER.md)), and the studio's AI workspace accepts them directly.
 - **Sound:** projects can carry a data-only `soundtrack` of arranged music and 23 synced sound effects. A dependency-free synthesiser builds it, the studio previews it (**♪ Sound**), browser recording includes it, and the CLI muxes it automatically. You can also mux your own file with `--audio`.
 - **Music creator:** **♫ Music** in the studio, or `npm run music -- suggest clip.spec.json`, analyses a clip (genre words, pacing, big hits, palette and scene energy). It ranks 11 synthesised, royalty-free styles (cinematic tech, synthwave, epic trailer, corporate, lo-fi, ambient, EDM, trap, acoustic, minimal data and chiptune) with reasons. It then arranges the one you pick to your scenes: intro, build, drop, outro and hard stops on hits, with the bpm fitted to your cuts. It can also rank your own licensed tracks and line their drop up with your biggest moment. See [the music creator](docs/EXPORT.md#music-creator-suggestions-that-fit-the-clip).
+- **Extensions:** install add-on component packs without growing the core: `node scripts/extensions.cjs install <folder>` (or `--link` while developing). Specs name them (`"extensions": ["cbe"]`) and use their components (`cbe.character`); compiled projects render without them. See [docs/EXTENSIONS.md](docs/EXTENSIONS.md). The first planned extension is the [Character Builder Engine](docs/CHARACTER_BUILDER_ENGINE.md) for detailed, persona-driven characters.
 - A model-independent authoring agent: guidelines, schema, examples, prompts, asset embedding and validation tools. Use your preferred LLM; no model service is included or contacted.
 
 ## Five-minute start
@@ -137,6 +138,8 @@ Rendering advances to exact timestamps independently of playback speed. See [exp
 | `references/` | Scene format and machine-readable JSON Schema |
 | `examples/` | Complete, editable project files; original demonstration image |
 | `scripts/` | Local server, validation, image embedding, schema generation, frame export, soundtrack synthesis, the music creator CLI (`music.cjs`), the game-intro generator and the demo builders (`npm run build:showcase`, `build:arm`, `build:logo`) |
+| `extensions/`, `src/extensions.js` | Installed extensions (machine-local, git-ignored), their studio loader and the registry; manage with `scripts/extensions.cjs` |
+| `examples/extensions/` | Example extension, also the template for `extensions.cjs new` |
 | `tests/` | Renderer, validation, browser interaction, image and export checks |
 | `docs/` | User guide, export instructions and verified capability notes |
 

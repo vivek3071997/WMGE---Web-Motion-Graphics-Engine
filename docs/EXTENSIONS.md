@@ -1,0 +1,103 @@
+# Motion Forge extensions (extension API v1)
+
+Extensions add composer components without growing the core engine. An extension is installed on purpose by the user. At compile time its components expand into ordinary engine layers, assets and sound cues, so the compiled project validates, renders and exports **without** the extension.
+
+Example: [examples/extensions/comic-burst](../examples/extensions/comic-burst) (also the template for `extensions.cjs new`). The first large extension planned is the [Character Builder Engine](CHARACTER_BUILDER_ENGINE.md).
+
+## Using extensions
+
+```sh
+node scripts/extensions.cjs list                                  # what is installed
+node scripts/extensions.cjs install path/to/extension             # copy a release into extensions/<id>
+node scripts/extensions.cjs install ../my-extension --link        # develop in place (junction/symlink)
+node scripts/extensions.cjs check [id]                            # load and compile each extension's example spec
+node scripts/extensions.cjs uninstall <id>                        # removes the copy, or only the link
+node scripts/extensions.cjs new <id> [--out folder]               # scaffold a new extension (default ../motion-forge-<id>)
+```
+
+In a spec, declare what you need and use components by their full name:
+
+```json
+{ "spec": 1, "format": "16:9", "extensions": ["comic-burst@^1"],
+  "scenes": [{ "id": "pow", "duration": 2.5, "components": [{ "use": "comic-burst.burst", "text": "WOW!" }] }] }
+```
+
+- `extensions` entries are `"id"`, `"id@^1"`, `"id@~1.2"`, `"id@>=1.2.0"` or an exact version.
+- A missing or too-old extension fails with an install hint.
+- `compose.cjs`, `music.cjs` and the connector load installed extensions automatically. `compose.cjs --reference` prints their components; `COMPOSER.md` documents only the core.
+- The studio loads them when `index.html` opens (offline, including `file://`), shows a toast listing them, and accepts specs that use them in the AI workspace.
+
+## Writing an extension
+
+An extension folder contains:
+
+```
+motion-extension.json   {"id", "name", "version", "api": 1, "main", "license", "description"?, "example"?}
+index.js                one UMD script (the "main" file)
+example.spec.json       optional, compiled by `extensions.cjs check`
+```
+
+`main` is a UMD script. In the browser it calls `MotionForgeExtensions.register(ext)`; in Node it exports `ext`:
+
+```js
+(function (root, factory) {
+  const ext = factory();
+  if (typeof module === "object" && module.exports) module.exports = ext;
+  else if (root.MotionForgeExtensions) root.MotionForgeExtensions.register(ext);
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  return {
+    id: "my-ext", name: "My extension", version: "0.1.0", api: 1, license: "MIT",
+    guide: "One or two lines telling agents when to use these components.",
+    components: {
+      thing: {
+        doc: "What it draws and when it fires sounds (shown to agents).",
+        params: { id: "thing", at: 0.2, color: "#ff2d95" },   // defaults; unknown keys are rejected
+        required: [],                                          // optional: params that must be given
+        build(ctx, p, children, parent, box) { /* add layers with ctx.add(...) */ },
+      },
+    },
+  };
+});
+```
+
+The registry checks the id, semver version, API version, that every component has `doc`, `params` and `build`, and that names do not collide. Components are addressed as `<id>.<name>`.
+
+### The build context (`ctx`)
+
+| Member | Purpose |
+| --- | --- |
+| `ctx.add(layer)` | Add an engine layer (version-1 scene format). Ids must be unique in the scene. |
+| `ctx.back(layer)` / `ctx.overlay(layer)` | Add behind the camera group / above everything. |
+| `ctx.trk(prop, [[t, v, ease?], ...])` | Build a keyframe track. |
+| `ctx.sampled(prop, fn, t0?, t1?, maxKeys?)` | Bake a function of time into up to `maxKeys` keys (default 100) for physics, noise or procedural motion. |
+| `ctx.cue(t, sound, extra?)` / `ctx.duck(t, depth, length)` | Sound cues from the built-in soundtrack library, and music ducking. |
+| `ctx.asset(id, {src, name?, credit?, source?})` | Embed a PNG/JPEG/WebP data-URI image once per project and return its id for `image` layers. |
+| `ctx.rand(key)` | A seeded random generator (deterministic per spec seed, scene and key). |
+| `ctx.anchors`, `ctx.toStage(t, x, y)`, `ctx.cam(t)` | Positions published by other components; design → stage coordinates at time `t`; the camera state (pan, zoom, shake) at time `t`. |
+| `ctx.g` | `W`, `H` (stage), `DW`, `DH` (design size), `fps`, `seed`, `palette`, `autoSound`. |
+| `ctx.dur`, `ctx.scene` | Scene duration and the scene spec. |
+
+`p` holds the parameters, already merged with defaults and with `$tokens` resolved to palette colours. `parent` is the group id to attach to (the camera, or a parent component's group).
+
+`require("./src/composer.js").helpers` offers `mix`, `rng`, `lerp`, `clamp`, `EASE`, `r2`, `r4`, `applyPalette` and `layoutTitle`. Extensions may also bundle their own.
+
+### Rules
+
+1. **Deterministic.** The same spec must give the same project. Use `ctx.rand` or your own seeded generators; never use `Math.random`, `Date`, the DOM, the network or environment variables inside `build`.
+2. **Data out only.** Produce engine layers, assets and cues. Never put scripts, HTML or URLs into layers, and never fetch anything.
+3. **Respect engine limits.** 400 layers per scene, 30 000-character paths, 2–100 keys per track, 20 tracks per layer, group depth 8, 100 assets per project. Report your own budget errors early and clearly.
+4. **Licences.** Ship a `license`, keep upstream licence files for vendored libraries, and never load code from a CDN. The engine stays bundler-free, but an extension may use a bundler in its own repository as long as the installed `main` is a single pre-built file.
+5. **Original content.** Extensions that draw characters, logos or artwork must not reproduce protected characters, costumes or trademarks.
+
+## How it works
+
+| Part | File |
+| --- | --- |
+| Registry (Node and browser, no DOM) | [src/extensions.js](../src/extensions.js) |
+| Composer integration (`<id>.<name>` lookup, `spec.extensions`, `ctx.asset`, guide) | [src/composer.js](../src/composer.js) |
+| CLI and Node loader | [scripts/extensions.cjs](../scripts/extensions.cjs) |
+| Studio loader (reads the generated `extensions/installed.js`, loads only local `extensions/<id>/…` scripts) | [extensions/registry.js](../extensions/registry.js) |
+| Local server support for linked extensions | [scripts/serve.cjs](../scripts/serve.cjs) |
+| Tests | [tests/extensions.test.cjs](../tests/extensions.test.cjs), [tests/extensions-browser.cjs](../tests/extensions-browser.cjs) (`npm run test:extensions`) |
+
+Security model: extensions are code, so only the user installs them, through the CLI. Projects and specs can only *name* an extension; they can never supply its code, a path or a URL. The studio loader refuses any script outside `extensions/<id>/`, and installed extensions stay out of git (`extensions/.gitignore`).

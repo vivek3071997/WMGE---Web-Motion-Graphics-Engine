@@ -1,0 +1,17 @@
+{
+  "spec": 1,
+  "name": "Comic burst extension demo",
+  "format": "16:9",
+  "palette": "arcade-pink",
+  "extensions": ["comic-burst@^1"],
+  "scenes": [
+    {
+      "id": "pow",
+      "duration": 2.5,
+      "background": { "type": "burst", "color": "$background", "confetti": 0 },
+      "components": [
+        { "use": "comic-burst.burst", "id": "pow", "at": 0.3, "text": "WOW!", "color": "$accent", "inner": "$secondary" }
+      ]
+    }
+  ]
+}

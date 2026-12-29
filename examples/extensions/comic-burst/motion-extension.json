@@ -1,0 +1,10 @@
+{
+  "id": "comic-burst",
+  "name": "Comic burst (example)",
+  "version": "1.0.0",
+  "api": 1,
+  "main": "index.js",
+  "license": "MIT",
+  "description": "Example extension: a pop-art impact burst with optional text.",
+  "example": "example.spec.json"
+}

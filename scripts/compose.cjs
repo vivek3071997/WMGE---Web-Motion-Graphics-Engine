@@ -9,6 +9,7 @@
 // Music: [--music auto|<style>|none] picks and arranges music for the clip (see scripts/music.cjs); [--music-file song.mp3] uses your own track.
 //   node scripts/compose.cjs --reference      print the spec language and component reference
 //   node scripts/compose.cjs --docs           regenerate agent/motion-forge/COMPOSER.md
+// Extensions installed with scripts/extensions.cjs are loaded automatically (their components appear in --reference).
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -111,6 +112,14 @@ Quality bar: a hook in the first 0.5 s (camera push or burst), one clear story b
 ${C.guide()}
 \`\`\`
 
+## Extensions
+
+Extra components (for example detailed characters from the Character Builder Engine) come from extensions
+installed with \`node scripts/extensions.cjs install <folder>\`. Run \`node scripts/extensions.cjs list\` to see what is
+installed and \`node scripts/compose.cjs --reference\` for their parameters. Declare them in the spec
+(\`"extensions": ["cbe"]\`) and use the full component name (\`{"use": "cbe.character", ...}\`). Never write an extension's
+code, path or URL into a spec. This file documents the core only; see [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md).
+
 ## Worked example
 
 [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md) has the original prose brief, the
@@ -120,6 +129,8 @@ scene-by-scene mapping, and the 1.3 KB spec that reproduces it in 9:16 and 16:9.
 
 async function main(argv = process.argv.slice(2)) {
   const a = parse(argv);
+  // Installed extensions (extensions/<id>) add components; COMPOSER.md (--docs) documents the core only.
+  if (!a.docs) require("./extensions.cjs").loadInstalled();
   if (a.reference) { console.log(C.guide()); return; }
   if (a.docs) {
     const file = path.join(__dirname, "..", "agent", "motion-forge", "COMPOSER.md");

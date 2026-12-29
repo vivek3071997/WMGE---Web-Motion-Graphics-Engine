@@ -38,6 +38,7 @@ function load(file, a) {
 const pad = (s, n) => String(s).padEnd(n);
 
 async function main(argv = process.argv.slice(2)) {
+  require("./extensions.cjs").loadInstalled({ quiet: true }); // specs may use extension components
   const a = parse(argv), cmd = a._[0], cfg = loadConfig(), ffmpeg = a.ffmpeg || cfg.ffmpeg || "ffmpeg";
   const libDir = a.library ? path.resolve(a.library) : cfg.musicLibrary ? path.resolve(path.join(__dirname, ".."), cfg.musicLibrary) : io.DEFAULT_LIBRARY;
 

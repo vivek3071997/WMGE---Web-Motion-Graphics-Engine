@@ -1,0 +1,5 @@
+# Installed extensions are machine-local (copies or development links); only the loader is part of the engine.
+*
+!.gitignore
+!README.md
+!registry.js

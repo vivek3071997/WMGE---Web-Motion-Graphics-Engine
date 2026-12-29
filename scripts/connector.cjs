@@ -194,6 +194,7 @@ function createConnector({ token, outputDir }) {
 }
 
 if (require.main === module) {
+  require("./extensions.cjs").loadInstalled({ quiet: true }); // the reference tool lists installed extension components
   try {
     const server = createConnector({ token: process.env.MOTION_CONNECTOR_TOKEN, outputDir: process.env.MOTION_CONNECTOR_OUTPUT });
     const port = Number(process.env.MOTION_CONNECTOR_PORT || 4174);
