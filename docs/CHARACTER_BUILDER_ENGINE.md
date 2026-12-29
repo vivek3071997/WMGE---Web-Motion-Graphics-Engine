@@ -1,8 +1,27 @@
 # Character Builder Engine (CBE): development plan
 
-Status: design, version 0.1 (2026-12-29). The extension system it plugs into (extension API v1) is implemented in this repository; CBE itself does not exist yet.
-Owner: a separate repository, `motion-forge-cbe`, installed into Motion Forge as the extension `cbe`, with `"subject": "character"`.
+Status: CBE 0.1.0 is built (2026-12-29) in [motion-forge-cbe](https://github.com/vivek3071997/CBE---Character-Building-Engine-Extension). It uses extension API v1. Section 0 says what was built and where it differs from the original design below.
+Owner: a separate repository ([CBE---Character-Building-Engine-Extension](https://github.com/vivek3071997/CBE---Character-Building-Engine-Extension), cloned as `motion-forge-cbe`), installed into Motion Forge as the extension `cbe`, with `"subject": "character"`.
 Follows [EXTENSION_GUIDELINES.md](EXTENSION_GUIDELINES.md): characters only, and every character is approved by the user from a PNG model sheet before full development.
+
+## 0. What was built, and how it differs from this design
+
+CBE 0.1.0 renders characters from a real 3D body instead of assembling them from vector limbs. The rest of this document is the original design. Where the two disagree, this section wins.
+
+| Topic | Original design | Built |
+| --- | --- | --- |
+| Body and views | Vector limbs, muscle masses and drawn turnarounds (§4.1–4.3) | A MakeHuman-based body posed in headless Blender with the MPFB add-on. One body gives every view and action. |
+| Render mode | Vector first, sprite mode in P5, 3D in P6 | Sprite mode only: each action is rendered to transparent WebP frames, placed as `image` layers. Compiled projects need neither CBE nor Blender. |
+| Ink, shading, texture | Path booleans, offsets and OKLCH ramps (§4.4–4.6) | Done in the 3D material and an inflated outline mesh: weighted contours, spotted blacks, halftone, gloss. |
+| Costume | Layered 2D drawings | Flexible rubber suits: limbs stretch, joints keep volume, and folds appear where the suit is compressed. |
+| Capes | Verlet chains (§4.8) | Blender cloth simulation; a seamless looping wave in flight |
+| Libraries (§6) | About 15 npm packages | None. Blender and MPFB are separate GPL programs that only character authors install; MPFB's body assets are CC0. |
+| Budgets (§5) | 120–180 layers per hero | One layer per different frame, 7–12 per action, at most 96 images per project |
+| Approval | Preview in Motion Forge | The same gate, plus a draft step in CBE. The `look` value in a spec ties it to the approved design. |
+
+Components: `cbe.character`, `cbe.duel`, `cbe.portrait`. Actions: idle, guard, run, hover, fly, punch, kick, block, hit, leap, land. Characters: Ace, Juno and Rook. Next: more actions, hand shapes, mouth shapes and body types. The full comparison, including the outside "Character Studio" proposal, is in CBE's `docs/PLAN.md`.
+
+Core changes that would help (none is needed): short transparent videos as assets, skipping hidden image layers when drawing a frame, and mirrored image layers.
 
 ## 1. Why CBE exists
 
@@ -255,7 +274,7 @@ Where each library runs: **A** = authoring toolchain (Node only, size does not m
 ### 6.6 Deliberately not used
 
 - **Spine runtimes** (Esoteric Software licence): need a paid Spine licence for each user. Use DragonBones-format import instead.
-- **MakeHuman** (AGPL code): incompatible with the engine's MIT licence for distribution.
+- **MakeHuman code** (AGPL) inside the engine or extension: incompatible with MIT distribution. Its CC0 body assets are used through MPFB, which authors install separately (section 0).
 - **Mixamo** and other hosted services: not open source, and need accounts or the network.
 - Any model service, CDN font or tracker, matching the engine's rules.
 

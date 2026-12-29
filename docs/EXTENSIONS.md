@@ -2,7 +2,7 @@
 
 Extensions add composer components without growing the core engine. An extension is installed on purpose by the user. At compile time its components expand into ordinary engine layers, assets and sound cues, so the compiled project validates, renders and exports **without** the extension.
 
-Example: [examples/extensions/comic-burst](../examples/extensions/comic-burst) (also the template for `extensions.cjs new`). The first large extension planned is the [Character Builder Engine](CHARACTER_BUILDER_ENGINE.md).
+Example: [examples/extensions/comic-burst](../examples/extensions/comic-burst) (also the template for `extensions.cjs new`). The first large extension is the [Character Builder Engine](https://github.com/vivek3071997/CBE---Character-Building-Engine-Extension); its design is in [CHARACTER_BUILDER_ENGINE.md](CHARACTER_BUILDER_ENGINE.md).
 
 **Read [EXTENSION_GUIDELINES.md](EXTENSION_GUIDELINES.md) first.** Every extension builds **one subject** (characters, trees, water, fire…) in more detail than the core can, and every model it builds is **shown to the user as a PNG model sheet and approved before full development**. The engine enforces both.
 
