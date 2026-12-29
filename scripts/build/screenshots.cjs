@@ -70,7 +70,17 @@ async function openDemo(page, key) {
     await page.setContent(`<style>body{margin:0;background:#0b0f1a;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}img{width:100%;display:block}</style>${frames.map((f) => `<img src="data:image/png;base64,${f}">`).join("")}`);
     await page.waitForTimeout(300);
     await shot("clips.jpg");
-    console.log(`Wrote studio, ai-workspace, music, demos and clips to ${path.relative(root, out)}`);
+
+    // The link preview card shown when the repo is shared (GitHub settings > Social preview).
+    await page.setViewportSize({ width: 1280, height: 640 });
+    await page.setContent(`<style>body{margin:0;background:radial-gradient(circle at 20% 10%,#2a1a5e,#0b0f2a 70%);color:#f4f6ff;font-family:"Segoe UI",Arial,sans-serif;height:640px;overflow:hidden}
+      h1{font-size:92px;line-height:1;margin:0;font-weight:900}p{font-size:37px;margin:14px 0 0;font-weight:600}small{font-size:25px;color:#22e5c8;display:block;margin-top:14px;font-weight:600}
+      header{padding:44px 60px 34px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 60px}img{width:100%;display:block;border-radius:10px}</style>
+      <header><h1>WMGE</h1><p>Motion graphics from one JSON file</p><small>Free and open source · Works offline · For people and AI agents</small></header>
+      <main>${[1, 4, 0, 3, 5, 2].map((i) => `<img src="data:image/png;base64,${frames[i]}">`).join("")}</main>`);
+    await page.waitForTimeout(300);
+    await shot("social-card.jpg");
+    console.log(`Wrote studio, ai-workspace, music, demos, clips and social-card to ${path.relative(root, out)}`);
   } finally {
     await browser.close();
     server.kill();

@@ -1,5 +1,7 @@
 # Documentation
 
+[What's new](../CHANGELOG.md) lists the changes in each release.
+
 ## `guides/`: using WMGE
 
 - [User guide](guides/USER_GUIDE.md): the editor

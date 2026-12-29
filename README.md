@@ -1,8 +1,8 @@
-# WMGE — Web Motion Graphics Engine
+# WMGE — Web Motion Graphics Engine: JSON to video, for people and AI agents
 
-**Make 2D and 3D motion graphics on your own computer, by hand or with an AI agent.** WMGE is an editor and a command line that turn one JSON file into a finished video with sound. The editor is called Motion Forge.
+**Make 2D and 3D motion graphics on your own computer, by hand or with an AI agent.** WMGE is a free, open-source motion graphics editor and command line that turn one JSON file into a finished video with sound. The editor is called Motion Forge.
 
-[Quick start](#quick-start) · [Features](#what-it-can-do) · [Demos](#demos) · [Documentation](docs/README.md) · [Architecture](docs/developers/ARCHITECTURE.md) · [MIT licence](LICENSE)
+[Quick start](#quick-start) · [Features](#what-it-can-do) · [Demos](#demos) · [Documentation](docs/README.md) · [Architecture](docs/developers/ARCHITECTURE.md) · [Releases](https://github.com/vivek3071997/WMGE---Web-Motion-Graphics-Engine/releases) · [MIT licence](LICENSE)
 
 ![The Motion Forge editor: layers on the left, the stage and timeline in the middle, and settings for the selected title on the right](docs/images/studio.jpg)
 
@@ -128,6 +128,18 @@ The repo includes 24 editable demos: product films, game intros, explainers, sto
 | `assets/` | Icons and the bundled Three.js |
 | `tests/` | `unit/` (fast, no browser) and `browser/` |
 | `docs/` | `guides/`, `prompts/`, `extensions/` and `developers/`. [Full list](docs/README.md) |
+
+## Questions
+
+**Can Claude Code, Codex, Cursor or another AI agent make videos with it?** Yes, any coding agent that can read files and run commands. Open this folder in it and describe the clip; [AGENTS.md](AGENTS.md) guides the agent from your brief to the finished MP4.
+
+**Do I need an AI model at all?** No. The editor, the smart director, music and rendering all run without one.
+
+**Does it generate footage like an AI video model?** No. It draws shapes, text, icons and 3D from a file, so you can change any word, colour or timing and render again.
+
+**Does it replace After Effects?** Not for everything. It suits explainers, product clips, titles, diagrams and social videos. See the limits below.
+
+**Can I use the videos commercially?** The code is MIT and the built-in music is synthesised by WMGE. Check the licences of any images, fonts or tracks you add.
 
 ## Limits
 

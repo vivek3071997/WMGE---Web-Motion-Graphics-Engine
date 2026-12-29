@@ -4,6 +4,11 @@
   "description": "Local 2D/3D motion graphics studio and command line for people and AI agents: one JSON file per clip, repeatable frames, synthesised sound, no account or API key.",
   "keywords": [
     "motion-graphics",
+    "json-to-video",
+    "video-generation",
+    "programmatic-video",
+    "explainer-video",
+    "claude-code",
     "animation",
     "video",
     "svg",
