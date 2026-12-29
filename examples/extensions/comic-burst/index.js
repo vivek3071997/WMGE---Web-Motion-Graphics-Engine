@@ -1,5 +1,5 @@
 /* comic-burst - example Motion Forge extension (MIT).
-   One component, "comic-burst.burst": an ink-outlined pop-art starburst with optional text that
+   Subject: impact bursts. One component, "comic-burst.burst": an ink-outlined pop-art starburst with optional text that
    pops in with an overshoot and a sound cue. It is also the template for real extensions such as
    the Character Builder Engine: one UMD file that registers itself in the browser and exports the
    extension object in Node. Everything it builds is ordinary engine layers. */
@@ -24,6 +24,7 @@
   return {
     id: "comic-burst",
     name: "Comic burst (example)",
+    subject: "impact-burst",
     version: "1.0.0",
     api: 1,
     license: "MIT",
@@ -34,6 +35,10 @@
         doc: "Ink-outlined pop-art starburst (outer colour, inner colour, optional bold text) centred on `center` (design px) that pops in at `at` with overshoot, wobbles, and emits a logoHit cue.",
         params: { id: "burst", at: 0.2, center: null, size: 420, rays: 14, color: "#ff2d95", inner: "#ffe600", ink: "#111111", jitter: 0.12, seed: 7,
           text: null, textColor: "#ffffff", fontSize: 120 },
+        // The params that define the look; changing any of them needs a new approved model sheet.
+        model: ["size", "rays", "color", "inner", "ink", "jitter", "seed", "text", "textColor", "fontSize"],
+        // Views in the PNG model sheet the user approves: mid-pop (overshoot) and settled.
+        sheet: () => [{ label: "pop", params: { at: 0.1 }, time: 0.26 }, { label: "settled", params: { at: 0.1 }, time: 1.2 }],
         build(ctx, p, children, parent) {
           const { g } = ctx, [cx, cy] = p.center || [g.DW / 2, g.DH / 2], S = p.size, box = S * 2.4;
           const at = p.at, P = (s) => `${p.id}-${s}`;

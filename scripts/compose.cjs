@@ -118,7 +118,10 @@ Extra components (for example detailed characters from the Character Builder Eng
 installed with \`node scripts/extensions.cjs install <folder>\`. Run \`node scripts/extensions.cjs list\` to see what is
 installed and \`node scripts/compose.cjs --reference\` for their parameters. Declare them in the spec
 (\`"extensions": ["cbe"]\`) and use the full component name (\`{"use": "cbe.character", ...}\`). Never write an extension's
-code, path or URL into a spec. This file documents the core only; see [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md).
+code, path or URL into a spec. Each extension builds one subject. **Before full development, every extension model is
+approved by the user:** \`node scripts/extensions.cjs preview spec.json\` draws a PNG model sheet, the user approves it,
+then \`node scripts/extensions.cjs approve spec.json\`. \`compose.cjs\` refuses unapproved models.
+This file documents the core only; see [docs/EXTENSION_GUIDELINES.md](../../docs/EXTENSION_GUIDELINES.md).
 
 ## Worked example
 
@@ -156,6 +159,11 @@ async function main(argv = process.argv.slice(2)) {
   fs.mkdirSync(outDir, { recursive: true });
   for (const format of formats) {
     let { project, report } = C.compose(spec, { format, palette: a.palette });
+    // Approval gate: models built by extensions are approved by the user from a PNG model sheet first.
+    if (report.models.length) {
+      const X = require("./extensions.cjs"), missing = X.unapproved(a._[0], report);
+      if (missing.length) throw new Error(X.gateMessage(a._[0], missing, a.format && a.format !== "all" ? format : null));
+    }
     const base = path.join(outDir, formats.length > 1 || a.format ? `${stem}-${format.replace(":", "x")}` : stem);
     const total = report.duration;
     let musicDir = null;

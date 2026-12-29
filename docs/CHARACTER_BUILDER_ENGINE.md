@@ -1,7 +1,8 @@
 # Character Builder Engine (CBE): development plan
 
 Status: design, version 0.1 (2026-12-29). The extension system it plugs into (extension API v1) is implemented in this repository; CBE itself does not exist yet.
-Owner: a separate repository, `motion-forge-cbe`, installed into Motion Forge as the extension `cbe`.
+Owner: a separate repository, `motion-forge-cbe`, installed into Motion Forge as the extension `cbe`, with `"subject": "character"`.
+Follows [EXTENSION_GUIDELINES.md](EXTENSION_GUIDELINES.md): characters only, and every character is approved by the user from a PNG model sheet before full development.
 
 ## 1. Why CBE exists
 
@@ -109,6 +110,12 @@ The same action ("punch at 1.2 s") therefore looks different on a quick, control
 ```
 
 Rules that keep specs data-only: characters are names of installed packs, actions are names from the action library, `target` is another component id, and every number has a validated range.
+
+### 3.4 Model params and the model sheet
+
+- `model` for `cbe.character` and `cbe.portrait`: `character`, `persona`, `palette`, `costume`, `style`, `lod` and `render`. `actions`, `at`, `to`, `facing` and timing are not model params, so re-blocking a fight needs no new approval.
+- `sheet()` returns the classic character model sheet: **front, three-quarter, side and back** turnaround in the neutral pose, plus **one action pose** and **an expression strip** (neutral, grit, shout) where the layer budget allows. `cbe.duel` shows both fighters side by side in their guard poses.
+- Workflow: write the spec, run `extensions.cjs preview`, show the sheets, change the pack or persona until the user approves, run `approve`, then build the clip, stills and video as usual.
 
 ## 4. Rendering a high-detail character
 
@@ -291,8 +298,8 @@ node scripts/compose.cjs ../motion-forge-cbe/examples/duel.spec.json --stills
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **P0: Extension API** (this repo, done) | Registry, namespaced components, spec `extensions`, `ctx.asset`, CLI install/link/check/new, studio loader, agent docs, tests | `npm test` and `npm run test:extensions` pass; the example extension installs, compiles and renders |
-| **P1: Rig and curved bodies** | Skeleton, IK, width profiles, unioned torso, joint caps, tapered silhouette ink, vector mode, `cbe.character` with idle, run and punch | Side-by-side stills against the current comic clip: no visible joint seams; silhouettes show muscle curves; a hero LOD uses ≤ 180 layers |
+| **P0: Extension API** (this repo, done) | Registry, namespaced components, spec `extensions`, `ctx.asset`, CLI install/link/check/new, studio loader, single-subject rule, PNG model sheets and approval gate, agent docs, tests | `npm test` and `npm run test:extensions` pass; the example extension installs, compiles, previews, needs approval and renders |
+| **P1: Rig and curved bodies** | Skeleton, IK, width profiles, unioned torso, joint caps, tapered silhouette ink, vector mode, `cbe.character` with idle, run and punch, turnaround model sheet | Side-by-side stills against the current comic clip: no visible joint seams; silhouettes show muscle curves; a hero LOD uses ≤ 180 layers |
 | **P2: Shading, texture, persona** | Light-aware per-muscle shadows, OKLCH ramps, contour hatching, spotted blacks, halftone, noise texture, persona-driven timing | The same action reads differently on `ace` (hero) and `rook` (brute); reviewers rate stills against the reference gap list (§9) |
 | **P3: Drawings and acting** | Hands, faces, turnarounds, smears, the full action library, `cbe.duel`, `cbe.portrait`, sound cues on contact | A 10-second fight from a ≤ 1 KB spec, with no layer-budget errors in 16:9 or 9:16 |
 | **P4: Secondary motion** | Verlet capes, hair and scarves baked to keys; follow-through | Cape motion is deterministic (byte-identical projects across runs) |

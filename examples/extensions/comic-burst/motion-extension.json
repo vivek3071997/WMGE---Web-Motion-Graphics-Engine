@@ -1,6 +1,7 @@
 {
   "id": "comic-burst",
   "name": "Comic burst (example)",
+  "subject": "impact-burst",
   "version": "1.0.0",
   "api": 1,
   "main": "index.js",

@@ -78,7 +78,10 @@ Extra components (for example detailed characters from the Character Builder Eng
 installed with `node scripts/extensions.cjs install <folder>`. Run `node scripts/extensions.cjs list` to see what is
 installed and `node scripts/compose.cjs --reference` for their parameters. Declare them in the spec
 (`"extensions": ["cbe"]`) and use the full component name (`{"use": "cbe.character", ...}`). Never write an extension's
-code, path or URL into a spec. This file documents the core only; see [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md).
+code, path or URL into a spec. Each extension builds one subject. **Before full development, every extension model is
+approved by the user:** `node scripts/extensions.cjs preview spec.json` draws a PNG model sheet, the user approves it,
+then `node scripts/extensions.cjs approve spec.json`. `compose.cjs` refuses unapproved models.
+This file documents the core only; see [docs/EXTENSION_GUIDELINES.md](../../docs/EXTENSION_GUIDELINES.md).
 
 ## Worked example
 

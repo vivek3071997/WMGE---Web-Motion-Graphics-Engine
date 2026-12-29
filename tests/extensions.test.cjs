@@ -62,7 +62,7 @@ test("the registry rejects malformed extensions, duplicates and API mismatches",
 
 test("component errors are attributed to their extension", () => {
   const ext = fresh();
-  ext.components = { boom: { doc: "Always fails for the test.", params: { id: "boom" }, build() { throw new Error("kaboom"); } } };
+  ext.components = { boom: { doc: "Always fails for the test.", params: { id: "boom", size: 1 }, model: ["size"], build() { throw new Error("kaboom"); } } };
   X.register(ext);
   const s = { spec: 1, extensions: ["comic-burst"], scenes: [{ id: "a", duration: 1, components: [{ use: "comic-burst.boom" }] }] };
   assert.throws(() => C.compose(s), /comic-burst\.boom "boom" \(extension comic-burst\): kaboom/);
@@ -115,18 +115,19 @@ test("manifests are validated before anything is installed", () => {
 
 test("new scaffolds a working extension from the template", () => {
   const out = path.join(tmp(), "motion-forge-hero-kit");
-  CLI.scaffold("hero-kit", { out });
+  assert.throws(() => CLI.scaffold("hero-kit", { out }), /--subject/);
+  CLI.scaffold("hero-kit", { out, subject: "character" });
   const m = CLI.readManifest(out);
-  assert.deepEqual([m.id, m.version], ["hero-kit", "0.1.0"]);
+  assert.deepEqual([m.id, m.version, m.subject], ["hero-kit", "0.1.0", "character"]);
   const { record } = CLI.loadFolder(out);
-  assert.deepEqual(record.components, ["hero-kit.burst"]);
+  assert.deepEqual([record.components, record.subject], [["hero-kit.burst"], "character"]);
   const s = JSON.parse(fs.readFileSync(path.join(out, "example.spec.json"), "utf8"));
   assert.doesNotThrow(() => M.assertValid(C.compose(s).project));
 });
 
 test("ctx.asset embeds an image once per project for image layers, and rejects anything but image data URIs", () => {
   const ext = fresh(), png = "data:image/png;base64,iVBORw0KGgo=";
-  ext.components = { sticker: { doc: "Places an embedded image for the test.", params: { id: "st", src: png }, build(ctx, p, children, parent) {
+  ext.components = { sticker: { doc: "Places an embedded image for the test.", params: { id: "st", src: png }, model: ["src"], build(ctx, p, children, parent) {
     const a = ctx.asset("sticker-art", { src: p.src, name: "Sticker", credit: "test" });
     ctx.add({ id: p.id, type: "image", parentId: parent, asset: a, x: 0, y: 0, width: 100, height: 100 });
   } } };
@@ -139,4 +140,64 @@ test("ctx.asset embeds an image once per project for image layers, and rejects a
   const bad = (src) => ({ ...s, scenes: [{ id: "a", duration: 1, components: [{ use: "comic-burst.sticker", src }] }] });
   assert.throws(() => C.compose(bad("https://example.com/a.png")), /data URI/);
   assert.throws(() => C.compose({ ...s, scenes: [{ id: "a", duration: 1, components: [{ use: "comic-burst.sticker" }, { use: "comic-burst.sticker", id: "x", src: "data:image/png;base64,AAAA" }] }] }), /already used by a different image/);
+});
+
+test("an extension builds exactly one subject, and catch-all extensions are refused", () => {
+  const ok = fresh();
+  assert.throws(() => X.register({ ...ok, subject: undefined }), /needs subject/);
+  assert.throws(() => X.register({ ...ok, subject: "objects" }), /catch-all/);
+  assert.throws(() => X.register({ ...ok, subject: "Trees and Fire" }), /needs subject/);
+  const many = Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`c${i}`, ok.components.burst]));
+  assert.throws(() => X.register({ ...ok, components: many }), /more than 12 components/);
+  assert.throws(() => X.register({ ...ok, components: { burst: { ...ok.components.burst, model: [] } } }), /needs model/);
+  assert.throws(() => X.register({ ...ok, components: { burst: { ...ok.components.burst, model: ["nope"] } } }), /needs model/);
+  assert.equal(X.register(ok).subject, "impact-burst");
+  assert.match(C.guide(), /\[subject: impact-burst\]/);
+});
+
+test("model keys change with the look, not with timing or placement", () => {
+  X.register(fresh());
+  const key = (edit) => { const s = JSON.parse(JSON.stringify(spec)); Object.assign(s.scenes[0].components[0], edit); return C.compose(s).report.models[0].key; };
+  const base = key({});
+  assert.equal(C.compose(spec).report.models.length, 1);
+  assert.equal(key({ at: 0.9, center: [300, 300] }), base, "timing and placement keep approval");
+  assert.notEqual(key({ text: "BAM!" }), base, "text is part of the model");
+  assert.notEqual(key({ color: "#00ff00" }), base, "colour is part of the model");
+  X.unregister("comic-burst");
+  X.register({ ...fresh(), version: "1.0.7" });
+  assert.equal(key({}), base, "patch releases keep approval");
+  X.unregister("comic-burst");
+  X.register({ ...fresh(), version: "1.1.0" });
+  assert.notEqual(key({}), base, "minor releases ask for a fresh look");
+});
+
+test("full development is gated on the user's approval of a previewed PNG model sheet", async () => {
+  X.register(fresh());
+  const dir = tmp(), file = path.join(dir, "pow.spec.json");
+  fs.writeFileSync(file, JSON.stringify(spec));
+  const compose = () => require("../scripts/compose.cjs").main([file]);
+  await assert.rejects(compose, /need the user's approval[\s\S]*extensions\.cjs preview[\s\S]*extensions\.cjs approve/);
+  assert.throws(() => CLI.approve(file), /Not previewed in its current form/);
+  // The model sheet: the model alone, one scene per sheet view, drawn at each view's time.
+  const m = C.compose(spec).report.models[0], sheet = CLI.modelSheetSpec(spec, m, "16:9");
+  assert.deepEqual(sheet.views, ["pop", "settled"]);
+  assert.deepEqual(sheet.times, [0.26, 3.2]);
+  const sp = C.compose(sheet.sheet).project;
+  assert.doesNotThrow(() => M.assertValid(sp));
+  assert.ok(sp.scenes.every((s) => s.layers.some((l) => l.id === "pow-outer")));
+  // What preview records (the PNG itself is drawn in tests/extensions-browser.cjs).
+  fs.writeFileSync(path.join(dir, "pow.models.pending.json"), JSON.stringify({ models: [{ ...m, png: path.join(dir, "pow.pow.model.png") }] }));
+  const r = CLI.approve(file);
+  assert.deepEqual(r.approved.map((x) => [x.id, x.key]), [["pow", m.key]]);
+  assert.ok(!fs.existsSync(path.join(dir, "pow.models.pending.json")));
+  await compose();
+  assert.ok(fs.existsSync(path.join(dir, "pow.motion.json")));
+  // Re-timing keeps the approval; changing the look needs a new sheet and approval.
+  spec.scenes[0].components[0].at = 0.8;
+  fs.writeFileSync(file, JSON.stringify(spec));
+  await compose();
+  fs.writeFileSync(file, JSON.stringify({ ...spec, scenes: [{ ...spec.scenes[0], components: [{ ...spec.scenes[0].components[0], text: "BAM!" }] }] }));
+  await assert.rejects(compose, /need the user's approval/);
+  assert.deepEqual(CLI.status(file).missing.map((x) => x.id), ["pow"]);
+  spec.scenes[0].components[0].at = 0.3;
 });

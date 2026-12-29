@@ -58,6 +58,20 @@ function serve() {
     ok("extension component compiles to a valid project in the studio and appears in the AI guide");
     assert.deepEqual(errors, []);
     ok("no page errors");
+
+    // 3. The PNG model sheet drawn for approval (extensions.cjs preview).
+    const os = require("node:os"), X = require("../src/extensions.js"), CLI = require("../scripts/extensions.cjs");
+    X.register({ ...require(path.join(example, "index.js")) });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-sheet-")), file = path.join(dir, "pow.spec.json");
+    fs.writeFileSync(file, JSON.stringify(spec));
+    const r = await CLI.preview(file, { browser: process.env.BROWSER_PATH, size: 360 });
+    assert.equal(r.models.length, 1);
+    const png = fs.readFileSync(r.models[0].png);
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.ok(png.readUInt32BE(16) >= 700, "two views side by side");
+    assert.ok(fs.existsSync(path.join(dir, "pow.models.pending.json")));
+    assert.equal(CLI.approve(file).approved.length, 1);
+    ok("preview draws a PNG model sheet that approve accepts");
   } finally {
     await browser.close();
     child.kill();

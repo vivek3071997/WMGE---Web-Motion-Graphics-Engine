@@ -120,7 +120,7 @@
   // ---------------- per-scene build context ----------------
   function makeContext(g, scene, offset) {
     const ctx = {
-      g, scene, offset, dur: scene.duration, layers: [], overlays: [], cues: [], ducks: [], anchors: {}, ids: new Set(),
+      g, scene, offset, dur: scene.duration, layers: [], overlays: [], cues: [], ducks: [], anchors: {}, ids: new Set(), models: [],
       rand: (key) => rng(`${g.seed}|${scene.id}|${key}`),
       add(layer) {
         if (ctx.ids.has(layer.id)) throw new Error(`Scene ${scene.id}: duplicate layer id ${layer.id}; give components unique ids.`);
@@ -1031,6 +1031,7 @@
     const p = applyPalette({ ...def.params, ...c }, ctx.g.palette);
     const children = (ctx.scene.components || []).filter((k) => k.in && k.in === p.id);
     if (def.extension) {
+      ctx.models.push({ ...Ext.model(c.use, p), scene: ctx.scene.id });
       try { def.build(ctx, p, children, parent, box); } catch (e) { throw new Error(`${c.use}${p.id ? ` "${p.id}"` : ""} (extension ${def.extension}): ${e.message}`); }
     } else def.build(ctx, p, children, parent, box);
     if (c.use === "explosion") ctx.anchors.__lastExplosion = { ...ctx.anchors[p.id], screen: p.source ? ctx.anchors[p.source].screen : null };
@@ -1082,7 +1083,7 @@
     const project = { version: 1, name: spec.name || "Motion spec", width: W, height: H, fps: g.fps,
       theme: { ...Object.fromEntries(["background", "surface", "accent", "secondary", "text", "muted", "line"].map((k) => [k, palette[k]])), ...(spec.theme || {}) },
       assets: g.assets, scenes: [] };
-    const cues = [], ducks = [], report = { format, scenes: [] };
+    const cues = [], ducks = [], report = { format, scenes: [], models: [] };
     let offset = 0, themeBg = null;
     spec.scenes.forEach((sc, si) => {
       checkKeys(sc, SCENE_KEYS, `scenes[${si}]`);
@@ -1118,6 +1119,12 @@
       project.scenes.push({ id: sc.id, name: sc.name || sc.id, duration: sc.duration, background, layers });
       cues.push(...ctx.cues); ducks.push(...ctx.ducks);
       report.scenes.push({ id: sc.id, start: offset, duration: sc.duration, layers: layers.length, cues: ctx.cues.length });
+      // Extension models used (one entry per distinct model; the approval gate checks report.models[].key).
+      for (const m of ctx.models) {
+        const seen = report.models.find((x) => x.key === m.key && x.id === m.id);
+        if (seen) seen.scenes.push(m.scene);
+        else { const { scene, ...rest } = m; report.models.push({ ...rest, scenes: [scene] }); }
+      }
       offset += sc.duration;
     });
     if (themeBg) project.theme.background = themeBg;
@@ -1145,7 +1152,7 @@
   // The whole spec language in one prompt-sized block (shared by the studio prompt, CLI and COMPOSER.md).
   // Installed extensions append their own components (names are "<extension>.<component>").
   function guide() {
-    const ext = Ext && Ext.list().length ? `\nINSTALLED EXTENSIONS (add "extensions":["<id>"] to the spec and use their components by full name):\n${Ext.reference()}` : "";
+    const ext = Ext && Ext.list().length ? `\nINSTALLED EXTENSIONS (one subject each; add "extensions":["<id>"] to the spec and use their components by full name. Before full development, show the user the PNG model sheet from "node scripts/extensions.cjs preview <spec>" and run "approve" only after they approve):\n${Ext.reference()}` : "";
     return baseGuide() + ext;
   }
   function baseGuide() {

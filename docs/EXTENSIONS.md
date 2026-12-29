@@ -4,6 +4,8 @@ Extensions add composer components without growing the core engine. An extension
 
 Example: [examples/extensions/comic-burst](../examples/extensions/comic-burst) (also the template for `extensions.cjs new`). The first large extension planned is the [Character Builder Engine](CHARACTER_BUILDER_ENGINE.md).
 
+**Read [EXTENSION_GUIDELINES.md](EXTENSION_GUIDELINES.md) first.** Every extension builds **one subject** (characters, trees, water, fire…) in more detail than the core can, and every model it builds is **shown to the user as a PNG model sheet and approved before full development**. The engine enforces both.
+
 ## Using extensions
 
 ```sh
@@ -12,8 +14,14 @@ node scripts/extensions.cjs install path/to/extension             # copy a relea
 node scripts/extensions.cjs install ../my-extension --link        # develop in place (junction/symlink)
 node scripts/extensions.cjs check [id]                            # load and compile each extension's example spec
 node scripts/extensions.cjs uninstall <id>                        # removes the copy, or only the link
-node scripts/extensions.cjs new <id> [--out folder]               # scaffold a new extension (default ../motion-forge-<id>)
+node scripts/extensions.cjs new <id> --subject <noun> [--out dir]  # scaffold a single-subject extension (default ../motion-forge-<id>)
+
+node scripts/extensions.cjs preview my.spec.json                  # PNG model sheet per extension model: my.<id>.model.png
+node scripts/extensions.cjs approve my.spec.json                  # only after the user approves the PNGs: writes my.models.json
+node scripts/extensions.cjs approvals my.spec.json                # which models are approved
 ```
+
+`compose.cjs` refuses a spec whose extension models are not approved, and prints these steps. Changing a model's look-defining params, or a new minor/major version of the extension, needs a new preview and approval; timing and placement changes do not.
 
 In a spec, declare what you need and use components by their full name:
 
@@ -32,7 +40,7 @@ In a spec, declare what you need and use components by their full name:
 An extension folder contains:
 
 ```
-motion-extension.json   {"id", "name", "version", "api": 1, "main", "license", "description"?, "example"?}
+motion-extension.json   {"id", "name", "subject", "version", "api": 1, "main", "license", "description"?, "example"?}
 index.js                one UMD script (the "main" file)
 example.spec.json       optional, compiled by `extensions.cjs check`
 ```
@@ -46,13 +54,15 @@ example.spec.json       optional, compiled by `extensions.cjs check`
   else if (root.MotionForgeExtensions) root.MotionForgeExtensions.register(ext);
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   return {
-    id: "my-ext", name: "My extension", version: "0.1.0", api: 1, license: "MIT",
+    id: "my-trees", name: "Trees", subject: "tree", version: "0.1.0", api: 1, license: "MIT",
     guide: "One or two lines telling agents when to use these components.",
     components: {
-      thing: {
+      tree: {
         doc: "What it draws and when it fires sounds (shown to agents).",
-        params: { id: "thing", at: 0.2, color: "#ff2d95" },   // defaults; unknown keys are rejected
+        params: { id: "tree", at: 0.2, species: "oak", leaf: "#3f8f3a", season: "summer", lod: "hero", x: 960 },  // defaults; unknown keys are rejected
         required: [],                                          // optional: params that must be given
+        model: ["species", "leaf", "season", "lod"],           // required: the params that define the look (hashed for approval)
+        sheet: (p) => [{ label: "summer" }, { label: "autumn", params: { season: "autumn" } }],  // 1–6 views in the PNG model sheet
         build(ctx, p, children, parent, box) { /* add layers with ctx.add(...) */ },
       },
     },
@@ -60,7 +70,9 @@ example.spec.json       optional, compiled by `extensions.cjs check`
 });
 ```
 
-The registry checks the id, semver version, API version, that every component has `doc`, `params` and `build`, and that names do not collide. Components are addressed as `<id>.<name>`.
+The registry checks the id, the subject (one lowercase noun; catch-alls such as `objects` or `misc` are refused), the semver version, the API version, at most 12 components, that every component has `doc`, `params`, `model` and `build`, and that names do not collide. Components are addressed as `<id>.<name>`.
+
+A `sheet(p)` view is `{label, params?, time?, duration?}`: the component is compiled alone in a scene of `duration` seconds (default 2) with `params` merged over the model, and drawn at `time` (default 90% of the duration). Without `sheet`, the model sheet has one view. `compose()` lists the extension models it built in `report.models` (`use`, `id`, `subject`, `params`, `key`, `scenes`).
 
 ### The build context (`ctx`)
 

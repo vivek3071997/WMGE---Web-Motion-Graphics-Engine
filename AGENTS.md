@@ -36,7 +36,11 @@ add new components there with a `doc`, `params` and `build`, then run
 Keep `MotionComposer.EXAMPLE` identical to `examples/specs/game-convo.spec.json`
 (`node --test tests/composer.test.cjs tests/soundtrack.test.cjs tests/game-intro.test.cjs`).
 
-Extensions add composer components without growing the core (`docs/EXTENSIONS.md`).
+Extensions add composer components without growing the core (`docs/EXTENSIONS.md`), following
+`docs/EXTENSION_GUIDELINES.md`: each extension builds exactly one subject (character, tree, water,
+fire...) in more detail than the core, never a general model builder; and every extension model is
+drawn as a PNG model sheet (`extensions.cjs preview`) and approved by the user (`extensions.cjs
+approve`, only after the user says so) before full development. `compose.cjs` enforces the gate.
 `src/extensions.js` is the registry (Node and browser, no DOM); `scripts/extensions.cjs`
 installs, links, checks and scaffolds them; `extensions/registry.js` loads them in the studio.
 Specs and projects only *name* extensions (`"extensions": ["cbe"]`, components `cbe.character`);

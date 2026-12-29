@@ -66,13 +66,18 @@ Switch to the full workflow below only when the routing table says so.
 
 ## Extensions: characters and other add-ons
 
-Some capabilities ship as installable extensions instead of core components, so the engine stays small. The main one planned is the **Character Builder Engine** (`cbe`): curved, inked, shaded characters with personas and an action library ([plan](../../docs/CHARACTER_BUILDER_ENGINE.md)).
+Some capabilities ship as installable **detail extensions** instead of core components, so the engine stays small. Each extension builds one subject (characters, trees, water, fire…) in more detail than the core can ([guidelines](../../docs/EXTENSION_GUIDELINES.md)). The main one planned is the **Character Builder Engine** (`cbe`, subject `character`): curved, inked, shaded characters with personas and an action library ([plan](../../docs/CHARACTER_BUILDER_ENGINE.md)).
 
 1. **Check what is installed:** `node scripts/extensions.cjs list`. Extension components are named `<extension>.<component>`, for example `cbe.character`. For their parameters, run `node scripts/compose.cjs --reference` (which includes installed extensions) instead of reading extension source.
-2. **Use them in the spec:** add `"extensions": ["<id>"]` (or `"<id>@^1"`) and use the full component name. Mix them with core components and raw layers as usual. The compiled project needs no extension to render.
-3. **When the brief needs detailed characters and `cbe` is not installed:** say so in one line and offer the choices: install CBE (the user runs `node scripts/extensions.cjs install <folder>`), or continue with simple shape characters built from raw layers. Never hand-build a large character rig inside a clip's working folder as a substitute without the user agreeing.
-4. **Never** put extension code, file paths or URLs in a spec or project, and never install, link or uninstall extensions unless the user asks. Installing runs third-party code.
-5. **New capability that does not belong in the core** (large libraries, a domain such as characters, maps or charts): build it as an extension. `node scripts/extensions.cjs new <id>` scaffolds one outside the repo; [docs/EXTENSIONS.md](../../docs/EXTENSIONS.md) has the API and rules. Check it with `node scripts/extensions.cjs check <id>`.
+2. **Use them in the spec:** add `"extensions": ["<id>"]` (or `"<id>@^1"`) and use the full component name. Pick the extension whose subject matches each element (`list` shows `[subject]`). Mix them with core components and raw layers as usual. The compiled project needs no extension to render.
+3. **Model approval comes first, before music, stills or video:**
+   1. `node scripts/extensions.cjs preview my.spec.json --format <F> --palette <P>` draws one PNG model sheet per extension model (`my.<id>.model.png`).
+   2. Show **every** sheet to the user and ask with options: **Approve model** · **Change the model** · **Other**. On changes, edit the model params, preview again and ask again.
+   3. Only after the user approves in the conversation: `node scripts/extensions.cjs approve my.spec.json --format <F> --palette <P>`. Never approve on the user's behalf or edit `*.models.json`.
+   4. Then continue the normal fast path (music, `--stills`, `--video`). `compose.cjs` refuses unapproved models and prints these steps. Re-timing or moving a model needs no new approval; changing its look does.
+4. **When the brief needs detailed characters and `cbe` is not installed:** say so in one line and offer the choices: install CBE (the user runs `node scripts/extensions.cjs install <folder>`), or continue with simple shape characters built from raw layers. Never hand-build a large character rig inside a clip's working folder as a substitute without the user agreeing.
+5. **Never** put extension code, file paths or URLs in a spec or project, and never install, link or uninstall extensions unless the user asks. Installing runs third-party code.
+6. **Building a new extension** (a subject that needs more detail than the core gives): one subject per extension, never a general model builder. `node scripts/extensions.cjs new <id> --subject <noun>` scaffolds one outside the repo. Follow [EXTENSION_GUIDELINES.md](../../docs/EXTENSION_GUIDELINES.md) (subject, model params, sheet views, detail ladder, review checklist) and [EXTENSIONS.md](../../docs/EXTENSIONS.md) (API). Check it with `node scripts/extensions.cjs check <id>`.
 
 ## Full workflow
 
