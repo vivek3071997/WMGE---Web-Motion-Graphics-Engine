@@ -331,6 +331,7 @@ Limits enforced by the validator:
 | The studio interface | `index.html`, `src/app.js`, `src/styles.css` | `npm run test:browser` |
 | Video export | `scripts/render.cjs`, `scripts/tools.cjs` | `npm test`, then render a short clip |
 | The extension API | `src/extensions.js`, `scripts/extensions.cjs`, `docs/EXTENSIONS.md` | `npm test`, `npm run test:extensions` |
+| Agent instructions | `agent/motion-forge/SKILL.md` (router), one file per job in `agent/motion-forge/skills/` | `npm test` |
 | Bundled Three.js or Lucide | `package.json`, `scripts/build-vendor.cjs` | `npm run build:vendor`, `npm run test:advanced` |
 
 [VERIFICATION.md](VERIFICATION.md) explains each test suite, and [CONTRIBUTING.md](../CONTRIBUTING.md) covers how to submit a change.

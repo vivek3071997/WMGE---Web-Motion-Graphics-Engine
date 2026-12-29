@@ -27,7 +27,7 @@ The browser suites write screenshots and clips to `test-output/`. Don't commit t
 
 | Suite | Result |
 | --- | --- |
-| `npm test` | 113 passed, 1 skipped (the optional connector render) |
+| `npm test` | 117 passed, 1 skipped (the optional connector render) |
 | `test:browser` | 18 checks |
 | `test:advanced` | 14 checks |
 | `test:extensions` | 5 checks |

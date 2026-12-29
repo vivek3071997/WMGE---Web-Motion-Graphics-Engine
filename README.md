@@ -67,7 +67,7 @@ flowchart LR
 | See finished examples | [Story showcase](docs/SHOWCASE.md), [ARM architecture film](docs/ARM_ARCHITECTURE.md), [game intro](docs/intro-prompts/game-convo.md) |
 | Set up an AI agent | [AGENTS.md](AGENTS.md) and the [agent skill](agent/motion-forge/SKILL.md) |
 | Let remote Claude Code render clips | [MCP connector](docs/CLAUDE_CONNECTOR.md) |
-| Understand or change the code | [Architecture](docs/ARCHITECTURE.md), [testing](docs/VERIFICATION.md), [contributing](CONTRIBUTING.md) |
+| Understand or change the code | [Architecture](docs/ARCHITECTURE.md), [engine rules](docs/ENGINE_RULES.md), [testing](docs/VERIFICATION.md), [contributing](CONTRIBUTING.md) |
 | Use or build an extension | [Extensions](docs/EXTENSIONS.md) and [guidelines](docs/EXTENSION_GUIDELINES.md) |
 
 ## Demos

@@ -70,7 +70,7 @@ test("component errors are attributed to their extension", () => {
 
 test("the guide lists installed extension components; COMPOSER.md stays core-only and current", () => {
   assert.ok(!C.guide().includes("INSTALLED EXTENSIONS"));
-  assert.equal(fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8"), composerDoc());
+  assert.equal(fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8").replace(/\r\n/g, "\n"), composerDoc());
   X.register(fresh());
   assert.match(C.guide(), /INSTALLED EXTENSIONS[\s\S]*- comic-burst\.burst: [\s\S]*params: id="burst"/);
 });

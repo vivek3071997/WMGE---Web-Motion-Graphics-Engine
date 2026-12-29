@@ -1,6 +1,6 @@
 # Contributing
 
-1. Read [the architecture guide](docs/ARCHITECTURE.md). Its last table shows which files to change and what to run.
+1. Read [the engine rules](docs/ENGINE_RULES.md) and [the architecture guide](docs/ARCHITECTURE.md). The guide's last table shows which files to change and what to run.
 2. Run `npm install`, make your change, and add a test for behaviour that could break.
 3. Run the suites that match your change ([testing guide](docs/VERIFICATION.md)).
 4. Open a pull request that says what changed and which checks you ran.

@@ -128,6 +128,6 @@ test("product components: devices expose parts, cards and labels point at them, 
 });
 
 test("COMPOSER.md is generated from the current component registry", () => {
-  const doc = fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8");
+  const doc = fs.readFileSync(path.join(root, "agent/motion-forge/COMPOSER.md"), "utf8").replace(/\r\n/g, "\n");
   assert.equal(doc, composerDoc(), "run node scripts/compose.cjs --docs");
 });
