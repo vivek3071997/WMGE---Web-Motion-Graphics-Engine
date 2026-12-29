@@ -16,10 +16,10 @@ This file is a router. Pick the job, read **only** the file it names, and stop r
 | Detailed characters (heroes, fighters, mascots), or anything an installed extension covers | [extensions.md](skills/extensions.md), then [clip.md](skills/clip.md) | `node scripts/extensions.cjs list` |
 | Diagrams, architecture, timelines, data charts, evidence boards or exact layouts | [diagram.md](skills/diagram.md) | `examples/*.motion.json` |
 | Several clips sharing one look | [series.md](skills/series.md) | [examples/series](../../examples/series) |
-| A long, detailed clip (scenery, software tour, broadcast intro, music visualiser, particles) | [PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) | A master prompt and its `examples/prompt-demos/*.cjs` |
+| A long, detailed clip (scenery, software tour, broadcast intro, music visualiser, particles) | [PROMPT_LIBRARY.md](../../docs/prompts/PROMPT_LIBRARY.md) | A master prompt and its `examples/prompt-demos/*.cjs` |
 | A one-line idea for a 24–36 s illustrated explainer, in the studio | Nothing more | **✦ AI workspace → Build it for me** |
 | Music for an existing project | Nothing more | `node scripts/music.cjs suggest|apply`, or **♫ Music** in the studio |
-| A change to the engine, scripts or format | [ENGINE_RULES.md](../../docs/ENGINE_RULES.md) | [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) |
+| A change to the engine, scripts or format | [ENGINE_RULES.md](../../docs/developers/ENGINE_RULES.md) | [ARCHITECTURE.md](../../docs/developers/ARCHITECTURE.md) |
 
 Add these only when the job needs them:
 

@@ -2,14 +2,14 @@
 
 ## Google Material Icons — Apache License 2.0
 
-The 131 Material icon SVGs in `assets/material-icons/` and the bundled path registry in `src/icons.js` are from Google's official Material Design Icons repository:
+The 131 Material icon SVGs in `assets/material-icons/` and the bundled path registry in `src/generated/icons.js` are from Google's official Material Design Icons repository:
 
 - Repository: https://github.com/google/material-design-icons
 - Pinned commit: `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`
 - License: [Apache License 2.0](assets/material-icons/LICENSE)
 - Per-file original URLs and SHA-256 hashes: [catalog.json](assets/material-icons/catalog.json)
 
-Original SVG files are retained. `src/icons.js` is a generated representation that removes each outer SVG wrapper and stores the unchanged inner paths under the icon name. Colour is supplied by the renderer. These assets remain under Apache-2.0; they are not relicensed under the engine's MIT license. Google's repository includes the license above; no separate upstream NOTICE was present in the vendored license package.
+Original SVG files are retained. `src/generated/icons.js` is a generated representation that removes each outer SVG wrapper and stores the unchanged inner paths under the icon name. Colour is supplied by the renderer. These assets remain under Apache-2.0; they are not relicensed under the engine's MIT license. Google's repository includes the license above; no separate upstream NOTICE was present in the vendored license package.
 
 Official usage guidance: https://developers.google.com/fonts/docs/material_icons
 
@@ -22,7 +22,7 @@ the editor usable directly from `index.html`, with no module server or CDN.
 
 ## Lucide 0.468.0 - ISC
 
-The 1,544 SVG element bodies in `src/elements.js` are generated from npm
+The 1,544 SVG element bodies in `src/generated/elements.js` are generated from npm
 `lucide-static@0.468.0`. Source: https://github.com/lucide-icons/lucide .
 The upstream ISC license and included Feather attribution are retained in
 `assets/vendor/LUCIDE-LICENSE.txt`. Only outer SVG wrappers are removed; the
@@ -50,12 +50,12 @@ unDraw files are not part of WMGE and are not covered by its MIT license. The `a
 ## Original assets
 
 `examples/assets/catalog-source.webm` is an original synthetic abstract
-animation generated locally by `scripts/build-demo-video.cjs`, included
+animation generated locally by `scripts/build/demo-video.cjs`, included
 under MIT for the video-overlay cookbook example. It contains no personal
 footage or audio.
 
 The five fictional story briefs, procedural compositions and vector landscapes
-in `docs/showcase-prompts/` and `examples/showcase/` are original project
+in `docs/prompts/showcase-prompts/` and `examples/showcase/` are original project
 demonstrations under MIT. Their local generated previews/reels reuse only the
 original assets above and the licensed bundled libraries/icons; no real people,
 personal media, third-party reference footage or external soundtrack is included.

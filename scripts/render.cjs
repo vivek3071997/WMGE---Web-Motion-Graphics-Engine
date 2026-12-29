@@ -6,7 +6,7 @@ const fs = require("node:fs"),
   { spawn } = require("node:child_process"),
   { pathToFileURL } = require("node:url"),
   M = require("../src/engine.js"),
-  T = require("./tools.cjs");
+  T = require("./lib/tools.cjs");
 
 const PRESETS = [
   "ultrafast", "superfast", "veryfast", "faster", "fast",
@@ -242,7 +242,7 @@ async function main(argv = process.argv.slice(2)) {
       // A project soundtrack is synthesised and muxed automatically unless --audio was given.
       // A soundtrack `bed` (the user's music file) is looked up in --music-dir, next to the project, then assets/music-local.
       if (a.audio === undefined && project.soundtrack) {
-        const S = require("../src/soundtrack.js"), io = require("./audio-io.cjs");
+        const S = require("../src/soundtrack.js"), io = require("./lib/audio-io.cjs");
         let bed = null;
         if (project.soundtrack.bed) {
           const file = io.findBed(project.soundtrack.bed.name, [a["music-dir"], path.dirname(path.resolve(a.project)), io.DEFAULT_LIBRARY]);
@@ -301,7 +301,7 @@ async function main(argv = process.argv.slice(2)) {
       manifest.frames = index;
       fs.writeFileSync(path.join(out, "render-manifest.json"),
         JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
-      console.log(`Done: ${index} frames. See docs/EXPORT.md for encoding.`);
+      console.log(`Done: ${index} frames. See docs/guides/EXPORT.md for encoding.`);
     }
   } finally {
     try { for (const b of browsers) await b.close(); }

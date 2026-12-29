@@ -12,7 +12,7 @@ const path = require("node:path");
 const C = require("../src/composer.js");
 const S = require("../src/soundtrack.js");
 const MM = require("../src/music.js");
-const io = require("./audio-io.cjs");
+const io = require("./lib/audio-io.cjs");
 const { loadConfig } = require("./compose.cjs");
 
 const FLAGS = new Set(["json", "write"]);
@@ -39,7 +39,7 @@ const pad = (s, n) => String(s).padEnd(n);
 
 async function main(argv = process.argv.slice(2)) {
   require("./extensions.cjs").loadInstalled({ quiet: true }); // specs may use extension components
-  const a = parse(argv), cmd = a._[0], cfg = loadConfig(), ffmpeg = require("./tools.cjs").ffmpegPath(a.ffmpeg).path; // auto-detected, per-OS config aware
+  const a = parse(argv), cmd = a._[0], cfg = loadConfig(), ffmpeg = require("./lib/tools.cjs").ffmpegPath(a.ffmpeg).path; // auto-detected, per-OS config aware
   const libDir = a.library ? path.resolve(a.library) : cfg.musicLibrary ? path.resolve(path.join(__dirname, ".."), cfg.musicLibrary) : io.DEFAULT_LIBRARY;
 
   if (cmd === "styles") {

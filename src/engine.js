@@ -4,8 +4,8 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports)
     module.exports = factory(
-      require("./elements.js"),
-      require("./icons.js"),
+      require("./generated/elements.js"),
+      require("./generated/icons.js"),
       require("./engine/constants.js"),
       require("./engine/values.js"),
       require("./engine/validate-soundtrack.js"),

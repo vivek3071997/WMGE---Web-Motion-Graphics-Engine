@@ -81,9 +81,9 @@ installed and `node scripts/compose.cjs --reference` for their parameters. Decla
 code, path or URL into a spec. Each extension builds one subject. **Before full development, every extension model is
 approved by the user:** `node scripts/extensions.cjs preview spec.json` draws a PNG model sheet, the user approves it,
 then `node scripts/extensions.cjs approve spec.json`. `compose.cjs` refuses unapproved models.
-This file documents the core only; see [docs/EXTENSION_GUIDELINES.md](../../docs/EXTENSION_GUIDELINES.md).
+This file documents the core only; see [docs/extensions/EXTENSION_GUIDELINES.md](../../docs/extensions/EXTENSION_GUIDELINES.md).
 
 ## Worked example
 
-[docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md) has the original prose brief, the
+[docs/prompts/intro-prompts/game-convo.md](../../docs/prompts/intro-prompts/game-convo.md) has the original prose brief, the
 scene-by-scene mapping, and the 1.3 KB spec that reproduces it in 9:16 and 16:9.

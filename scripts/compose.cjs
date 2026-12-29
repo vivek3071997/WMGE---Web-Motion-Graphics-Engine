@@ -19,8 +19,8 @@ const C = require("../src/composer.js");
 const FLAGS = new Set(["preview", "stills", "video", "reference", "docs", "options"]);
 const OPTIONS = new Set(["format", "palette", "out", "name", "times", "ffmpeg", "browser", "music", "music-file"]);
 
-// Config, tool detection and contact sheets are shared with render.cjs (scripts/tools.cjs).
-const T = require("./tools.cjs");
+// Config, tool detection and contact sheets are shared with render.cjs (scripts/lib/tools.cjs).
+const T = require("./lib/tools.cjs");
 const loadConfig = T.loadConfig;
 
 function parse(argv) {
@@ -82,11 +82,11 @@ installed and \`node scripts/compose.cjs --reference\` for their parameters. Dec
 code, path or URL into a spec. Each extension builds one subject. **Before full development, every extension model is
 approved by the user:** \`node scripts/extensions.cjs preview spec.json\` draws a PNG model sheet, the user approves it,
 then \`node scripts/extensions.cjs approve spec.json\`. \`compose.cjs\` refuses unapproved models.
-This file documents the core only; see [docs/EXTENSION_GUIDELINES.md](../../docs/EXTENSION_GUIDELINES.md).
+This file documents the core only; see [docs/extensions/EXTENSION_GUIDELINES.md](../../docs/extensions/EXTENSION_GUIDELINES.md).
 
 ## Worked example
 
-[docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md) has the original prose brief, the
+[docs/prompts/intro-prompts/game-convo.md](../../docs/prompts/intro-prompts/game-convo.md) has the original prose brief, the
 scene-by-scene mapping, and the 1.3 KB spec that reproduces it in 9:16 and 16:9.
 `;
 }
@@ -136,7 +136,7 @@ async function main(argv = process.argv.slice(2)) {
     if (a["music-file"] || (a.music && a.music !== "keep")) {
       const MM = require("../src/music.js");
       if (a["music-file"]) {
-        const io = require("./audio-io.cjs"), file = path.resolve(a["music-file"]);
+        const io = require("./lib/audio-io.cjs"), file = path.resolve(a["music-file"]);
         const pcm = io.decodeAudio(ffmpeg, file, { sampleRate: 22050, channels: 1, maxSeconds: 600 });
         const ranked = MM.rankTracks(MM.analyse(project), [MM.analyseAudio(pcm.channels, pcm.sampleRate, path.basename(file))])[0];
         project = MM.applyToProject(project, null, ranked.bed);

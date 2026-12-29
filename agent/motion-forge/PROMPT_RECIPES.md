@@ -1,6 +1,6 @@
 # Starting briefs
 
-**More templates:** [docs/PROMPT_LIBRARY.md](../../docs/PROMPT_LIBRARY.md) has quick templates for 15 clip types and five 60+ s master prompts (scenery, software tour, intro, music visualiser, particles). Each master prompt has a per-second shot sheet and a matching demo in **▶ Demos**.
+**More templates:** [docs/prompts/PROMPT_LIBRARY.md](../../docs/prompts/PROMPT_LIBRARY.md) has quick templates for 15 clip types and five 60+ s master prompts (scenery, software tour, intro, music visualiser, particles). Each master prompt has a per-second shot sheet and a matching demo in **▶ Demos**.
 
 Use these with the editor's **Smart director** (**✦ Build it for me** or **Copy smart prompt**), or attach the system prompt, scene reference and a valid example.
 
@@ -47,7 +47,7 @@ Start from [product-film.spec.json](../../examples/specs/product-film.spec.json)
 
 ## Short-form intro with sound (6 s, 9:16 or 16:9)
 
-Use the motion composer ([COMPOSER.md](COMPOSER.md)). The worked example, with the exact original prompt, is [docs/intro-prompts/game-convo.md](../../docs/intro-prompts/game-convo.md). Its 1.3 KB spec is [examples/specs/game-convo.spec.json](../../examples/specs/game-convo.spec.json), and [level-up.spec.json](../../examples/specs/level-up.spec.json) is a 1:1 logo sting. Brief shape:
+Use the motion composer ([COMPOSER.md](COMPOSER.md)). The worked example, with the exact original prompt, is [docs/prompts/intro-prompts/game-convo.md](../../docs/prompts/intro-prompts/game-convo.md). Its 1.3 KB spec is [examples/specs/game-convo.spec.json](../../examples/specs/game-convo.spec.json), and [level-up.spec.json](../../examples/specs/level-up.spec.json) is a 1:1 logo sting. Brief shape:
 
 > Create a 6-second animated intro in 9:16 vertical format (also 16:9). Background: [colour] with radial burst rays. Hero object: [object], floating centre, soft shadow. 0–1.5 s: the camera zooms in fast and [hero action]. 1.5–3.5 s: [story beat with a clear, funny failure]. 3.5–4.5 s: the hero explodes into pixel blocks and fragments with a camera shake and zoom punch. 4.5–6 s: the particles assemble a chunky block title "[EXACT TITLE]" in [four colours] with dark outlines, extrusion and a neon glow. Sound: energetic 8-bit music, sound effects on every action, a big explosion, a whoosh and a logo hit. No other text or watermark. Duration exactly 6 seconds.
 

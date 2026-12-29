@@ -25,7 +25,7 @@ Goal: one good clip with the fewest tokens and the least waiting. Follow these s
 
 ## Design a short clip
 
-The worked example is [game-convo.md](../../../docs/intro-prompts/game-convo.md).
+The worked example is [game-convo.md](../../../docs/prompts/intro-prompts/game-convo.md).
 
 1. **Plan beats as scenes:** a hook (a fast camera push or burst), the story beat, the payoff hit on a hard cut (explosion, slam or flash), then the title and a hold of at least 0.8 s. Put a new scene at each hard cut, and redeclare persistent elements in it (for example `device` with `explodeAt`).
 2. **Pick components:** `device`, `platformer`, `explosion`, `blockTitle` (exact pixel text), `textTitle` (any text), `sparkles` and `flash`, over a `burst` background. For products, use `device3D`, `specCard`, `leaderLabels`, `barCompare`, `ctaFinale` and `productJar`. Use raw `layers` (with `parentId: "cam"`) for anything else, or an installed extension's components (see [extensions.md](extensions.md)).

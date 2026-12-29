@@ -1,5 +1,5 @@
 /* Motion Forge — MIT. Series styles: one shared style file inlined into each project at build time.
-   Pure data transform (no DOM, file access or expressions); scripts/tools.cjs reads the files. */
+   Pure data transform (no DOM, file access or expressions); scripts/lib/tools.cjs reads the files. */
 (function (root, factory) {
   const api = factory(typeof module === "object" && module.exports ? require("./engine.js") : root.MotionForge);
   if (typeof module === "object" && module.exports) module.exports = api;

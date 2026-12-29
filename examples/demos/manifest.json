@@ -17,7 +17,7 @@
     "project": "examples/demos/projects/aurora-fjord.motion.json",
     "poster": "examples/demos/posters/aurora-fjord.jpg",
     "video": "examples/demos/renders/aurora-fjord.mp4",
-    "prompt": "docs/prompt-library/aurora-fjord.md",
+    "prompt": "docs/prompts/prompt-library/aurora-fjord.md",
     "audio": true,
     "spec": "examples/specs/aurora-fjord.spec.json"
   },
@@ -39,7 +39,7 @@
     "project": "examples/demos/projects/flowbench-tour.motion.json",
     "poster": "examples/demos/posters/flowbench-tour.jpg",
     "video": "examples/demos/renders/flowbench-tour.mp4",
-    "prompt": "docs/prompt-library/flowbench-tour.md",
+    "prompt": "docs/prompts/prompt-library/flowbench-tour.md",
     "audio": true,
     "spec": "examples/specs/flowbench-tour.spec.json"
   },
@@ -61,7 +61,7 @@
     "project": "examples/demos/projects/neon-league.motion.json",
     "poster": "examples/demos/posters/neon-league.jpg",
     "video": "examples/demos/renders/neon-league.mp4",
-    "prompt": "docs/prompt-library/neon-league.md",
+    "prompt": "docs/prompts/prompt-library/neon-league.md",
     "audio": true,
     "spec": "examples/specs/neon-league.spec.json"
   },
@@ -83,7 +83,7 @@
     "project": "examples/demos/projects/pulse-visualizer.motion.json",
     "poster": "examples/demos/posters/pulse-visualizer.jpg",
     "video": "examples/demos/renders/pulse-visualizer.mp4",
-    "prompt": "docs/prompt-library/pulse-visualizer.md",
+    "prompt": "docs/prompts/prompt-library/pulse-visualizer.md",
     "audio": true,
     "spec": "examples/specs/pulse-visualizer.spec.json"
   },
@@ -105,7 +105,7 @@
     "project": "examples/demos/projects/swarm-particles.motion.json",
     "poster": "examples/demos/posters/swarm-particles.jpg",
     "video": "examples/demos/renders/swarm-particles.mp4",
-    "prompt": "docs/prompt-library/swarm-particles.md",
+    "prompt": "docs/prompts/prompt-library/swarm-particles.md",
     "audio": true,
     "spec": "examples/specs/swarm-particles.spec.json"
   },
@@ -126,7 +126,7 @@
     "project": "examples/demos/projects/product-film-laptop.motion.json",
     "poster": "examples/demos/posters/product-film-laptop.jpg",
     "video": "examples/demos/renders/product-film-laptop.mp4",
-    "prompt": "docs/PROMPT_LIBRARY.md#product-film-laptop",
+    "prompt": "docs/prompts/PROMPT_LIBRARY.md#product-film-laptop",
     "audio": true,
     "spec": "examples/specs/product-film.spec.json"
   },
@@ -146,7 +146,7 @@
     "project": "examples/demos/projects/product-film-phone.motion.json",
     "poster": "examples/demos/posters/product-film-phone.jpg",
     "video": "examples/demos/renders/product-film-phone.mp4",
-    "prompt": "docs/PROMPT_LIBRARY.md#product-film-phone",
+    "prompt": "docs/prompts/PROMPT_LIBRARY.md#product-film-phone",
     "audio": true,
     "spec": "examples/specs/product-film-30.spec.json",
     "orientation": "portrait"
@@ -168,7 +168,7 @@
     "project": "examples/demos/projects/game-convo.motion.json",
     "poster": "examples/demos/posters/game-convo.jpg",
     "video": "examples/demos/renders/game-convo.mp4",
-    "prompt": "docs/intro-prompts/game-convo.md",
+    "prompt": "docs/prompts/intro-prompts/game-convo.md",
     "audio": true,
     "spec": "examples/specs/game-convo.spec.json"
   },
@@ -189,7 +189,7 @@
     "project": "examples/demos/projects/game-convo-vertical.motion.json",
     "poster": "examples/demos/posters/game-convo-vertical.jpg",
     "video": "examples/demos/renders/game-convo-vertical.mp4",
-    "prompt": "docs/intro-prompts/game-convo.md",
+    "prompt": "docs/prompts/intro-prompts/game-convo.md",
     "audio": true,
     "spec": "examples/specs/game-convo.spec.json",
     "orientation": "portrait"
@@ -208,10 +208,10 @@
     ],
     "scenes": 9,
     "duration": 90,
-    "project": "examples/arm-architecture.motion.json",
+    "project": "examples/projects/arm-architecture.motion.json",
     "poster": "examples/demos/posters/arm-architecture.jpg",
     "video": "examples/demos/renders/arm-architecture.mp4",
-    "prompt": "docs/ARM_ARCHITECTURE.md"
+    "prompt": "docs/prompts/ARM_ARCHITECTURE.md"
   },
   {
     "key": "technology",
@@ -229,7 +229,7 @@
     "project": "examples/showcase/technology.motion.json",
     "poster": "examples/showcase/previews/technology-1.png",
     "video": "examples/showcase/renders/technology.mp4",
-    "prompt": "docs/showcase-prompts/technology.md"
+    "prompt": "docs/prompts/showcase-prompts/technology.md"
   },
   {
     "key": "scenery",
@@ -247,7 +247,7 @@
     "project": "examples/showcase/scenery.motion.json",
     "poster": "examples/showcase/previews/scenery-1.png",
     "video": "examples/showcase/renders/scenery.mp4",
-    "prompt": "docs/showcase-prompts/scenery.md"
+    "prompt": "docs/prompts/showcase-prompts/scenery.md"
   },
   {
     "key": "food",
@@ -265,7 +265,7 @@
     "project": "examples/showcase/food.motion.json",
     "poster": "examples/showcase/previews/food-1.png",
     "video": "examples/showcase/renders/food.mp4",
-    "prompt": "docs/showcase-prompts/food.md"
+    "prompt": "docs/prompts/showcase-prompts/food.md"
   },
   {
     "key": "meeting",
@@ -283,7 +283,7 @@
     "project": "examples/showcase/meeting.motion.json",
     "poster": "examples/showcase/previews/meeting-1.png",
     "video": "examples/showcase/renders/meeting.mp4",
-    "prompt": "docs/showcase-prompts/meeting.md"
+    "prompt": "docs/prompts/showcase-prompts/meeting.md"
   },
   {
     "key": "social",
@@ -301,7 +301,7 @@
     "project": "examples/showcase/social.motion.json",
     "poster": "examples/showcase/previews/social-1.png",
     "video": "examples/showcase/renders/social.mp4",
-    "prompt": "docs/showcase-prompts/social.md"
+    "prompt": "docs/prompts/showcase-prompts/social.md"
   },
   {
     "key": "systems-in-motion",
@@ -315,10 +315,10 @@
     ],
     "scenes": 6,
     "duration": 60,
-    "project": "examples/systems-in-motion.motion.json",
+    "project": "examples/projects/systems-in-motion.motion.json",
     "poster": "examples/demos/posters/systems-in-motion.jpg",
     "video": "examples/demos/renders/systems-in-motion.mp4",
-    "prompt": "docs/EXAMPLE_COOKBOOK.md"
+    "prompt": "docs/prompts/EXAMPLE_COOKBOOK.md"
   },
   {
     "key": "advanced",
@@ -333,10 +333,10 @@
     ],
     "scenes": 5,
     "duration": 40,
-    "project": "examples/advanced.motion.json",
+    "project": "examples/projects/advanced.motion.json",
     "poster": "examples/demos/posters/advanced.jpg",
     "video": "examples/demos/renders/advanced.mp4",
-    "prompt": "docs/EXAMPLE_COOKBOOK.md"
+    "prompt": "docs/prompts/EXAMPLE_COOKBOOK.md"
   },
   {
     "key": "image-logo",
@@ -350,7 +350,7 @@
     ],
     "scenes": 1,
     "duration": 10,
-    "project": "examples/image-logo.motion.json",
+    "project": "examples/projects/image-logo.motion.json",
     "poster": "examples/demos/posters/image-logo.jpg",
     "video": "examples/demos/renders/image-logo.mp4"
   },
@@ -365,10 +365,10 @@
     ],
     "scenes": 35,
     "duration": 292,
-    "project": "examples/catalog.motion.json",
+    "project": "examples/projects/catalog.motion.json",
     "poster": "examples/demos/posters/catalog.jpg",
     "video": null,
-    "prompt": "docs/EXAMPLE_COOKBOOK.md"
+    "prompt": "docs/prompts/EXAMPLE_COOKBOOK.md"
   },
   {
     "key": "director-launch",

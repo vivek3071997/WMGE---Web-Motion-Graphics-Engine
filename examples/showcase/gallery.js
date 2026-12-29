@@ -24,7 +24,7 @@
     $("title").textContent = story.title;
     $("logline").textContent = story.logline;
     $("open-editor").href = `../../?demo=${story.key}`;
-    $("open-prompt").href = `../../docs/showcase-prompts/${story.key}.md`;
+    $("open-prompt").href = `../../docs/prompts/showcase-prompts/${story.key}.md`;
     $("download-project").href = `${story.key}.motion.json`;
     $("download-mp4").href = `renders/${story.key}.mp4`;
     $("download-webm").href = `renders/${story.key}.webm`;
@@ -57,7 +57,7 @@
   film.onended = () => {
     if ($("autoplay-next").checked) show((selected + 1) % stories.length, true);
   };
-  film.onerror = () => report("The video could not load. Run scripts/render-showcase.cjs with a local FFmpeg to build the reels, or use Open editable story.");
+  film.onerror = () => report("The video could not load. Run scripts/build/render-showcase.cjs with a local FFmpeg to build the reels, or use Open editable story.");
   fetch("manifest.json").then((response) => {
     if (!response.ok) throw new Error(`Story manifest returned HTTP ${response.status}.`);
     return response.json();

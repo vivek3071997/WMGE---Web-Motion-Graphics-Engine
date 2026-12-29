@@ -8,8 +8,8 @@ MOTION FORGE - THE EDITOR INSIDE WMGE
 
 NEXT
 README.md               features, video rendering and all guides
-docs/USER_GUIDE.md      using the editor
-docs/EXPORT.md          making videos
-docs/ARCHITECTURE.md    how the code works
+docs/guides/USER_GUIDE.md      using the editor
+docs/guides/EXPORT.md          making videos
+docs/developers/ARCHITECTURE.md    how the code works
 
 Code and templates: MIT. Keep LICENSE and THIRD_PARTY_NOTICES.md when sharing.

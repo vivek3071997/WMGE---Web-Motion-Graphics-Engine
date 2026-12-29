@@ -5,8 +5,8 @@ Find your job, read the file it names, and skip the rest.
 | Job | Read |
 | --- | --- |
 | **Make or change a clip** (the default) | [agent/motion-forge/SKILL.md](agent/motion-forge/SKILL.md). It is a short router that names the one job file you need. |
-| **Change the engine, scripts, format, studio or docs** | [docs/ENGINE_RULES.md](docs/ENGINE_RULES.md) **before editing anything**, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| **Build an extension** | [docs/EXTENSION_GUIDELINES.md](docs/EXTENSION_GUIDELINES.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md) |
+| **Change the engine, scripts, format, studio or docs** | [docs/developers/ENGINE_RULES.md](docs/developers/ENGINE_RULES.md) **before editing anything**, then [docs/developers/ARCHITECTURE.md](docs/developers/ARCHITECTURE.md) |
+| **Build an extension** | [docs/extensions/EXTENSION_GUIDELINES.md](docs/extensions/EXTENSION_GUIDELINES.md) and [docs/extensions/EXTENSIONS.md](docs/extensions/EXTENSIONS.md) |
 
 These rules apply to every job:
 

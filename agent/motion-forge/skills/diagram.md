@@ -12,7 +12,7 @@ For 3D, effects or video footage, also read [advanced-shots.md](advanced-shots.m
 - Use [project.schema.json](../../../references/project.schema.json) for exact field names; run the semantic validator as well when tools are available.
 - Inspect [the icon catalog](../../../assets/material-icons/catalog.json) to choose actual icon names. Do not invent icon IDs. For shapes Material lacks, use a Lucide `symbol` name from `assets/lucide/catalog.json`.
 - Start with an appropriate file from [examples](../../../examples/). Pipeline, architecture, data, signal, timeline and evidence projects are independent starting points.
-- See [export instructions](../../../docs/EXPORT.md) only when rendering is requested or useful for previewing your result.
+- See [export instructions](../../../docs/guides/EXPORT.md) only when rendering is requested or useful for previewing your result.
 
 ## Expand a short brief
 

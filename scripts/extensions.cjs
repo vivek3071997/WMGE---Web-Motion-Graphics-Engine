@@ -10,7 +10,7 @@
 //   node scripts/extensions.cjs preview <spec> [--format F] [--palette P] [--out dir]  draw a PNG model sheet per extension model
 //   node scripts/extensions.cjs approve <spec> [--format F] [--palette P]  record the user's approval of the previewed models
 //   node scripts/extensions.cjs approvals <spec>                     show which models in a spec are approved
-// Approval gate (docs/EXTENSION_GUIDELINES.md): every model an extension builds is shown to the user as a PNG
+// Approval gate (docs/extensions/EXTENSION_GUIDELINES.md): every model an extension builds is shown to the user as a PNG
 // and approved before full development. compose.cjs refuses specs whose extension models are not approved.
 // An extension folder holds motion-extension.json {id, name, subject, version, api, main, license, description?, example?}
 // and one UMD script (main) that registers in the browser and exports the extension object in Node.
@@ -26,7 +26,7 @@ const RESERVED = new Set(["README.md", "registry.js", "installed.js", ".gitignor
 
 function readManifest(folder) {
   const file = path.join(folder, "motion-extension.json");
-  if (!fs.existsSync(file)) throw new Error(`${folder}: no motion-extension.json (see docs/EXTENSIONS.md).`);
+  if (!fs.existsSync(file)) throw new Error(`${folder}: no motion-extension.json (see docs/extensions/EXTENSIONS.md).`);
   let m;
   try { m = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch (e) { throw new Error(`${file}: invalid JSON (${e.message}).`); }
   const bad = (msg) => { throw new Error(`${file}: ${msg}`); };
@@ -159,7 +159,7 @@ function scaffold(id, { out, subject } = {}) {
     .replace(/"version": "1\.0\.0"|version: "1\.0\.0"/g, (x) => x.replace("1.0.0", "0.1.0"));
   for (const f of ["index.js", "motion-extension.json", "example.spec.json"]) fs.writeFileSync(path.join(dest, f), sub(fs.readFileSync(path.join(tpl, f), "utf8")));
   fs.writeFileSync(path.join(dest, "README.md"), `# ${id}\n\nA Motion Forge detail extension for one subject: **${subject}** (extension API ${Ext.API}).\n` +
-    "Follow docs/EXTENSION_GUIDELINES.md in the engine repository: one subject, detail beyond the core engine, and a PNG model sheet the user approves before full development.\n\n" +
+    "Follow docs/extensions/EXTENSION_GUIDELINES.md in the engine repository: one subject, detail beyond the core engine, and a PNG model sheet the user approves before full development.\n\n" +
     "```sh\n# from the engine repository\nnode scripts/extensions.cjs install " + dest.split(path.sep).join("/") + " --link\nnode scripts/extensions.cjs check " + id + "\n```\n");
   return dest;
 }

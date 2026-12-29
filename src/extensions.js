@@ -3,7 +3,7 @@
    composer components that expand into ordinary engine layers at build time, so compiled
    projects stay plain data and render without the extension. Projects and specs never carry
    code, paths or URLs: a spec may only *name* the extensions it needs ("extensions": ["cbe"]).
-   Rules (docs/EXTENSION_GUIDELINES.md): one extension = one subject (characters, trees, water, fire...),
+   Rules (docs/extensions/EXTENSION_GUIDELINES.md): one extension = one subject (characters, trees, water, fire...),
    and every model an extension builds is approved by the user from a PNG model sheet before full
    development (scripts/extensions.cjs preview/approve; compose.cjs refuses unapproved models). */
 (function (root, factory) {

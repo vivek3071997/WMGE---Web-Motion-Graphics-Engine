@@ -142,7 +142,7 @@
   $("search").oninput = render;
 
   fetch("manifest.json").then((r) => {
-    if (!r.ok) throw new Error(`Demo manifest returned HTTP ${r.status}. Run node scripts/build-demos.cjs.`);
+    if (!r.ok) throw new Error(`Demo manifest returned HTTP ${r.status}. Run node scripts/build/demos.cjs.`);
     return r.json();
   }).then((data) => {
     demos = data;

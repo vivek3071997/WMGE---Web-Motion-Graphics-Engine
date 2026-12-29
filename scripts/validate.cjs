@@ -4,7 +4,7 @@
 // --inline out.json also writes that self-contained project (what render.cjs renders and the studio imports).
 const fs = require("node:fs"),
   M = require("../src/engine.js"),
-  T = require("./tools.cjs");
+  T = require("./lib/tools.cjs");
 const argv = process.argv.slice(2),
   file = argv[0],
   inlineAt = argv.indexOf("--inline"),

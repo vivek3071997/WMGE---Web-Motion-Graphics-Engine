@@ -2,7 +2,7 @@
 
 **A local studio and command line for editable 2D/3D motion graphics, built for people and AI agents.** The editor inside WMGE is called Motion Forge.
 
-![Motion Forge editor](docs/studio-preview.png)
+![Motion Forge editor](docs/images/studio-preview.png)
 
 Every clip is one JSON file. You can edit it in the browser, write it by hand, or let an AI agent write it, and it always renders the same way. There is no account, API key, CDN or build step, and the code is plain JavaScript in small files.
 
@@ -19,7 +19,7 @@ npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palet
 npm run compose -- examples/specs/product-reveal.spec.json --format 9:16 --palette sunset-warm --video    # one checked MP4
 ```
 
-If FFmpeg or Chrome isn't found, see [finding Chrome and FFmpeg](docs/EXPORT.md#deterministic-cli-frames-mp4-or-webm).
+If FFmpeg or Chrome isn't found, see [finding Chrome and FFmpeg](docs/guides/EXPORT.md#deterministic-cli-frames-mp4-or-webm).
 
 **Use an AI agent.** Point a coding agent at this folder: [AGENTS.md](AGENTS.md) tells it what to do. With a chat-only model, use **AI workspace → Copy smart prompt** in the editor and paste the answer back.
 
@@ -35,7 +35,7 @@ If FFmpeg or Chrome isn't found, see [finding Chrome and FFmpeg](docs/EXPORT.md#
 | **Sound** | 11 synthesised music styles arranged to fit your clip, 23 sound effects, or your own track |
 | **Export** | MP4, WebM, transparent MOV/WebM, PNG and SVG, up to 4096 px per side |
 | **Series** | One shared style for many clips, and one command to render a whole folder |
-| **Extensions** | Add-on components for one subject, such as the [Character Builder Engine](docs/CHARACTER_BUILDER_ENGINE.md) |
+| **Extensions** | Add-on components for one subject, such as the [Character Builder Engine](docs/extensions/CHARACTER_BUILDER_ENGINE.md) |
 
 ## How it works
 
@@ -53,22 +53,22 @@ flowchart LR
   sound --> video
 ```
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full set of architecture and flow diagrams.
+[docs/developers/ARCHITECTURE.md](docs/developers/ARCHITECTURE.md) has the full set of architecture and flow diagrams.
 
 ## Documentation
 
 | I want to | Read |
 | --- | --- |
-| Use the editor | [User guide](docs/USER_GUIDE.md) |
-| Export video, add music, batch-render | [Export and sound](docs/EXPORT.md) |
+| Use the editor | [User guide](docs/guides/USER_GUIDE.md) |
+| Export video, add music, batch-render | [Export and sound](docs/guides/EXPORT.md) |
 | Write a motion spec | [Composer reference](agent/motion-forge/COMPOSER.md) |
 | Write or check project JSON | [Scene format](references/scene-format.md) and [JSON Schema](references/project.schema.json) |
-| Find a prompt to copy | [Prompt library](docs/PROMPT_LIBRARY.md) and [35-scene cookbook](docs/EXAMPLE_COOKBOOK.md) |
-| See finished examples | [Story showcase](docs/SHOWCASE.md), [ARM architecture film](docs/ARM_ARCHITECTURE.md), [game intro](docs/intro-prompts/game-convo.md) |
+| Find a prompt to copy | [Prompt library](docs/prompts/PROMPT_LIBRARY.md) and [35-scene cookbook](docs/prompts/EXAMPLE_COOKBOOK.md) |
+| See finished examples | [Story showcase](docs/prompts/SHOWCASE.md), [ARM architecture film](docs/prompts/ARM_ARCHITECTURE.md), [game intro](docs/prompts/intro-prompts/game-convo.md) |
 | Set up an AI agent | [AGENTS.md](AGENTS.md) and the [agent skill](agent/motion-forge/SKILL.md) |
-| Let remote Claude Code render clips | [MCP connector](docs/CLAUDE_CONNECTOR.md) |
-| Understand or change the code | [Architecture](docs/ARCHITECTURE.md), [engine rules](docs/ENGINE_RULES.md), [testing](docs/VERIFICATION.md), [contributing](CONTRIBUTING.md) |
-| Use or build an extension | [Extensions](docs/EXTENSIONS.md) and [guidelines](docs/EXTENSION_GUIDELINES.md) |
+| Let remote Claude Code render clips | [MCP connector](docs/guides/CLAUDE_CONNECTOR.md) |
+| Understand or change the code | [Architecture](docs/developers/ARCHITECTURE.md), [engine rules](docs/developers/ENGINE_RULES.md), [testing](docs/developers/VERIFICATION.md), [contributing](CONTRIBUTING.md) |
+| Use or build an extension | [Extensions](docs/extensions/EXTENSIONS.md) and [guidelines](docs/extensions/EXTENSION_GUIDELINES.md) |
 
 ## Demos
 
@@ -81,15 +81,16 @@ Run `npm start` and click **▶ Demos**, or open `http://127.0.0.1:4173/examples
 | `index.html` | The studio page. It lists every source file in load order |
 | `src/*.js` | The public modules: engine, composer, director, soundtrack, music, 3D and more |
 | `src/engine/`, `composer/`, `director/`, `soundtrack/`, `three/` | The small parts each of those modules is built from |
-| `src/studio/`, `src/styles/` | The studio's panels and its stylesheets |
-| `scripts/` | Command-line tools: compose, render, music, validate, extensions, server |
+| `src/studio/`, `src/styles/` | The studio's code and its stylesheets |
+| `src/generated/` | Icon data. Rebuilt by scripts, not edited by hand |
+| `scripts/` | Everyday commands, plus `build/`, `illustrations/` and `lib/`. [What each script does](scripts/README.md) |
 | `agent/motion-forge/` | Instructions for AI agents |
 | `references/` | Scene format and JSON Schema |
-| `examples/` | Specs, projects, demos and an example extension |
+| `examples/` | `specs/`, `projects/`, `series/`, `demos/`, `showcase/` and an example extension |
 | `extensions/` | Extensions installed on this computer |
 | `assets/` | Icons and the bundled Three.js |
-| `tests/` | Unit and browser tests |
-| `docs/` | Guides |
+| `tests/` | `unit/` (fast, no browser) and `browser/` |
+| `docs/` | `guides/`, `prompts/`, `extensions/` and `developers/`. [Full list](docs/README.md) |
 
 ## Limits
 

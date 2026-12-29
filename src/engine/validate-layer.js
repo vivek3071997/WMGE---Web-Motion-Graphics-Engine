@@ -3,8 +3,8 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports)
     module.exports = factory(
-      require("../icons.js"),
-      require("../elements.js"),
+      require("../generated/icons.js"),
+      require("../generated/elements.js"),
       require("./constants.js"),
       require("./values.js"),
       require("./checks.js"),
