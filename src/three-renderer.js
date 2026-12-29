@@ -224,6 +224,9 @@
       envMapIntensity: type === "glass" || type === "water" ? 1.35 : 1,
       side: THREE.DoubleSide,
     });
+    // Blending the back and front of the gas in two passes under anti-aliasing rounds differently from draw to
+    // draw on some GPUs. One pass repeats exactly, so seeking back to a time gives the same frame.
+    if (type === "gas") material.forceSinglePass = true;
     installMaterialShaders(material, type);
     return material;
   }

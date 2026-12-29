@@ -1686,7 +1686,9 @@
   }
   async function loadLocalIllustrations() {
     const found = [];
-    for (const [library, lib] of Object.entries(LOCAL_LIBRARIES)) {
+    // Browsers block reading folders from a page opened as a file, so only ask when the studio is served (scripts/serve.cjs).
+    const libraries = location.protocol === "file:" ? [] : Object.entries(LOCAL_LIBRARIES);
+    for (const [library, lib] of libraries) {
       try {
         const res = await fetch(lib.dir + "index.json", { cache: "no-store" });
         const list = res.ok ? await res.json() : [];
@@ -2274,6 +2276,8 @@ For repository authoring read agent/motion-forge/SKILL.md and references/scene-f
   if (window.MotionForgeExtensions)
     window.MotionForgeExtensions.ready.then((list) => {
       const errors = window.MotionForgeExtensions.errors;
+      // Export pages are captured as screenshots, so keep notifications off them.
+      if (exportMode) return errors.forEach((e) => console.warn(`Extension problem: ${e}`));
       if (list.length) toast(`Extensions: ${list.map((x) => `${x.id} ${x.version}`).join(", ")}`);
       if (errors.length) toast(`Extension problem: ${errors.join("; ")}`);
     });
