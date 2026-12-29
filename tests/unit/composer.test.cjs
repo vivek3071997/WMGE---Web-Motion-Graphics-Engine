@@ -8,7 +8,7 @@ const test = require("node:test"),
   { composerDoc } = require("../../scripts/compose.cjs");
 
 const root = path.join(__dirname, "../..");
-const specs = fs.readdirSync(path.join(root, "examples/specs")).map((f) => [f, JSON.parse(fs.readFileSync(path.join(root, "examples/specs", f), "utf8"))]);
+const specs = fs.readdirSync(path.join(root, "examples/specs")).filter((f) => f.endsWith(".spec.json")).map((f) => [f, JSON.parse(fs.readFileSync(path.join(root, "examples/specs", f), "utf8"))]);
 
 test("example specs compile to valid projects with embedded soundtracks in every declared format", () => {
   for (const [file, spec] of specs) {
