@@ -1,6 +1,6 @@
 # Detail extension guidelines
 
-Extensions are the engine's **extra powers**. Each one builds a single subject (characters, trees, tables, balls, water, fire and so on) with more detail than the core motion graphics engine can reach alone. This document is the standard every future extension follows. The API itself is in [EXTENSIONS.md](EXTENSIONS.md); the first full design is the [Character Builder Engine](CHARACTER_BUILDER_ENGINE.md).
+Extensions are the engine's **extra powers**. Each one builds a single subject (characters, trees, tables, balls, water, fire and so on) with more detail than the core motion graphics engine can reach alone. This document is the standard every future extension follows. The API itself is in [EXTENSIONS.md](EXTENSIONS.md); the first full extension is the [Character Builder Engine](CHARACTER_BUILDER_ENGINE.md).
 
 The three non-negotiable rules:
 
@@ -63,7 +63,7 @@ Every model an extension builds goes through three stages:
 | Path | Gate |
 | --- | --- |
 | `scripts/compose.cjs` (agents and the CLI: project, `--stills`, `--video`) | enforced |
-| The connector (it runs `compose.cjs`) | enforced; approve locally first |
+| The connector (it runs `compose.cjs`) | enforced, and it cannot record approvals, so specs with extension models are refused; render them locally |
 | `scripts/extensions.cjs check` (developer self-test of an extension's examples) | not gated: it develops the extension, not a clip |
 | Studio AI workspace (the user pastes a spec and sees the result at once) | not gated: the user is looking at the model directly |
 | `src/composer.js` in code (tests, scripts that call `compose()`) | not gated; `report.models` lists the models so callers can gate |

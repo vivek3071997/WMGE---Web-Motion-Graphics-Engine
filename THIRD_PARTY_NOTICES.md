@@ -43,9 +43,9 @@ distributed through npm under the MIT license. Their dependencies and licenses
 are distributed separately with the installed packages; none is bundled into
 the offline editor.
 
-## unDraw illustrations - not bundled
+## unDraw illustrations - not covered by the MIT license
 
-No unDraw files are included in this repository. The editor's **Image source → unDraw** mode only processes SVGs that the user downloads individually from https://undraw.co. It recolours the `#6C63FF` accent and records the asset credit "Illustration from unDraw (https://undraw.co), used under the unDraw License". Users are responsible for complying with https://undraw.co/license, which prohibits compiling or redistributing the illustrations as packs or inside apps, automated downloading, and AI/ML use. The optional `assets/undraw-local/` folder holds a user's own downloads for local use; it is git-ignored and excluded from FILE_MANIFEST.json. The browser test uses an original synthetic SVG, not unDraw artwork.
+unDraw files are not part of WMGE and are not covered by its MIT license. The `assets/undraw-local/` folder is meant for a user's own downloads, for local use only; any files in it remain under the unDraw License and must not be redistributed. The editor's **Image source → unDraw** mode only processes SVGs that the user downloads individually from https://undraw.co. It recolours the `#6C63FF` accent and records the asset credit "Illustration from unDraw (https://undraw.co), used under the unDraw License". Users are responsible for complying with https://undraw.co/license, which prohibits compiling or redistributing the illustrations as packs or inside apps, automated downloading, and AI/ML use. The browser test uses an original synthetic SVG, not unDraw artwork.
 
 ## Original assets
 

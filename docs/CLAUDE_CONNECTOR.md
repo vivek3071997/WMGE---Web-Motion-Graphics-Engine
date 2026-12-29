@@ -71,7 +71,9 @@ tool accepts a complete motion spec, format, optional named palette, mode
 be included in the spec by omitting the named palette. `project` compiles and
 validates; `stills` and `video` also produce the requested media. All modes
 return a job ID; poll until `completed` or `failed`, and inspect the error and
-log on failure. External music files and uploads are not supported. The
+log on failure. External music files and uploads are not supported. Specs that
+use extension components are refused, because the connector has no way to record
+model approvals; render those with `compose.cjs`. The
 connector does not automatically enforce user approval before a video job.
 
 The completed job returns relative `download` paths. Use your HTTPS origin and

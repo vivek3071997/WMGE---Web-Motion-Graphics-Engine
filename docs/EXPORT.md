@@ -22,7 +22,7 @@ Use Node 20 or newer. Install the optional render dependencies once:
 npm install
 ```
 
-Chrome and FFmpeg are found automatically, so a fresh checkout renders with no flags. The browser comes from `--browser`, `BROWSER_PATH`, `motion.config.local.json`, Playwright's own Chromium (`npx playwright install chromium`, optional), then an installed Chrome, Edge or Chromium at the standard locations for macOS, Windows and Linux. FFmpeg comes from `--ffmpeg`, `FFMPEG_PATH`, `motion.config.local.json`, `PATH`, then Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`), WinGet, Scoop, Chocolatey and `/usr/bin`. A config path can be per OS, so one git-ignored file works on every machine:
+Chrome and FFmpeg are found automatically, so a fresh checkout renders with no flags. The browser comes from `--browser`, `BROWSER_PATH`, `motion.config.local.json`, Playwright's own Chromium (`npx playwright install chromium`, optional), then an installed Chrome, Edge or Chromium at the standard locations for macOS, Windows and Linux. FFmpeg comes from `--ffmpeg`, `FFMPEG_PATH`, `motion.config.local.json`, `PATH`, then Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`), WinGet, Scoop, Chocolatey and `/usr/bin`. A config path can be per OS, so one file works on every machine (keep your own paths out of commits):
 
 ```json
 { "ffmpeg": { "darwin": "/opt/homebrew/bin/ffmpeg", "win32": "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe" },
@@ -177,16 +177,6 @@ node scripts\build-game-intro.cjs --title "GAME CONVO" --aspect 16:9 --out "C:\M
 ```
 
 Options: `--title` (1–24 characters: A–Z, 0–9 and `! ? - . & '`), `--aspect 9:16|16:9`, `--background`/`--console` `#RRGGBB`, `--seed`, `--name`, `--spec` (also write the editable spec) and `--video`. Existing files are never overwritten.
-
-## Other encoding workflows
-
-For transparent overlays, render PNG frames with a transparent scene background and encode using an alpha-capable codec supported by your editor, for example:
-
-```powershell
-ffmpeg -nostdin -n -framerate 30 -i "C:\Motion exports\overlay frames\frame-%06d.png" -an -c:v prores_ks -profile:v 4 -pix_fmt yuva444p10le "C:\Motion exports\overlay.mov"
-```
-
-Match `-framerate` to the frame manifest. `-n` refuses to overwrite an existing output. Check codec support in your video editor.
 
 ## Host shoot + graphics workflow
 

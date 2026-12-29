@@ -198,7 +198,7 @@ function illustrationBrief(plan) {
 
 These shots gain a hand-drawn human layer from flat unDraw illustrations that
 **you download yourself** from https://undraw.co and place in
-\`assets/undraw-local/\` (git-ignored; never commit, bundle or redistribute them,
+\`assets/undraw-local/\` (your own downloads; never commit, bundle or redistribute them,
 and never fetch them automatically). If a file is missing, skip that placement
 and keep the rest of the shot unchanged.
 

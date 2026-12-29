@@ -83,8 +83,7 @@ FFmpeg must be installed locally and available on PATH; alternatively pass its
 executable as the first argument to the showcase renderer. Existing videos are
 never overwritten. The renderer creates the ten videos and a
 [decode verification report](../examples/showcase/renders/verification.json).
-Renders are local generated deliverables and are ignored by Git; regenerate
-them after a fresh clone. Prompt documents, projects, gallery and previews are
+The renders are generated files; rebuild them after changing a story. Prompt documents, projects, gallery and previews are
 retained independently.
 
 To produce an individual 1080p master in a new output location:
@@ -122,7 +121,7 @@ Placement fields:
 | `opacity` | 0–1 | Final opacity. |
 
 Missing files are skipped. Add `&illustrations=0` to
-the URL to load the original story without them. That folder is ignored by Git;
+the URL to load the original story without them. Don't commit that folder:
 unDraw's license does not allow redistributing or bundling the artwork.
 
 The editor preview skips a video layer the browser cannot decode and shows a

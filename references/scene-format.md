@@ -99,7 +99,7 @@ Connectors (lines with `from` or `to`) render in **stage coordinates**. A free-e
 }
 ```
 
-Allowed numeric properties: `x`, `y`, `width`, `height`, `rotation`, `scale`, `opacity`, `fontSize`, `strokeWidth`, `radius`, `progress`, `shadowBlur`, `shadowX`, `shadowY`, `intensity`, `speed`, `cameraDistance`, `cameraAzimuth`, `cameraElevation`, `fov`, `lightIntensity`. Colour properties: `fill`, `stroke` (hex or palette tokens; `none` cannot be interpolated). Colours interpolate RGBA channels, not perceptual colour space.
+Allowed numeric properties: `x`, `y`, `width`, `height`, `rotation`, `scale`, `opacity`, `fontSize`, `strokeWidth`, `radius`, `progress`, `shadowBlur`, `shadowX`, `shadowY`, `intensity`, `speed`, `cameraDistance`, `cameraAzimuth`, `cameraElevation`, `fov`, `lightIntensity`, `letterSpacing`, `dashOffset`. Colour properties: `fill`, `stroke` (hex or palette tokens; `none` cannot be interpolated). Colours interpolate RGBA channels, not perceptual colour space.
 
 Use 2–100 keys per track, strictly increasing, within the scene duration. Each property gets one track; maximum 20 tracks per layer. Values before/after the track hold at the first/last key. `loop:true` wraps after the last key over that track's time range. Matching first/last values produce a smooth loop. Supported easings: `linear`, `easeIn`, `easeOut`, `easeInOut` (default), `backOut`, `step`. Easing on a destination key controls the segment leading into it. `backOut` deliberately overshoots; avoid it on properties whose visual range should remain bounded.
 

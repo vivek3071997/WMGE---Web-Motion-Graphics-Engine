@@ -6,7 +6,7 @@ const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, ...require("../scripts/tools.cjs").browserLaunch(undefined, require("playwright")).launch });
   try {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
     const errors = [];

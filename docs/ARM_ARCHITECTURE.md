@@ -6,7 +6,7 @@ it can be committed and redistributed with the project.
 
 | File | Purpose |
 | --- | --- |
-| [arm-architecture.motion.json](../examples/arm-architecture.motion.json) | Editable project (1600×900, 30 fps, 640 layers) |
+| [arm-architecture.motion.json](../examples/arm-architecture.motion.json) | Editable project (1600×900, 30 fps, 875 layers) |
 | [build-arm-architecture.cjs](../scripts/build-arm-architecture.cjs) | Reproducible generator; rebuilds and validates the project |
 
 ```powershell

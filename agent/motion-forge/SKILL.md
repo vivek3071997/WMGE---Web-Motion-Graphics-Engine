@@ -67,7 +67,7 @@ Switch to the full workflow below only when the routing table says so.
 
 ## Extensions: characters and other add-ons
 
-Some capabilities ship as installable **detail extensions** instead of core components, so the engine stays small. Each extension builds one subject (characters, trees, water, fire…) in more detail than the core can ([guidelines](../../docs/EXTENSION_GUIDELINES.md)). The main one planned is the **Character Builder Engine** (`cbe`, subject `character`): curved, inked, shaded characters with personas and an action library ([plan](../../docs/CHARACTER_BUILDER_ENGINE.md)).
+Some capabilities ship as installable **detail extensions** instead of core components, so the engine stays small. Each extension builds one subject (characters, trees, water, fire…) in more detail than the core can ([guidelines](../../docs/EXTENSION_GUIDELINES.md)). The main one is the **Character Builder Engine** (`cbe`, subject `character`): comic-book characters in flexible suits with an action library ([how to use it](../../docs/CHARACTER_BUILDER_ENGINE.md)).
 
 1. **Check what is installed:** `node scripts/extensions.cjs list`. Extension components are named `<extension>.<component>`, for example `cbe.character`. For their parameters, run `node scripts/compose.cjs --reference` (which includes installed extensions) instead of reading extension source.
 2. **Use them in the spec:** add `"extensions": ["<id>"]` (or `"<id>@^1"`) and use the full component name. Pick the extension whose subject matches each element (`list` shows `[subject]`). Mix them with core components and raw layers as usual. The compiled project needs no extension to render.
@@ -141,7 +141,7 @@ When the user has a local illustration library (filenames are listed in the edit
 
 Decide what the viewer should understand before choosing animation. Give each scene one main idea, a title, a clear visual hierarchy and a stable hold long enough to read. For technical diagrams, establish the nodes first, reveal connections second, then animate the data flow. Stagger related elements instead of moving everything at once.
 
-At 1600×900, a practical starting point is 56–76 px titles, 26–36 px primary labels, 18–24 px secondary labels and 80 px safe margins. Treat these as defaults, not fixed requirements. Keep units, source labels and diagram legends visible. Test dense text at the actual delivery size. Use explicit `\n` line breaks; text does not auto-wrap.
+At 1600×900, a practical starting point is 56–76 px titles, 26–36 px primary labels, 18–24 px secondary labels and 80 px safe margins. Treat these as defaults, not fixed requirements. Keep units, source labels and diagram legends visible. Test dense text at the actual delivery size. Use explicit `\n` line breaks, or `wrap: true` to wrap at the layer `width`.
 
 Use theme tokens (`$accent`, `$text`, `$surface`, etc.) for coordinated recolouring. Reserve one accent for hierarchy and another for data flow. Use original compositions and supplied assets. Do not imply a screenshot or logo was generated or sourced when it was not.
 

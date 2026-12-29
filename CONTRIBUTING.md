@@ -1,11 +1,26 @@
 # Contributing
 
-The editor is plain HTML, CSS and JavaScript with no runtime package dependencies. Serve the directory with `npm start` or open `index.html`. Run `npm test` for pure-engine and validation tests. For integration tests, install dependencies and a Playwright browser, then run `npm run test:browser`. Test artifacts are ignored under `test-output/`.
+1. Read [the architecture guide](docs/ARCHITECTURE.md). Its last table shows which files to change and what to run.
+2. Run `npm install`, make your change, and add a test for behaviour that could break.
+3. Run the suites that match your change ([testing guide](docs/VERIFICATION.md)).
+4. Open a pull request that says what changed and which checks you ran.
 
-Keep rendering a pure function of validated project data and time. New features should preserve local/offline operation and the scene format's explicit limits. Changes to the data contract belong in `src/engine.js`, `scripts/build-schema.cjs`, `references/scene-format.md`, examples and relevant tests together. Run `node scripts/build-schema.cjs` after schema changes.
+## Rules
 
-Add meaningful regression checks for behaviours that could break: grouped transforms, timed interpolation, diagram connectivity, asset decoding, validation and clean exports. UI-only reversible cosmetic changes usually need visual inspection rather than tautological tests.
+- **Keep frames repeatable.** A frame depends only on the project and the time.
+- **Keep it offline.** No CDN, tracker, API key or model service. The editor must still open directly from `index.html`.
+- **Change the scene format in one go:** `src/engine.js`, `scripts/build-schema.cjs`, [scene-format.md](references/scene-format.md), examples and tests. Then run `node scripts/build-schema.cjs`.
+- **Don't edit generated files.** Change the source and rebuild:
 
-For new Material icons, download from the official Google repository at a pinned commit, keep the original SVG, record its hash/path in `assets/material-icons/catalog.json`, and regenerate `src/icons.js` with `node scripts/build-icons.cjs`. Keep the Apache license and notices. Other asset libraries need their own provenance and license review before inclusion. Do not silently relicense imported user media.
+| Generated file | Rebuild with |
+| --- | --- |
+| `agent/motion-forge/COMPOSER.md` | `node scripts/compose.cjs --docs` |
+| `references/project.schema.json` | `node scripts/build-schema.cjs` |
+| `docs/EXAMPLE_COOKBOOK.md`, `examples/catalog.motion.json` | `node scripts/build-catalog.cjs` |
+| `docs/prompt-library/*.md` | `npm run prompt-demos` |
+| `src/icons.js` | `node scripts/build-icons.cjs` |
+| `src/elements.js`, `assets/vendor/` | `npm run build:vendor` |
 
-Before sharing a contribution, remove private projects, screenshots, browser profiles, API keys, generated recordings and local machine paths. No external service is needed to run the app. Open a scoped issue or pull request describing the behaviour, change and checks performed once this package has been published to a repository.
+- **Large subjects belong in extensions**, not in `src/`. See the [extension guidelines](docs/EXTENSION_GUIDELINES.md).
+- **Check licences before adding assets.** For a new Material icon, use Google's official repository at a pinned commit, keep the original SVG and record it in `assets/material-icons/catalog.json`.
+- **Leave out private material:** personal projects, footage, keys, exported videos and paths from your own computer.
