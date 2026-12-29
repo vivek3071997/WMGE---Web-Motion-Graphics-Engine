@@ -1,0 +1,50 @@
+/* Motion Forge studio styles: presentation mode. MIT. */
+body.presentation {
+  background: #000;
+}
+body.presentation .topbar,
+body.presentation .scene-strip,
+body.presentation .library,
+body.presentation .inspector,
+body.presentation .canvas-toolbar,
+body.presentation .playbar,
+body.presentation .timeline-heading,
+body.presentation #timeline,
+body.presentation .studio-footer {
+  display: none;
+}
+body.presentation .workspace {
+  display: block;
+  min-height: 100vh;
+}
+body.presentation .studio {
+  padding: 0;
+  background: transparent;
+}
+body.presentation .canvas-wrap {
+  padding: 0;
+  height: 100vh;
+  max-height: none;
+  min-height: 0;
+}
+body.presentation #stage {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  background: transparent;
+}
+body.presentation #stage svg {
+  object-fit: contain;
+}
+body.presentation #stage [data-layer] {
+  cursor: default;
+}
+#toast {
+  visibility: hidden;
+}
+#toast.visible {
+  visibility: visible;
+}

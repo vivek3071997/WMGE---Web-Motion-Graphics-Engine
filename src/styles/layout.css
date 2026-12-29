@@ -1,0 +1,285 @@
+/* Motion Forge studio styles: top bar, scene strip and layer library. MIT. */
+.topbar {
+  height: 80px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  background: var(--md-surface-2);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 230px;
+}
+.brand-mark {
+  width: 38px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--md-primary-light);
+  color: var(--md-primary-container);
+  font-size: 20px;
+  font-weight: 800;
+  border-radius: 10px;
+  letter-spacing: -5px;
+  padding-right: 5px;
+  transform: skew(-5deg);
+}
+.brand-mark span {
+  opacity: 0.55;
+}
+.brand strong {
+  font-size: 14px;
+  letter-spacing: 1.7px;
+}
+.brand small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  margin-top: 5px;
+}
+.brand i {
+  font-style: normal;
+  color: var(--md-on-surface-soft);
+}
+.project-heading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.project-heading input {
+  background: transparent;
+  border: 0;
+  font-weight: 600;
+  max-width: 240px;
+  font-size: 14px;
+}
+.project-heading span {
+  font-size: 10px;
+  color: var(--md-on-surface-medium);
+  white-space: nowrap;
+}
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+.top-actions > button:first-child,
+.top-actions > button:nth-child(2) {
+  font-size: 20px;
+  padding: 4px 10px;
+}
+.top-actions .demos-link {
+  border-color: var(--md-primary-dim);
+  background: linear-gradient(135deg, var(--md-primary-container-strong), var(--md-surface-4));
+  color: var(--md-primary-light);
+  font-weight: 650;
+}
+.top-actions .demos-link:hover {
+  background: var(--md-primary-container-strong);
+}
+.scene-strip {
+  height: 64px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  overflow: auto;
+  background: var(--md-surface-1);
+  white-space: nowrap;
+}
+.section-label {
+  font-size: 9px;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  margin-right: 10px;
+}
+.scene-strip #scenes {
+  display: flex;
+  gap: 6px;
+}
+.scene-strip button {
+  font-size: 11px;
+  padding: 9px 12px;
+  background: transparent;
+}
+.scene-strip .scene.active {
+  background: var(--md-outline);
+  border-color: var(--md-primary-dim);
+  color: var(--md-on-surface);
+}
+.scene .scene-number {
+  font-size: 9px;
+  color: var(--md-on-surface-medium);
+  margin-right: 4px;
+}
+.scene-strip #scene-add {
+  border-style: dashed;
+  color: var(--md-on-surface-soft);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 244px minmax(440px, 1fr) 272px;
+  min-height: calc(100vh - 144px);
+}
+.library {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  min-height: 700px;
+}
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+.panel-title h2 {
+  font-size: 12px;
+}
+.chip {
+  font-size: 8px;
+  letter-spacing: 1px;
+  border: 1px solid var(--md-outline);
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: var(--md-on-surface-medium);
+}
+.tabs {
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  background: var(--md-surface-1);
+  border-radius: 7px;
+  margin-bottom: 18px;
+}
+.tabs button {
+  border: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 11px;
+  padding: 8px;
+}
+.tabs button.active {
+  background: var(--md-outline-variant);
+  color: var(--md-on-surface);
+}
+.add-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.add-grid button {
+  flex-direction: column;
+  font-size: 20px;
+  padding: 8px 2px;
+  background: var(--md-surface-4);
+  border-color: var(--md-outline-variant);
+  height: 58px;
+}
+.add-grid button span {
+  font-size: 9px;
+  color: var(--md-on-surface-medium);
+}
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 10px;
+}
+.section-row > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.layer-list {
+  max-height: 410px;
+  overflow: auto;
+  margin: 12px -6px;
+}
+.hybrid-stage {
+  position: relative;
+}
+.hybrid-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hybrid-stage > .stage-overlay {
+  position: absolute;
+  inset: 0;
+}
+.stage-overlay > svg {
+  width: 100%;
+  height: 100%;
+}
+.stage-error {
+  position: absolute;
+  inset: 20%;
+  padding: 20px;
+  background: var(--md-surface-3);
+  color: var(--md-on-error-container);
+}
+.object-controls {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin: 10px 0;
+}
+.layer-row {
+  width: 100%;
+  display: flex;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 8px 7px;
+  gap: 8px;
+  font-size: 11px;
+}
+.layer-row.active {
+  background: var(--md-primary-container-strong);
+  border-color: var(--md-primary-dim);
+}
+.layer-row .layer-type {
+  color: var(--md-on-surface-medium);
+  font-size: 9px;
+  width: 21px;
+}
+.layer-row .layer-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layer-row.indent {
+  padding-left: 20px;
+}
+.layer-actions {
+  display: flex;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.layer-actions button {
+  padding: 7px;
+  font-size: 10px;
+}
+.library-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: auto;
+}
+.library-bottom button {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 11px;
+}

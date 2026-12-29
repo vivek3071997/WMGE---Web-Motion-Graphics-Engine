@@ -1,7 +1,18 @@
 {
   "name": "motion-forge-studio",
   "version": "1.1.0",
-  "description": "An offline-first SVG and WebGL motion graphics editor with portable AI agent guidelines.",
+  "description": "Local 2D/3D motion graphics studio and command line for people and AI agents: one JSON file per clip, repeatable frames, synthesised sound, no account or API key.",
+  "keywords": [
+    "motion-graphics",
+    "animation",
+    "video",
+    "svg",
+    "webgl",
+    "threejs",
+    "ai-agents",
+    "offline-first",
+    "mcp"
+  ],
   "private": true,
   "license": "MIT",
   "main": "src/engine.js",
@@ -10,7 +21,7 @@
     "connector": "node scripts/connector.cjs",
     "index:illustrations": "node scripts/index-local-illustrations.cjs",
     "import:illustrations": "node scripts/import-local-illustrations.cjs",
-    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/connector.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs tests/flair.test.cjs tests/extensions.test.cjs tests/feedback-features.test.cjs tests/series-tooling.test.cjs tests/agent-docs.test.cjs",
+    "test": "node --test tests/engine.test.cjs tests/export.test.cjs tests/three-renderer.test.cjs tests/serve.test.cjs tests/connector.test.cjs tests/local-library.test.cjs tests/director.test.cjs tests/demos.test.cjs tests/soundtrack.test.cjs tests/music.test.cjs tests/game-intro.test.cjs tests/composer.test.cjs tests/physics.test.cjs tests/flair.test.cjs tests/extensions.test.cjs tests/feedback-features.test.cjs tests/series-tooling.test.cjs tests/agent-docs.test.cjs tests/structure.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "test:advanced": "node tests/advanced-browser.cjs",
     "test:catalog": "node tests/catalog-browser.cjs",

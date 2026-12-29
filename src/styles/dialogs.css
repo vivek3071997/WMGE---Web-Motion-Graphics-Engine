@@ -1,0 +1,232 @@
+/* Motion Forge studio styles: dialogs, music cards, export and messages. MIT. */
+dialog {
+  width: min(850px, 94vw);
+  background: var(--md-surface-3);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-strong);
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 30px 100px #000b;
+  max-height: 90vh;
+}
+dialog::backdrop {
+  background: var(--md-scrim);
+  backdrop-filter: blur(4px);
+}
+.dialog-head {
+  padding: 23px 25px;
+  border-bottom: 1px solid var(--md-outline);
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+.dialog-head h2 {
+  font-size: 20px;
+  margin-bottom: 7px;
+}
+.dialog-head p {
+  font-size: 12px;
+  color: var(--md-on-surface-medium);
+}
+.dialog-head button {
+  align-self: start;
+  padding: 4px 10px;
+  font-size: 20px;
+  background: transparent;
+}
+.dialog-body {
+  padding: 22px 25px;
+}
+.dialog-body label {
+  font-size: 12px;
+}
+.button-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.button-row a {
+  font-size: 11px;
+}
+.button-row .button {
+  margin: 0;
+  font-size: 12px;
+}
+.starter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.starter-row button {
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  background: var(--md-surface-4);
+  border: 1px solid var(--md-outline);
+}
+.starter-row button:hover {
+  border-color: var(--accent);
+}
+.director-readout {
+  font-size: 12px;
+  color: var(--md-on-surface-soft);
+  background: var(--md-surface-2);
+  border: 1px solid var(--md-primary-container-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  line-height: 1.55;
+}
+.director-readout:empty {
+  display: none;
+}
+.director-readout b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.music-heading {
+  margin-top: 16px;
+}
+.music-heading span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.music-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.music-card {
+  background: var(--md-surface-2);
+  border: 1px solid var(--md-primary-container-strong);
+  border-radius: 10px;
+  padding: 11px 12px 4px;
+  font-size: 12px;
+  color: var(--md-on-surface-soft);
+}
+.music-card:first-child {
+  border-color: var(--accent);
+}
+.music-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.music-card-head strong {
+  flex: 1;
+  color: var(--md-on-surface);
+  font-size: 13px;
+}
+.music-card-head em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 22px;
+  text-align: right;
+}
+.music-score {
+  width: 60px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--md-outline-variant);
+  overflow: hidden;
+}
+.music-score i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.music-card p {
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.music-card ul {
+  margin: 4px 0 6px;
+  padding-left: 16px;
+  line-height: 1.45;
+}
+.music-card .micro {
+  color: var(--muted);
+}
+.music-card .button-row {
+  margin: 8px 0;
+  gap: 6px;
+}
+.music-card .button-row button {
+  font-size: 11px;
+  padding: 4px 10px;
+}
+.music-card button.playing {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+#auto-depth.wide {
+  width: 100%;
+  margin: 2px 0 6px;
+}
+.export-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.export-grid button {
+  display: block;
+  text-align: left;
+  padding: 20px;
+}
+.export-grid strong {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 8px;
+}
+.export-grid span {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--md-on-surface-medium);
+}
+#json-editor {
+  font-family: monospace;
+  font-size: 11px;
+}
+#json-errors {
+  white-space: pre-wrap;
+  color: var(--md-on-error-container);
+  font-size: 12px;
+  line-height: 1.6;
+  max-height: 150px;
+  overflow: auto;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--md-primary-light);
+  margin: 10px 0 15px;
+}
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--md-on-surface);
+  color: var(--md-primary-container);
+  padding: 13px 22px;
+  border-radius: 9px;
+  box-shadow: 0 8px 40px #0007;
+  z-index: 100;
+  font-size: 12px;
+  transition: transform 0.2s;
+  max-width: 80vw;
+}
+#toast.visible {
+  transform: translateX(-50%) translateY(0);
+}

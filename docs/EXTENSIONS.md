@@ -106,7 +106,7 @@ A `sheet(p)` view is `{label, params?, time?, duration?}`: the component is comp
 | Part | File |
 | --- | --- |
 | Registry (Node and browser, no DOM) | [src/extensions.js](../src/extensions.js) |
-| Composer integration (`<id>.<name>` lookup, `spec.extensions`, `ctx.asset`, guide) | [src/composer.js](../src/composer.js) |
+| Composer integration (`<id>.<name>` lookup, `spec.extensions`, `ctx.asset`, guide) | [src/composer/compile.js](../src/composer/compile.js), [context.js](../src/composer/context.js), [guide.js](../src/composer/guide.js) |
 | CLI and Node loader | [scripts/extensions.cjs](../scripts/extensions.cjs) |
 | Studio loader (reads the generated `extensions/installed.js`, loads only local `extensions/<id>/…` scripts) | [extensions/registry.js](../extensions/registry.js) |
 | Local server support for linked extensions | [scripts/serve.cjs](../scripts/serve.cjs) |

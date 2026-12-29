@@ -4,15 +4,23 @@ Read this before changing `src/`, `scripts/`, the studio, the scene format or th
 
 ## Engine and scene format
 
-- Keep `src/engine.js` deterministic and independent of the browser DOM.
+- Keep `src/engine.js` and `src/engine/` deterministic and independent of the browser DOM.
 - Scene files are data. Never execute JavaScript, HTML, remote fetches or arbitrary expressions from a project.
 - Change validation, JSON Schema, documentation and tests together.
 - Keep version 1 projects working, or add an explicit migration.
 
+## Code structure
+
+- One job per file, at most 500 lines in `src/` (generated files excepted). `tests/structure.test.cjs` checks this, and that `index.html` loads every file after the parts it needs.
+- `src/<module>.js` is the public API; its parts live in `src/<module>/`. Scripts, tests and extensions use the public file, never a part.
+- Parts are plain scripts, not ES modules, because browsers block ES modules on pages opened from disk.
+- Copy an existing part to start a new one, and add it to `index.html`. Parts must not depend on each other in a circle.
+
 ## Studio
 
 - It must work offline by opening `index.html`. No CDN fonts, trackers, API keys, model services or required bundler.
-- UI colours come from the Material tokens (`--md-*`, including the `--md-pink`/`--md-cyan`/… spectrum and `--md-gradient*`) in the `:root` block of `src/styles.css`. Never hard-code hex colours in UI rules.
+- Studio files in `src/studio/` share `window.MotionStudio`. Values that change live in its `state`.
+- UI colours come from the Material tokens (`--md-*`, including the `--md-pink`/`--md-cyan`/… spectrum and `--md-gradient*`) in the `:root` block of `src/styles/base.css`. Never hard-code hex colours in UI rules.
 - Preserve Material icon licensing and provenance.
 
 ## 3D and video
@@ -22,14 +30,15 @@ Read this before changing `src/`, `scripts/`, the studio, the scene format or th
 
 ## Sound
 
-- The optional `soundtrack` field is validated by `validateSoundtrack` in `src/engine.js`, synthesised by `src/soundtrack.js` (Node and browser), played and recorded by the studio, and muxed by `render.cjs`.
-- Styles and roles live in `src/soundtrack.js` (`STYLES`, `ROLES`). Keep `MUSIC_STYLES` in `src/engine.js` in sync with `STYLES`.
+- The optional `soundtrack` field is validated by `src/engine/validate-soundtrack.js`, synthesised by `src/soundtrack.js` (Node and browser), played and recorded by the studio, and muxed by `render.cjs`.
+- Styles and roles live in `src/soundtrack/styles.js` (`STYLES`, `ROLES`). Keep `MUSIC_STYLES` in `src/engine/constants.js` in sync with `STYLES`.
+- The order of random calls is part of the sound: reordering them changes every existing soundtrack.
 - `src/music.js` analyses clips, ranks styles and the user's tracks, and arranges music.
 - Never fetch audio from the network.
 
 ## Composer
 
-- `src/composer.js` compiles data-only motion specs into layers and sound cues. Add a component there with a `doc`, `params` and `build`, then run `node scripts/compose.cjs --docs` to regenerate `agent/motion-forge/COMPOSER.md`.
+- `src/composer.js` compiles data-only motion specs into layers and sound cues. Add a component to a file in `src/composer/components/` with a `doc`, `params` and `build`, then run `node scripts/compose.cjs --docs` to regenerate `agent/motion-forge/COMPOSER.md`.
 - Keep `MotionComposer.EXAMPLE` identical to `examples/specs/game-convo.spec.json`.
 
 ## Extensions

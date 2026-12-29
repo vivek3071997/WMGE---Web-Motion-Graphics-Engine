@@ -1,0 +1,186 @@
+/* Motion Forge studio styles: design tokens, page basics and form controls. MIT. */
+* {
+  box-sizing: border-box;
+}
+:root {
+  /* Vivid dark creative theme built on Material Design colours: deep-indigo elevation surfaces
+     (Deep Purple 900 family) with the Material A-series accents as a creative spectrum. */
+  --md-background: #0d0a1f;
+  --md-surface-1: #151030;
+  --md-surface-2: #1a1438;
+  --md-surface-3: #211945;
+  --md-surface-4: #281f52;
+  --md-outline-variant: #322765;
+  --md-outline: #44378a;
+  --md-outline-strong: #6550c0;
+  --md-on-surface: #f5f2ff;
+  --md-on-surface-soft: #ddd6fb;
+  --md-on-surface-medium: #aea4dc;
+  --md-on-surface-low: #8277b5;
+  --md-primary: #7c4dff;
+  --md-primary-light: #b388ff;
+  --md-primary-dim: #651fff;
+  --md-primary-a33: #7c4dff55;
+  --md-primary-container: #241a55;
+  --md-primary-container-strong: #34237a;
+  --md-on-primary: #ffffff;
+  --md-secondary: #00e5ff;
+  --md-error-container: #4a1430;
+  --md-on-error-container: #ff8ab8;
+  --md-scrim: #07031acc;
+  /* Creative spectrum (Material A200/A400 accents) used for per-tool colour coding. */
+  --md-pink: #ff4081;
+  --md-violet: #7c4dff;
+  --md-blue: #448aff;
+  --md-cyan: #00e5ff;
+  --md-green: #00e676;
+  --md-lime: #c6ff00;
+  --md-amber: #ffc400;
+  --md-orange: #ff6e40;
+  --md-gradient: linear-gradient(120deg, #ff4081 0%, #7c4dff 45%, #00e5ff 100%);
+  --md-gradient-warm: linear-gradient(120deg, #ffc400 0%, #ff6e40 50%, #ff4081 100%);
+  --md-gradient-cool: linear-gradient(120deg, #00e676 0%, #00e5ff 50%, #448aff 100%);
+  --md-glow: 0 0 22px #7c4dff66, 0 0 46px #ff408133;
+  --md-tint-pink: #ff40811f;
+  --md-tint-violet: #7c4dff24;
+  --md-tint-cyan: #00e5ff1c;
+  --md-tint-amber: #ffc4001c;
+  --md-tint-green: #00e6761c;
+  font-family:
+    Roboto,
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--md-on-surface);
+  background: var(--md-background);
+  font-size: 13px;
+  color-scheme: dark;
+  accent-color: var(--md-secondary);
+  --border: var(--md-outline-variant);
+  --panel: var(--md-surface-1);
+  --muted: var(--md-on-surface-medium);
+  --accent: var(--md-primary);
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+.button {
+  border: 1px solid var(--border);
+  background: var(--md-surface-4);
+  color: var(--md-on-surface);
+  border-radius: 7px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+button:hover,
+.button:hover {
+  background: var(--md-outline);
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+button.primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border-color: var(--md-primary);
+  font-weight: 650;
+}
+button.primary:hover {
+  background: var(--md-primary-light);
+}
+button.subtle {
+  background: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--md-primary-light);
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--md-surface-1);
+  color: var(--md-on-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px;
+  min-width: 0;
+}
+input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--md-primary);
+}
+input[type="color"] {
+  width: 38px;
+  height: 34px;
+  padding: 3px;
+  cursor: pointer;
+}
+input[type="range"] {
+  accent-color: var(--md-secondary);
+  padding: 0;
+  cursor: pointer;
+}
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+label {
+  display: block;
+  color: var(--md-on-surface-medium);
+  font-size: 11px;
+  line-height: 1.5;
+}
+label > input,
+label > select,
+label > textarea {
+  margin-top: 5px;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 14px;
+  color: var(--md-on-surface);
+}
+h3 {
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  color: var(--md-on-surface-medium);
+  font-weight: 650;
+}
+small,
+.micro {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+a {
+  color: var(--md-primary-light);
+}
+[hidden] {
+  display: none !important;
+}

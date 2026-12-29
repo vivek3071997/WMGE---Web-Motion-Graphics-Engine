@@ -8,8 +8,9 @@
 ## Rules
 
 - **Keep frames repeatable.** A frame depends only on the project and the time.
+- **Keep files small.** One job per file, at most 500 lines in `src/`. [Architecture: inside `src/`](docs/ARCHITECTURE.md#inside-src) shows how to add a part.
 - **Keep it offline.** No CDN, tracker, API key or model service. The editor must still open directly from `index.html`.
-- **Change the scene format in one go:** `src/engine.js`, `scripts/build-schema.cjs`, [scene-format.md](references/scene-format.md), examples and tests. Then run `node scripts/build-schema.cjs`.
+- **Change the scene format in one go:** `src/engine/`, `scripts/build-schema.cjs`, [scene-format.md](references/scene-format.md), examples and tests. Then run `node scripts/build-schema.cjs`.
 - **Don't edit generated files.** Change the source and rebuild:
 
 | Generated file | Rebuild with |
@@ -17,6 +18,7 @@
 | `agent/motion-forge/COMPOSER.md` | `node scripts/compose.cjs --docs` |
 | `references/project.schema.json` | `node scripts/build-schema.cjs` |
 | `docs/EXAMPLE_COOKBOOK.md`, `examples/catalog.motion.json` | `node scripts/build-catalog.cjs` |
+| `examples/showcase/*.json`, `docs/showcase-prompts/` | `npm run build:showcase` |
 | `docs/prompt-library/*.md` | `npm run prompt-demos` |
 | `src/icons.js` | `node scripts/build-icons.cjs` |
 | `src/elements.js`, `assets/vendor/` | `npm run build:vendor` |

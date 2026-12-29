@@ -4,7 +4,7 @@ Set up once with `npm install`. The browser suites use an installed Chrome or Ed
 
 | Command | What it checks | Needs |
 | --- | --- | --- |
-| `npm test` | Validation, interpolation, composer, director, music, sound, physics, export options, extensions, local server and connector | Node. One WebGL check needs `BROWSER_PATH`, and the connector render check needs `MOTION_CONNECTOR_RENDER_TEST=1`; otherwise they are skipped |
+| `npm test` | Validation, interpolation, composer, director, music, sound, physics, export options, extensions, local server, connector, agent docs, and source file size and load order | Node. One WebGL check needs `BROWSER_PATH`, and the connector render check needs `MOTION_CONNECTOR_RENDER_TEST=1`; otherwise they are skipped |
 | `npm run test:browser` | The studio: editing, undo, imports, exports, recording, and identical frames after seeking | Browser |
 | `npm run test:advanced` | 3D materials, custom video, layer stacking, MP4 recording and 4K drawing | Browser with WebGL |
 | `npm run test:extensions` | Installing, previewing and approving an extension, and loading it in the studio | Browser, and **no extension installed** |
@@ -27,7 +27,7 @@ The browser suites write screenshots and clips to `test-output/`. Don't commit t
 
 | Suite | Result |
 | --- | --- |
-| `npm test` | 117 passed, 1 skipped (the optional connector render) |
+| `npm test` | 121 passed, 1 skipped (the optional connector render) |
 | `test:browser` | 18 checks |
 | `test:advanced` | 14 checks |
 | `test:extensions` | 5 checks |

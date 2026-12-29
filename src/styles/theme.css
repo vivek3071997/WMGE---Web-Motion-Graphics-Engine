@@ -1,0 +1,363 @@
+/* Motion Forge studio styles: gradients, glows and per-tool colours, using tokens only. MIT. */
+/* ---- Vivid creative layer: gradients, glows and per-tool colour coding (tokens only). ---- */
+body {
+  background:
+    radial-gradient(ellipse 60% 40% at 8% 0%, var(--md-tint-pink), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 95% 10%, var(--md-tint-cyan), transparent 70%),
+    var(--md-background);
+}
+button:hover,
+.button:hover {
+  background: var(--md-surface-3);
+  border-color: var(--md-outline-strong);
+}
+button.primary {
+  background: var(--md-gradient);
+  border-color: transparent;
+  color: var(--md-on-primary);
+  box-shadow: var(--md-glow);
+  text-shadow: 0 1px 2px var(--md-primary-container);
+}
+button.primary:hover {
+  background: var(--md-gradient);
+  filter: brightness(1.12) saturate(1.1);
+  border-color: transparent;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--md-violet);
+  box-shadow: 0 0 0 3px var(--md-tint-violet);
+  outline: none;
+}
+.topbar {
+  position: relative;
+  background:
+    linear-gradient(90deg, var(--md-tint-pink), transparent 35%, transparent 65%, var(--md-tint-cyan)),
+    var(--md-surface-1);
+  border-bottom: 0;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--md-gradient);
+}
+.brand-mark {
+  background: var(--md-gradient);
+  color: var(--md-on-primary);
+  box-shadow: var(--md-glow);
+}
+.brand strong {
+  background: var(--md-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.top-actions .demos-link {
+  background: var(--md-gradient-warm);
+  border-color: transparent;
+  color: var(--md-background);
+  font-weight: 750;
+}
+.top-actions .demos-link:hover {
+  background: var(--md-gradient-warm);
+  filter: brightness(1.1);
+}
+.scene-strip {
+  background: var(--md-surface-2);
+}
+.scene-strip .scene.active {
+  background: var(--md-gradient);
+  border-color: transparent;
+  color: var(--md-on-primary);
+  box-shadow: 0 0 16px var(--md-primary-a33);
+}
+.scene-strip .scene.active .scene-number {
+  color: var(--md-on-primary);
+}
+.scene-strip #scene-add {
+  border-color: var(--md-cyan);
+  color: var(--md-cyan);
+}
+.library,
+.inspector {
+  background: linear-gradient(180deg, var(--md-surface-2), var(--md-surface-1) 40%);
+}
+.panel-title h2 {
+  background: var(--md-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 13px;
+}
+.chip {
+  border-color: var(--md-pink);
+  color: var(--md-pink);
+  background: var(--md-tint-pink);
+}
+.tabs {
+  background: var(--md-background);
+  border: 1px solid var(--md-outline-variant);
+}
+.tabs button.active {
+  background: var(--md-gradient);
+  color: var(--md-on-primary);
+  font-weight: 650;
+}
+.add-grid button {
+  --tool: var(--md-violet);
+  --tool-tint: var(--md-tint-violet);
+  color: var(--tool);
+  background: linear-gradient(160deg, var(--tool-tint), var(--md-surface-3));
+  border-color: var(--tool-tint);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+.add-grid button:nth-child(9n + 1) {
+  --tool: var(--md-pink);
+  --tool-tint: var(--md-tint-pink);
+}
+.add-grid button:nth-child(9n + 2) {
+  --tool: var(--md-orange);
+  --tool-tint: var(--md-tint-amber);
+}
+.add-grid button:nth-child(9n + 3) {
+  --tool: var(--md-amber);
+  --tool-tint: var(--md-tint-amber);
+}
+.add-grid button:nth-child(9n + 4) {
+  --tool: var(--md-lime);
+  --tool-tint: var(--md-tint-green);
+}
+.add-grid button:nth-child(9n + 5) {
+  --tool: var(--md-green);
+  --tool-tint: var(--md-tint-green);
+}
+.add-grid button:nth-child(9n + 6) {
+  --tool: var(--md-cyan);
+  --tool-tint: var(--md-tint-cyan);
+}
+.add-grid button:nth-child(9n + 7) {
+  --tool: var(--md-blue);
+  --tool-tint: var(--md-tint-cyan);
+}
+.add-grid button:nth-child(9n + 8) {
+  --tool: var(--md-primary-light);
+  --tool-tint: var(--md-tint-violet);
+}
+.add-grid button:hover {
+  transform: translateY(-2px);
+  border-color: var(--tool);
+  box-shadow: 0 6px 18px var(--tool-tint);
+  background: linear-gradient(160deg, var(--tool-tint), var(--md-surface-4));
+}
+.add-grid button span {
+  color: var(--md-on-surface-soft);
+}
+.layer-row:hover {
+  background: var(--md-surface-3);
+}
+.layer-row.active {
+  background: linear-gradient(90deg, var(--md-tint-pink), var(--md-tint-violet));
+  border-color: var(--md-pink);
+}
+.layer-row .layer-type {
+  color: var(--md-cyan);
+}
+.studio {
+  background:
+    radial-gradient(ellipse 70% 45% at 20% 0%, var(--md-tint-violet), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, var(--md-tint-pink), transparent 70%),
+    var(--md-background);
+}
+.live-dot {
+  background: var(--md-green);
+  box-shadow: 0 0 10px var(--md-green);
+}
+#stage {
+  border-color: var(--md-outline-strong);
+  box-shadow:
+    0 18px 70px var(--md-scrim),
+    0 0 0 1px var(--md-tint-violet),
+    0 0 60px var(--md-tint-violet);
+}
+.playbar {
+  border-color: var(--md-outline-variant);
+}
+.playbar .play {
+  background: var(--md-gradient);
+  border-color: transparent;
+  color: var(--md-on-primary);
+  border-radius: 50%;
+  box-shadow: var(--md-glow);
+}
+.playbar output {
+  color: var(--md-cyan);
+}
+input[type="range"] {
+  accent-color: var(--md-pink);
+}
+.timeline-heading h3,
+.inspector h3,
+.library h3 {
+  color: var(--md-primary-light);
+}
+#timeline .time-row {
+  --bar: var(--md-violet);
+}
+#timeline .time-row:nth-child(6n + 1) {
+  --bar: var(--md-pink);
+}
+#timeline .time-row:nth-child(6n + 2) {
+  --bar: var(--md-violet);
+}
+#timeline .time-row:nth-child(6n + 3) {
+  --bar: var(--md-blue);
+}
+#timeline .time-row:nth-child(6n + 4) {
+  --bar: var(--md-cyan);
+}
+#timeline .time-row:nth-child(6n + 5) {
+  --bar: var(--md-green);
+}
+#timeline .time-row:nth-child(6n + 6) {
+  --bar: var(--md-amber);
+}
+.time-bar {
+  background: linear-gradient(90deg, var(--bar), var(--md-primary-container-strong));
+  border-color: var(--bar);
+  opacity: 0.78;
+}
+.time-row.active .time-bar {
+  background: linear-gradient(90deg, var(--bar), var(--bar));
+  border-color: var(--md-on-surface);
+  opacity: 1;
+  box-shadow: 0 0 12px var(--bar);
+}
+.time-row.active .time-label {
+  color: var(--md-on-surface);
+}
+.time-key {
+  background: var(--md-amber);
+}
+.time-head {
+  width: 2px;
+  background: var(--md-pink);
+  box-shadow: 0 0 8px var(--md-pink);
+}
+.upload-zone {
+  border-color: var(--md-cyan);
+  background: linear-gradient(160deg, var(--md-tint-cyan), var(--md-surface-3));
+}
+.upload-zone span {
+  color: var(--md-cyan);
+}
+#icon-grid svg {
+  fill: var(--md-cyan);
+}
+#icon-grid button:hover {
+  border-color: var(--md-cyan);
+}
+.swatch-row button {
+  border-color: var(--md-surface-1);
+  box-shadow: 0 0 0 1px var(--md-outline-strong);
+}
+.theme-buttons button:hover,
+.starter-row button:hover {
+  border-color: var(--md-pink);
+  color: var(--md-on-surface);
+  background: var(--md-tint-pink);
+}
+.track-item {
+  border-left: 3px solid var(--md-amber);
+}
+dialog {
+  background: linear-gradient(180deg, var(--md-surface-3), var(--md-surface-1));
+  border-color: var(--md-outline-strong);
+  box-shadow:
+    0 30px 100px var(--md-scrim),
+    0 0 80px var(--md-tint-violet);
+}
+.dialog-head {
+  position: relative;
+  border-bottom: 0;
+  background: linear-gradient(90deg, var(--md-tint-pink), var(--md-tint-violet), var(--md-tint-cyan));
+}
+.dialog-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--md-gradient);
+}
+.dialog-head h2 {
+  background: var(--md-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.export-grid button:nth-child(4n + 1) {
+  border-left: 3px solid var(--md-pink);
+}
+.export-grid button:nth-child(4n + 2) {
+  border-left: 3px solid var(--md-cyan);
+}
+.export-grid button:nth-child(4n + 3) {
+  border-left: 3px solid var(--md-amber);
+}
+.export-grid button:nth-child(4n + 4) {
+  border-left: 3px solid var(--md-green);
+}
+.director-readout {
+  border-color: var(--md-violet);
+  background: linear-gradient(160deg, var(--md-tint-violet), var(--md-surface-2));
+}
+.director-readout b,
+.music-card-head em {
+  color: var(--md-amber);
+}
+.music-card:first-child {
+  border-color: var(--md-pink);
+  box-shadow: 0 0 24px var(--md-tint-pink);
+}
+.music-score i {
+  background: var(--md-gradient-warm);
+}
+.music-card button.playing {
+  border-color: var(--md-green);
+  color: var(--md-green);
+}
+progress {
+  accent-color: var(--md-pink);
+}
+#toast {
+  background: var(--md-gradient);
+  color: var(--md-on-primary);
+  font-weight: 600;
+  box-shadow: var(--md-glow);
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--md-outline);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-outline-strong);
+  background-clip: padding-box;
+}

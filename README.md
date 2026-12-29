@@ -4,7 +4,7 @@
 
 ![Motion Forge editor](docs/studio-preview.png)
 
-Every clip is one JSON file. You can edit it in the browser, write it by hand, or let an AI agent write it, and it always renders the same way. There is no account, API key, CDN or build step.
+Every clip is one JSON file. You can edit it in the browser, write it by hand, or let an AI agent write it, and it always renders the same way. There is no account, API key, CDN or build step, and the code is plain JavaScript in small files.
 
 ## Quick start
 
@@ -78,7 +78,10 @@ Run `npm start` and click **▶ Demos**, or open `http://127.0.0.1:4173/examples
 
 | Path | Contents |
 | --- | --- |
-| `index.html`, `src/` | The studio and the engine |
+| `index.html` | The studio page. It lists every source file in load order |
+| `src/*.js` | The public modules: engine, composer, director, soundtrack, music, 3D and more |
+| `src/engine/`, `composer/`, `director/`, `soundtrack/`, `three/` | The small parts each of those modules is built from |
+| `src/studio/`, `src/styles/` | The studio's panels and its stylesheets |
 | `scripts/` | Command-line tools: compose, render, music, validate, extensions, server |
 | `agent/motion-forge/` | Instructions for AI agents |
 | `references/` | Scene format and JSON Schema |

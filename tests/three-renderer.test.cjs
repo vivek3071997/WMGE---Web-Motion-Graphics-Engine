@@ -69,11 +69,10 @@ test(
         if (message.type() === "error") errors.push(message.text());
       });
       await page.goto("about:blank");
-      for (const file of [
-        "assets/vendor/three.min.js",
-        "src/engine.js",
-        "src/three-renderer.js",
-      ]) {
+      // The same files, in the same order, as the studio page.
+      const html = require("node:fs").readFileSync(path.resolve(__dirname, "../index.html"), "utf8");
+      const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map((m) => m[1]);
+      for (const file of scripts.filter((f) => /three|^src\/engine/.test(f))) {
         await page.addScriptTag({ path: path.resolve(__dirname, "..", file) });
       }
       const results = await page.evaluate(() => {

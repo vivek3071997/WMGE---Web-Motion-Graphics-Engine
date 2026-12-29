@@ -17,7 +17,7 @@ flowchart TB
   end
 
   subgraph wmge["WMGE, on your computer"]
-    studio["Studio<br/>index.html + src/app.js"]
+    studio["Studio<br/>index.html + src/studio/"]
     cli["Command line<br/>scripts/*.cjs"]
     connector["MCP connector (optional)<br/>scripts/connector.cjs"]
     core["Engine core<br/>src/*.js"]
@@ -107,9 +107,46 @@ flowchart LR
 | [`src/compositor.js`](../src/compositor.js), [`src/three-renderer.js`](../src/three-renderer.js) | Stack SVG, video and WebGL layers on one canvas; draw 3D scenes and effects with Three.js. |
 | [`src/extensions.js`](../src/extensions.js) | Registry of components added by extensions. |
 | [`src/series.js`](../src/series.js) | Merges a shared `*.style.json` into a project. Used by the CLI only. |
-| [`src/app.js`](../src/app.js), [`src/video-export.js`](../src/video-export.js) | The studio interface and its real-time recorder. |
+| [`src/app.js`](../src/app.js), [`src/studio/`](../src/studio), [`src/video-export.js`](../src/video-export.js) | The studio interface and its real-time recorder. |
 | [`src/presets.js`](../src/presets.js), [`src/examples.js`](../src/examples.js) | Starter scenes shown in the studio. |
 | [`scripts/tools.cjs`](../scripts/tools.cjs) | Shared by the CLI: finds Chrome and FFmpeg, loads projects, draws contact sheets. |
+
+### Inside `src/`
+
+Large modules are split into parts. The file in `src/` is the public API, and the folder with the same name holds its parts, so `require("../src/engine.js")` and `window.MotionForge` are all that other code needs.
+
+```mermaid
+flowchart LR
+  user["Scripts, tests, studio,<br/>extensions"] --> api["src/engine.js<br/>public API"]
+  api --> validate["validate.js"]
+  api --> render["render-svg.js"]
+  subgraph parts["src/engine/"]
+    validate --> layer["validate-layer.js"]
+    layer --> scene3d["validate-scene3d.js"]
+    layer --> tracks["validate-tracks.js"]
+    validate --> sound["validate-soundtrack.js"]
+    render --> sample["sample.js"]
+    render --> text["text.js"]
+    render --> geometry["geometry.js"]
+    layer --> shared["constants.js, values.js,<br/>checks.js"]
+    render --> shared
+  end
+```
+
+| Folder | Parts |
+| --- | --- |
+| [`src/engine/`](../src/engine) | Names and limits, validators, keyframe sampling, text measuring, matrices, SVG drawing |
+| [`src/composer/`](../src/composer) | Formats and palettes, block font, build context and camera, 3D device models, spec compiler, reference text. Components are in [`components/`](../src/composer/components), grouped by subject |
+| [`src/director/`](../src/director) | Vocabulary, brief analysis, scene builders, illustration matching |
+| [`src/soundtrack/`](../src/soundtrack) | Styles, signal tools, sound effects, instruments, arranger, chiptune, reverb, WAV output |
+| [`src/three/`](../src/three) | 3D geometries, materials and shaders |
+| [`src/studio/`](../src/studio) | One file per studio area: preview, panels, inspector, editing, imports, music, exports |
+| [`src/styles/`](../src/styles) | Studio stylesheets, loaded in order: base, layout, stage, inspector, dialogs, presentation, theme, responsive |
+| [`scripts/showcase/`](../scripts/showcase) | The showcase builder's helpers and its five stories |
+
+**To add a part:** copy a small one such as [`src/engine/geometry.js`](../src/engine/geometry.js). Each part names what it needs twice, once for Node (`require`) and once for the browser (`parts["engine/values"]`). Then add its `<script>` tag to `index.html`, after the parts it needs. `npm test` fails if a file is missing, out of order or longer than 500 lines.
+
+**Studio files** work a little differently. They run only in the browser and share one object, `window.MotionStudio`: changing values are in `MotionStudio.state`, and each file adds its functions with `Object.assign`. A name from a file that loads later is called as `Studio.name()`.
 
 ## 3. From idea to video
 
@@ -149,7 +186,7 @@ The two file types are easy to confuse:
 
 ## 4. Compiling a motion spec
 
-`compose(spec, {format, palette})` in `src/composer.js`:
+`compose(spec, {format, palette})` in `src/composer/compile.js`:
 
 ```mermaid
 flowchart TB
@@ -241,7 +278,7 @@ The same data always gives the same audio, and nothing is downloaded. A bed is s
 
 ## 8. The studio
 
-`src/app.js` holds one project in memory. Every edit goes through the same loop:
+The studio holds one project in memory (`MotionStudio.state` in `src/studio/core.js`). Every edit goes through the same loop:
 
 ```mermaid
 flowchart LR
@@ -324,11 +361,12 @@ Limits enforced by the validator:
 
 | To change | Edit | Then run |
 | --- | --- | --- |
-| A layer type, field or limit | `src/engine.js`, `scripts/build-schema.cjs`, `references/scene-format.md` | `node scripts/build-schema.cjs`, `npm test` |
-| A composer component | `COMPONENTS` in `src/composer.js` (`doc`, `params`, `build`) | `node scripts/compose.cjs --docs`, `npm test` |
-| 3D, materials or layer stacking | `src/three-renderer.js`, `src/compositor.js` | `npm run test:advanced` |
-| A music style or sound effect | `src/soundtrack.js`, and the matching name list in `src/engine.js` | `npm test` |
-| The studio interface | `index.html`, `src/app.js`, `src/styles.css` | `npm run test:browser` |
+| A layer type, field or limit | `src/engine/constants.js`, `validate-layer.js`, `render-svg.js`; `scripts/build-schema.cjs`; `references/scene-format.md` | `node scripts/build-schema.cjs`, `npm test` |
+| A composer component | A file in `src/composer/components/` (`doc`, `params`, `build`) | `node scripts/compose.cjs --docs`, `npm test` |
+| 3D, materials or layer stacking | `src/three/materials.js`, `src/three-renderer.js`, `src/compositor.js` | `npm run test:advanced` |
+| A music style or sound effect | `src/soundtrack/styles.js` or `effects.js`, and the matching name list in `src/engine/constants.js` | `npm test` |
+| The studio interface | `index.html`, `src/studio/`, `src/styles/` | `npm run test:browser` |
+| The showcase stories | `scripts/showcase/stories/` | `npm run build:showcase`, `npm run test:showcase` |
 | Video export | `scripts/render.cjs`, `scripts/tools.cjs` | `npm test`, then render a short clip |
 | The extension API | `src/extensions.js`, `scripts/extensions.cjs`, `docs/EXTENSIONS.md` | `npm test`, `npm run test:extensions` |
 | Agent instructions | `agent/motion-forge/SKILL.md` (router), one file per job in `agent/motion-forge/skills/` | `npm test` |

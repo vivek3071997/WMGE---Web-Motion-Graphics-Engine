@@ -1,0 +1,214 @@
+/* Motion Forge studio styles: canvas, playback bar and timeline. MIT. */
+.studio {
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 15%, var(--md-surface-4) 0%, var(--md-surface-2) 65%);
+  min-width: 0;
+}
+.canvas-toolbar {
+  height: 59px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.canvas-toolbar > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+}
+.canvas-toolbar input:not([type="checkbox"]) {
+  background: transparent;
+  border: 0;
+  width: 190px;
+  font-size: 11px;
+  padding: 4px;
+}
+.live-dot {
+  background: var(--md-secondary);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 9px var(--md-primary-a33);
+}
+.canvas-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  color: var(--md-on-surface-medium);
+  font-size: 10px;
+}
+.canvas-options label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+.canvas-options input {
+  margin: 0;
+}
+.canvas-options button {
+  font-size: 10px;
+  padding: 5px;
+  background: transparent;
+  border: 0;
+}
+.canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  flex: 1;
+  max-height: 600px;
+  padding: 12px 0 22px;
+}
+#stage {
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 590px;
+  box-shadow: 0 15px 60px #0006;
+  border: 1px solid var(--md-outline);
+  border-radius: 3px;
+  overflow: hidden;
+  touch-action: none;
+  background: repeating-conic-gradient(var(--md-surface-4) 0% 25%, var(--md-outline-variant) 0% 50%) 50%/20px
+    20px;
+  line-height: 0;
+}
+#stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#stage [data-layer] {
+  cursor: move;
+}
+.playbar {
+  height: 61px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+.playbar button {
+  background: transparent;
+  border: 0;
+  padding: 6px;
+}
+.playbar .play {
+  border: 1px solid var(--md-primary-dim);
+  background: var(--md-primary-container-strong);
+  color: var(--md-on-surface);
+  width: 34px;
+  height: 34px;
+}
+.playbar output {
+  font-family: monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  width: 65px;
+}
+.playbar input[type="range"] {
+  flex: 1;
+}
+.playbar > span {
+  font-size: 10px;
+  color: var(--md-on-surface-medium);
+}
+.loop-label {
+  display: flex;
+  gap: 4px;
+  font-size: 10px;
+  align-items: center;
+}
+.loop-label input {
+  margin: 0;
+}
+.timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 14px;
+}
+.timeline-heading span {
+  font-size: 9px;
+  color: var(--md-on-surface-low);
+}
+#timeline {
+  height: 165px;
+  overflow: auto;
+  padding: 0 2px 8px;
+}
+.time-row {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.time-label {
+  font-size: 10px;
+  width: 110px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--md-on-surface-medium);
+}
+.time-bar-bg {
+  flex: 1;
+  height: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffffff05 0,
+    #ffffff05 1px,
+    transparent 1px,
+    transparent 10%
+  );
+  position: relative;
+  border-left: 1px solid var(--md-outline);
+}
+.time-bar {
+  position: absolute;
+  height: 13px;
+  top: 2px;
+  background: var(--md-primary-dim);
+  border: 1px solid var(--md-primary-dim);
+  border-radius: 3px;
+}
+.time-row.active .time-bar {
+  background: var(--md-primary);
+  border-color: var(--md-primary-light);
+}
+.time-key {
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  top: 5px;
+  background: var(--md-on-surface);
+  transform: rotate(45deg);
+}
+.time-head {
+  width: 1px;
+  background: var(--md-primary-light);
+  height: 17px;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.studio-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  color: var(--md-on-surface-low);
+  padding: 18px 0;
+  margin-top: auto;
+}
+.studio-footer a {
+  text-decoration: none;
+  color: var(--md-on-surface-medium);
+}
